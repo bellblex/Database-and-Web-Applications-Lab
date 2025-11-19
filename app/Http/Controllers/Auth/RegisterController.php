@@ -37,14 +37,14 @@ class RegisterController extends Controller
     {
         // Validate registration input.
         $request->validate([
-            'name' => 'required|string|max:250',
+            'username' => 'required|string|max:250',
             'email' => 'required|email|max:250|unique:users',
             'password' => 'required|min:8|confirmed'
         ]);
 
         // Create the new user.
         User::create([
-            'name' => $request->name,
+            'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password)
         ]);
@@ -57,7 +57,7 @@ class RegisterController extends Controller
         $request->session()->regenerate();
 
         // Redirect to cards page with a success message.
-        return redirect()->route('cards.index')
+        return redirect()->route('projects.index')
             ->withSuccess('You have successfully registered & logged in!');
     }
 }
