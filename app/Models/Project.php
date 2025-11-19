@@ -21,7 +21,8 @@ class Project extends Model
 
     public function users()
 {
-    return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id');
+    return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
+                ->withPivot('user_role');
 }
 
 }

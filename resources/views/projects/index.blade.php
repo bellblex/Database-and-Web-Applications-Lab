@@ -4,17 +4,12 @@
 <div class="container">
     <h1 class="mb-4">Projects</h1>
 
-    @foreach ($projects as $project)
-        <div class="card mb-3">
-            <div class="card-body">
-                <h4>{{ $project->name }}</h4>
-                <p>{{ $project->description }}</p>
-
-                <small>
-                    Created: {{ $project->created_at }}
-                </small>
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @foreach ($projects as $project)
+            <div class="col">
+                @include('partials.proj_card', ['project' => $project])
             </div>
-        </div>
-    @endforeach
+        @endforeach
+    </div>
 </div>
 @endsection

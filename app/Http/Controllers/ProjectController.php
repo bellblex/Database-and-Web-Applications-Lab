@@ -11,7 +11,10 @@ class ProjectController extends Controller
         $user = Auth::user();
 
         // Get only projects the logged-in user is part of
-        $projects = $user->projects()->orderBy('created_at', 'desc')->get();
+        $projects = $user->projects()
+                     ->withPivot('user_role')
+                     ->orderBy('created_at', 'desc')
+                     ->get();
 
         return view('projects.index', compact('projects'));
     }
