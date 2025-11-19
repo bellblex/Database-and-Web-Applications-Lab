@@ -16,7 +16,7 @@ class User extends Authenticatable
 
     // Disable default created_at and updated_at timestamps for this model.
     public $timestamps  = false;
-
+    protected $primaryKey = 'user_id';
     /**
      * The attributes that are mass assignable.
      *

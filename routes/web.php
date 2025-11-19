@@ -8,6 +8,7 @@ use App\Http\Controllers\ItemController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\ProjectController;
 
 // Home
 Route::redirect('/', '/login');
@@ -24,6 +25,10 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
     Route::post('/api/cards', 'store');              // create card
     Route::delete('/api/cards/{card}', 'destroy');   // delete card
 });
+
+
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+
 
 Route::middleware('auth')->controller(ItemController::class)->group(function () {
     Route::post('/api/cards/{card}/items', 'store'); // add item to card
