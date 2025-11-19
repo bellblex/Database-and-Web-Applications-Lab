@@ -13,16 +13,15 @@
         @stack('styles')
 
         <!-- Scripts -->
-        <script src="{{ asset('js/app.js') }}" defer></script>
         @stack('scripts')
     </head>
     <body>
         <main>
             <header>
-                <h1><a href="{{ route('cards.index') }}">Thingy!</a></h1>
+                <h1><a href="{{ route('home') }}">Thingy!</a></h1>
 
                 @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->name }}</span>
+                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->username }}</span>
                 @endauth
             </header>
 

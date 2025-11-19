@@ -14,9 +14,7 @@ class ExampleTest extends TestCase
     {
         $response = $this->get('/');
 
-        // The home route ("/") should not be directly accessible.
-        // It always redirects (302) to the login page.
-        $response->assertStatus(302)
-                 ->assertRedirect('/login');
+        $response->assertOk()
+                 ->assertSee('Atlas', false);
     }
 }

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+
+        <title>@yield('title', 'Atlas - Área segura')</title>
+
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
+
+        <script src="https://cdn.tailwindcss.com"></script>
+        <script>
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        colors: {
+                            atlas: {
+                                100: '#d9e4ff',
+                                500: '#5b6bff',
+                                900: '#0c1120',
+                            },
+                        },
+                        fontFamily: {
+                            sans: ['"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+                        },
+                    },
+                },
+            };
+        </script>
+        @stack('styles')
+    </head>
+    <body class="bg-slate-950 text-slate-50 antialiased">
+        <div class="flex min-h-screen flex-col md:flex-row">
+            <aside class="relative hidden flex-1 overflow-hidden bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 p-12 md:flex">
+                <div class="pointer-events-none absolute left-10 top-16 h-72 w-72 rounded-full bg-cyan-500/30 blur-[150px]"></div>
+                <div class="relative z-10 flex flex-col justify-between">
+                    <div>
+                        <a href="{{ route('home') }}" class="text-3xl font-semibold text-white">Atlas</a>
+                        <p class="mt-6 max-w-sm text-lg text-slate-200">
+                            Sincroniza equipas híbridas, acompanha progresso e comunica resultados com clareza. Tudo começa aqui.
+                        </p>
+                    </div>
+                    <div class="mt-16 space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6 text-sm text-slate-100">
+                        @hasSection('aside')
+                            @yield('aside')
+                        @else
+                            <p class="text-base font-medium text-white">Confiado por equipas críticas</p>
+                            <p>Os quadros Atlas conectam objetivos e execução com insights em tempo real.</p>
+                            <ul class="mt-4 space-y-2 text-slate-300">
+                                <li>• Automatiza rotinas diárias</li>
+                                <li>• Partilha contexto entre áreas</li>
+                                <li>• Mantém decisões documentadas</li>
+                            </ul>
+                        @endif
+                    </div>
+                </div>
+            </aside>
+
+            <main class="flex flex-1 items-center justify-center px-6 py-12 sm:px-10">
+                <div class="w-full max-w-md">
+                    @yield('content')
+                </div>
+            </main>
+        </div>
+
+        @stack('scripts')
+    </body>
+</html>
