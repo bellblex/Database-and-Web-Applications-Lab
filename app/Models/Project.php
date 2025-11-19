@@ -17,4 +17,11 @@ class Project extends Model
         'created_at',
         'notification_id'
     ];
+
+
+    public function users()
+{
+    return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id');
+}
+
 }

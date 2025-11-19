@@ -27,8 +27,11 @@ Route::middleware('auth')->controller(CardController::class)->group(function () 
 });
 
 
-Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
-
+//Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+Route::middleware('auth')->group(function () {
+    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
+    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+});
 
 Route::middleware('auth')->controller(ItemController::class)->group(function () {
     Route::post('/api/cards/{card}/items', 'store'); // add item to card

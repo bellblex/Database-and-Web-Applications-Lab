@@ -66,4 +66,8 @@ class User extends Authenticatable
     {
         return $this->hasMany(Card::class);
     }
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'related_to', 'user_id', 'project_id');
+    }
 }
