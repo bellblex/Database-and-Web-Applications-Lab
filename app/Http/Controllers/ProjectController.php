@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Project;
+use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -102,6 +103,7 @@ class ProjectController extends Controller
                     : ($project->completed_tasks > 0 ? 'In Progress' : 'Planning');
 
                 return [
+                    'id' => $project->project_id,
                     'name' => $project->name,
                     'description' => $project->description,
                     'progress' => $progress,
@@ -122,6 +124,70 @@ class ProjectController extends Controller
                 'status' => $statusFilter,
                 'sort' => $sort,
             ],
+        ]);
+    }
+
+    public function show(Project $project)
+    {
+        abort_unless(Auth::check(), 403);
+
+        $user = Auth::user();
+
+        $isMember = DB::table('related_to')
+            ->where('project_id', $project->project_id)
+            ->where('user_id', $user->user_id)
+            ->exists();
+
+        abort_unless($isMember, 403);
+
+        $taskRecords = Task::where('project_id', $project->project_id)
+            ->orderByDesc('created_at')
+            ->get();
+
+        $tasks = $taskRecords->map(function (Task $task) {
+            return [
+                'id' => $task->task_id,
+                'name' => $task->name,
+                'description' => $task->description,
+                'status' => $task->status,
+                'priority' => $task->priority,
+                'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
+                'raw_due_at' => $task->due_at,
+                'created_at' => $task->created_at,
+            ];
+        });
+
+        $members = DB::table('related_to')
+            ->join('users', 'users.user_id', '=', 'related_to.user_id')
+            ->where('related_to.project_id', $project->project_id)
+            ->select('users.username', 'related_to.user_role')
+            ->orderBy('users.username')
+            ->get();
+
+        $stats = [
+            'tasks_total' => $tasks->count(),
+            'tasks_done' => $tasks->where('status', 'Done')->count(),
+            'tasks_active' => $tasks->where('status', '!=', 'Done')->count(),
+        ];
+
+        $startDate = $tasks->pluck('created_at')->filter()->min() ?? $project->created_at;
+        $dueDate = $tasks->pluck('raw_due_at')->filter()->max();
+
+        $summary = [
+            'progress' => $stats['tasks_total'] > 0 ? round(($stats['tasks_done'] / $stats['tasks_total']) * 100) : 0,
+            'tasks_ratio' => $stats['tasks_total'] > 0 ? "{$stats['tasks_done']}/{$stats['tasks_total']}" : '0/0',
+            'due_date' => $dueDate ? Carbon::parse($dueDate)->format('M d, Y') : null,
+            'team_count' => $members->count(),
+            'start_date' => $startDate ? Carbon::parse($startDate)->format('M d, Y') : null,
+        ];
+
+        return view('pages.project-show', [
+            'user' => $user,
+            'project' => $project,
+            'tasks' => $tasks,
+            'members' => $members,
+            'stats' => $stats,
+            'summary' => $summary,
         ]);
     }
 
@@ -168,7 +234,7 @@ class ProjectController extends Controller
         ]);
 
         return redirect()
-            ->route('projects')
+            ->route('projects.show', $project)
             ->with('success', 'Projeto criado com sucesso.');
     }
 }

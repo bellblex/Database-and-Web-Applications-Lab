@@ -81,7 +81,7 @@
 
                 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($projects as $project)
-                        <article class="rounded-3xl border border-slate-200 bg-white shadow-sm">
+                        <a href="{{ route('projects.show', $project['id']) }}" class="rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
                             <div class="h-40 w-full overflow-hidden rounded-t-3xl">
                                 <img src="{{ $project['image'] }}" alt="{{ $project['name'] }}" class="h-full w-full object-cover">
                             </div>
@@ -116,7 +116,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </article>
+                        </a>
                     @endforeach
                 </div>
             </div>

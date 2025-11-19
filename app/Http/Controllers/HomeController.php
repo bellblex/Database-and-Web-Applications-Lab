@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\Task;
 
 class HomeController extends Controller
 {
@@ -60,43 +61,38 @@ class HomeController extends Controller
                 ];
             });
 
-        $stats = [
-            'total_projects' => $userProjectIds->count(),
-            'completed_tasks' => $userProjectIds->isEmpty()
-                ? 0
-                : DB::table('task')
-                    ->whereIn('project_id', $userProjectIds)
+        if ($userProjectIds->isEmpty()) {
+            $stats = [
+                'total_projects' => 0,
+                'completed_tasks' => 0,
+                'active_tasks' => 0,
+            ];
+            $recentTasks = collect();
+        } else {
+            $stats = [
+                'total_projects' => $userProjectIds->count(),
+                'completed_tasks' => Task::whereIn('project_id', $userProjectIds)
                     ->where('status', 'Done')
                     ->count(),
-            'active_tasks' => $userProjectIds->isEmpty()
-                ? 0
-                : DB::table('task')
-                    ->whereIn('project_id', $userProjectIds)
+                'active_tasks' => Task::whereIn('project_id', $userProjectIds)
                     ->where('status', '!=', 'Done')
                     ->count(),
-        ];
+            ];
 
-        $recentTasks = $userProjectIds->isEmpty()
-            ? collect()
-            : DB::table('task')
-                ->join('project', 'project.project_id', '=', 'task.project_id')
-                ->whereIn('task.project_id', $userProjectIds)
-                ->orderByDesc('task.created_at')
+            $recentTasks = Task::with('project')
+                ->whereIn('project_id', $userProjectIds)
+                ->orderByDesc('created_at')
                 ->limit(5)
-                ->get([
-                    'task.name as title',
-                    'task.description',
-                    'task.status',
-                    'project.name as project_name',
-                ])
-                ->map(function ($task) {
+                ->get()
+                ->map(function (Task $task) {
                     return [
-                        'title' => $task->title,
+                        'title' => $task->name,
                         'description' => $task->description,
-                        'project' => $task->project_name,
+                        'project' => optional($task->project)->name,
                         'done' => $task->status === 'Done',
                     ];
                 });
+        }
 
         return view('pages.dashboard', [
             'user' => $user,
