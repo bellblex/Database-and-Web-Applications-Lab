@@ -4,13 +4,13 @@
 
 @section('content')
     <div class="flex min-h-screen">
-        <aside class="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white px-6 py-8 md:flex">
+        <aside class="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white px-6 py-8 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
             <div class="text-2xl font-semibold text-slate-900">Atlas</div>
             <nav class="mt-10 flex flex-col gap-1 text-sm font-medium text-slate-500">
                 <a href="#" class="flex items-center gap-3 rounded-xl bg-atlas-50 px-4 py-3 text-slate-900">
                     <span class="h-2 w-2 rounded-full bg-atlas-500"></span> Dashboard
                 </a>
-                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Projetos</a>
+                <a href="{{ route('projects') }}" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Projetos</a>
                 <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Tarefas</a>
                 <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Equipa</a>
                 <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Calendário</a>
@@ -44,31 +44,33 @@
                 <div class="rounded-2xl border border-slate-200 bg-white p-5">
                     <p class="text-sm text-slate-500">Projetos ativos</p>
                     <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['total_projects'] }}</p>
-                    <p class="text-xs text-emerald-500">+3 este mês</p>
+                    <p class="text-xs text-slate-400">Projetos em que estás envolvido</p>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-5">
                     <p class="text-sm text-slate-500">Tarefas concluídas</p>
                     <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['completed_tasks'] }}</p>
-                    <p class="text-xs text-emerald-500">+12 esta semana</p>
+                    <p class="text-xs text-slate-400">Último snapshot da base de dados</p>
                 </div>
                 <div class="rounded-2xl border border-slate-200 bg-white p-5">
                     <p class="text-sm text-slate-500">Tarefas ativas</p>
                     <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['active_tasks'] }}</p>
-                    <p class="text-xs text-rose-500">-2 vs semana passada</p>
+                    <p class="text-xs text-slate-400">Tarefas com estado diferente de Done</p>
                 </div>
             </section>
 
             <section class="mt-10">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-semibold text-slate-900">Projetos ativos</h2>
-                    <a href="#" class="text-sm font-medium text-atlas-500 hover:text-atlas-900">Ver tudo</a>
+                    <a href="{{ route('projects') }}" class="text-sm font-medium text-atlas-500 hover:text-atlas-900">Ver tudo</a>
                 </div>
 
                 <div class="mt-4 grid gap-6 lg:grid-cols-2">
                     @forelse ($projects as $project)
                         <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                             <p class="text-lg font-semibold text-slate-900">{{ $project['name'] }}</p>
-                            <p class="text-sm text-slate-500">{{ $project['next_milestone'] }}</p>
+                            <p class="text-sm text-slate-500">
+                                {{ $project['next_deadline'] ? 'Próximo prazo: ' . $project['next_deadline'] : \Illuminate\Support\Str::limit($project['description'], 70) }}
+                            </p>
                             <div class="mt-4">
                                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Progresso</p>
                                 <div class="mt-2 h-2 rounded-full bg-slate-100">
@@ -87,7 +89,7 @@
                         </article>
                     @empty
                         <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-slate-500">
-                            Ainda não tens projetos. Cria o primeiro a partir do menu de cartões.
+                            Ainda não tens projetos associados. Adiciona um a partir do módulo de projetos.
                         </div>
                     @endforelse
                 </div>
@@ -103,7 +105,7 @@
                         @forelse ($recentTasks as $task)
                             <div class="flex flex-col gap-2 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
                                 <div>
-                                    <p class="font-medium text-slate-900">{{ $task['description'] }}</p>
+                                    <p class="font-medium text-slate-900">{{ $task['title'] ?? $task['description'] }}</p>
                                     <p class="text-sm text-slate-500">{{ $task['project'] }}</p>
                                 </div>
                                 <span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold
