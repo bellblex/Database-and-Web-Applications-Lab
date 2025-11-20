@@ -64,59 +64,9 @@
                     </div>
                 @endif
 
-                <div class="flex flex-wrap gap-3 text-sm font-medium">
-                    <button type="button" data-status-filter="all" class="rounded-full px-4 py-2 {{ $filters['status'] === 'all' ? 'bg-slate-900 text-white' : 'border border-slate-200 text-slate-600' }}">
-                        Todos os projetos {{ $projects->count() }}
-                    </button>
-                    <button type="button" data-status-filter="in-progress" class="rounded-full px-4 py-2 {{ $filters['status'] === 'in-progress' ? 'bg-slate-900 text-white' : 'border border-slate-200 text-slate-600' }}">
-                        Em progresso
-                    </button>
-                    <button type="button" data-status-filter="planning" class="rounded-full px-4 py-2 {{ $filters['status'] === 'planning' ? 'bg-slate-900 text-white' : 'border border-slate-200 text-slate-600' }}">
-                        Planeamento
-                    </button>
-                    <button type="button" data-status-filter="completed" class="rounded-full px-4 py-2 {{ $filters['status'] === 'completed' ? 'bg-slate-900 text-white' : 'border border-slate-200 text-slate-600' }}">
-                        Concluídos
-                    </button>
-                </div>
-
                 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($projects as $project)
-                        <a href="{{ route('projects.show', $project['id']) }}" class="rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
-                            <div class="h-40 w-full overflow-hidden rounded-t-3xl">
-                                <img src="{{ $project['image'] }}" alt="{{ $project['name'] }}" class="h-full w-full object-cover">
-                            </div>
-                            <div class="space-y-4 p-6">
-                                <div>
-                                    <p class="text-lg font-semibold text-slate-900">{{ $project['name'] }}</p>
-                                    <p class="text-sm text-slate-500">{{ $project['description'] }}</p>
-                                </div>
-                                <div>
-                                    <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
-                                        <span>Progresso</span>
-                                        <span>{{ $project['progress'] }}%</span>
-                                    </div>
-                                    <div class="mt-2 h-2 rounded-full bg-slate-100">
-                                        <div class="h-2 rounded-full bg-atlas-500" style="width: {{ $project['progress'] }}%"></div>
-                                    </div>
-                                </div>
-                                <div class="flex items-center justify-between text-xs text-slate-500">
-                                    <div class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
-                                        <span class="h-2 w-2 rounded-full {{ $project['status'] === 'Completed' ? 'bg-emerald-500' : 'bg-amber-400' }}"></span>
-                                        {{ $project['status'] }}
-                                    </div>
-                                    <div class="flex items-center gap-3">
-                                        <span class="inline-flex items-center gap-1">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10m-13 8h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2z"/></svg>
-                                            {{ $project['date'] }}
-                                        </span>
-                                        <span class="inline-flex items-center gap-1">
-                                            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2m14 0h4v-2a4 4 0 0 0-4-4h-4m-6-5a4 4 0 1 0 0-8 4 4 0 0 0 0 8m6 5H3"/></svg>
-                                            {{ $project['members'] }} membros
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                        </a>
+                        @include('partials.projectCard', ['project' => $project])
                     @endforeach
                 </div>
             </div>
