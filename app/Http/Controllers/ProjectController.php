@@ -180,7 +180,7 @@ class ProjectController extends Controller
             'start_date' => $startDate ? Carbon::parse($startDate)->format('M d, Y') : null,
         ];
 
-        return view('pages.project-show', [
+        return view('pages.project', [
             'user' => $user,
             'project' => $project,
             'tasks' => $tasks,
