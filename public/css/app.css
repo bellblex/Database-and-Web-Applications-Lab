@@ -4,7 +4,7 @@ body {
   }
   main > header {
     display: grid;
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr auto;
     align-items: center;
     background-color: #d2afe7;
     padding: 1em;
@@ -14,12 +14,15 @@ body {
     margin: 0;
   }
   main > header a.button {
-    margin: 1em;
-    justify-self: center;
+    margin: 0;
   }
-  main > header span {
-    margin: 1em;
-    justify-self: center;
+  main > header .user-nav {
+    display: flex;
+    align-items: center;
+    gap: 1em;
+  }
+  main > header .user-nav a {
+    margin: 0;
   }
   #cards {
     display: grid;
@@ -107,9 +110,6 @@ body {
       display: grid;
       grid-template-columns: 1fr auto;
     }
-    main > header h1 {
-      grid-row-end: span 2;
-    }
   }
   @media (max-width: 40em) {
     #cards {
@@ -124,7 +124,7 @@ body {
       margin: 0;
       padding: 0.5em;
     }
-    main > header span {
+    main > header .user-nav {
       margin: 0;
     }
     #content form {
@@ -153,6 +153,44 @@ body {
   }
   a {
     color: #9b4dca;
+  }
+  .profile-card {
+    background-color: #f8f3fb;
+    border: 1px solid #d2afe7;
+    padding: 2em;
+    margin: 0 auto;
+    max-width: 35em;
+  }
+  .profile-card header {
+    margin-bottom: 1.5em;
+  }
+  .profile-card dl {
+    margin: 0;
+    display: grid;
+    gap: 1.5em;
+  }
+  .profile-card dl div {
+    border-bottom: 1px solid rgba(27, 31, 35, 0.1);
+    padding-bottom: 1em;
+  }
+  .profile-card dl div:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .profile-card dt {
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0 0 0.25em 0;
+    color: #606c76;
+  }
+  .profile-card dd {
+    margin: 0;
+    font-size: 1.2rem;
+    color: #2e2e2e;
+  }
+  .text-muted {
+    color: #606c76;
   }
   input[type=text]:focus,
   input[type=email]:focus,

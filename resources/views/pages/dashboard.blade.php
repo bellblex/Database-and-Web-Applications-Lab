@@ -17,13 +17,14 @@
                 <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Analytics</a>
                 <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Configurações</a>
             </nav>
-            <div class="mt-auto rounded-2xl bg-slate-100 p-4 text-sm text-slate-600">
-                <p class="font-semibold text-slate-900">{{ $user->username }}</p>
-                <p>Product Manager</p>
-                <a href="{{ route('logout') }}" class="mt-3 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
-                    Terminar sessão
-                </a>
-            </div>
+            <a href ="{{ route ('profile') }}"> 
+                <div class="mt-auto rounded-2xl bg-slate-100 p-4 text-sm text-slate-600">
+                    <p class="font-semibold text-slate-900">{{ $user->username }}</p>
+                    <a href="{{ route('logout') }}" class="mt-3 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
+                        Terminar sessão
+                    </a>
+                </div>
+            </a>
         </aside>
 
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">

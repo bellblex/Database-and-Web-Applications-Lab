@@ -21,7 +21,10 @@
                 <h1><a href="{{ route('home') }}">Thingy!</a></h1>
 
                 @auth
-                    <a class="button" href="{{ url('/logout') }}"> Logout </a> <span>{{ Auth::user()->username }}</span>
+                    <nav class="user-nav">
+                        <a href="{{ route('profile') }}">{{ Auth::user()->username }}</a>
+                        <a class="button" href="{{ url('/logout') }}">Logout</a>
+                    </nav>
                 @endauth
             </header>
 
