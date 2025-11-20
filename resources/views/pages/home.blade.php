@@ -48,8 +48,8 @@
             </div>
             <div class="flex items-center gap-3 text-sm font-medium">
                 @auth
-                    <a href="{{ route('home') }}" class="rounded-full border border-white/30 px-4 py-2 text-white transition hover:border-white hover:bg-white/10">
-                        Ir para os quadros
+                    <a href="{{ route('dashboard') }}" class="rounded-full border border-white/30 px-4 py-2 text-white transition hover:border-white hover:bg-white/10">
+                        Ir para o meu dashboard
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="hidden rounded-full border border-white/30 px-4 py-2 text-white transition hover:border-white hover:bg-white/10 md:inline-flex">

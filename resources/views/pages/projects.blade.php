@@ -4,7 +4,8 @@
 
 @section('content')
     <div class="flex min-h-screen">
-        @include('partials.sidebar', ['user' => $user])
+        @include('partials.projects.sidebar', ['user' => $user])
+
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
             <div class="flex flex-col gap-6">
                 <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -45,7 +46,7 @@
 
                 <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                     @foreach ($projects as $project)
-                        @include('partials.projectCard', ['project' => $project])
+                        @include('partials.projects.projectCard', ['project' => $project])
                     @endforeach
                 </div>
             </div>
