@@ -31,11 +31,16 @@ class ProjectController extends Controller
         $memberStats = DB::table('related_to')
             ->select('project_id', DB::raw('COUNT(*) as members'))
             ->groupBy('project_id');
+        
+
+        
+        $membershipSub = DB::table('related_to')
+            ->where('user_id', $user->user_id)
+            ->select('project_id', 'user_role');
 
         $projectsQuery = Project::query()
-            ->join('related_to as membership', function ($join) use ($user) {
-                $join->on('membership.project_id', '=', 'project.project_id')
-                     ->where('membership.user_id', $user->user_id);
+            ->joinSub($membershipSub, 'membership', function ($join) {
+                $join->on('membership.project_id', '=', 'project.project_id');
             })
             ->leftJoinSub($taskStats, 'task_stats', 'task_stats.project_id', '=', 'project.project_id')
             ->leftJoinSub($memberStats, 'member_stats', 'member_stats.project_id', '=', 'project.project_id')
@@ -45,10 +50,12 @@ class ProjectController extends Controller
                 'project.description',
                 'project.is_archived',
                 'project.created_at',
+                DB::raw('membership.user_role AS user_role'),
                 DB::raw('COALESCE(task_stats.total_tasks, 0) as total_tasks'),
                 DB::raw('COALESCE(task_stats.completed_tasks, 0) as completed_tasks'),
                 DB::raw('COALESCE(member_stats.members, 0) as members')
             );
+
 
         if ($search) {
             $projectsQuery->where(function ($query) use ($search) {
@@ -85,14 +92,6 @@ class ProjectController extends Controller
                 return $status === $statusFilter;
             })
             ->map(function ($project) {
-                $images = [
-                    'https://images.unsplash.com/photo-1523475472560-d2df97ec485c?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1472851294608-062f824d29cc?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1480694313141-fce5e697ee25?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=900&q=80',
-                    'https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=900&q=80',
-                ];
 
                 $progress = $project->total_tasks > 0
                     ? round(($project->completed_tasks / $project->total_tasks) * 100)
@@ -112,10 +111,9 @@ class ProjectController extends Controller
                         ? Carbon::parse($project->created_at)->format('M d, Y')
                         : '',
                     'members' => $project->members,
-                    'image' => $images[$project->project_id % count($images)],
+                    'is_coordinator' => $project->user_role === 'coordinator',
                 ];
             });
-
         return view('pages.projects', [
             'user' => $user,
             'projects' => $projects,
@@ -154,9 +152,10 @@ class ProjectController extends Controller
                 'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
                 'raw_due_at' => $task->due_at,
                 'created_at' => $task->created_at,
+                'is_coordinator' => $project->user_role === 'coordinator',
             ];
         });
-
+        
         $members = DB::table('related_to')
             ->join('users', 'users.user_id', '=', 'related_to.user_id')
             ->where('related_to.project_id', $project->project_id)
@@ -229,7 +228,7 @@ class ProjectController extends Controller
         DB::table('related_to')->insert([
             'user_id' => $user->user_id,
             'project_id' => $project->project_id,
-            'user_role' => 'normal',
+            'user_role' => 'coordinator',
             'is_favorite' => false,
         ]);
 

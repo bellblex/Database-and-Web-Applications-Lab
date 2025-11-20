@@ -1,18 +1,23 @@
-{{-- resources/views/partials/projectCard.blade.php --}}
 @props(['project'])
 
+@php
+    $isCoordinator = $project['is_coordinator'] ?? false;
+@endphp
+
 <a href="{{ route('projects.show', $project['id']) }}"
-   class="rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+   class="relative rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+
+    {{-- Coordinator badge --}}
+    @if ($isCoordinator)
+        <span class="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-[10px] font-semibold text-amber-700 border border-amber-300">
+            <i class="bi bi-award-fill text-amber-600"></i> Coord.
+        </span>
+    @endif
 
     <div class="space-y-4 p-6">
+        <p class="text-lg font-semibold text-slate-900">{{ $project['name'] }}</p>
+        <p class="text-sm text-slate-500">{{ $project['description'] }}</p>
 
-        {{-- Title & Description --}}
-        <div>
-            <p class="text-lg font-semibold text-slate-900">{{ $project['name'] }}</p>
-            <p class="text-sm text-slate-500">{{ $project['description'] }}</p>
-        </div>
-
-        {{-- Progress --}}
         <div>
             <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
                 <span>Progresso</span>
@@ -24,28 +29,22 @@
             </div>
         </div>
 
-        {{-- Status, Date, Members --}}
         <div class="flex items-center justify-between text-xs text-slate-500">
-
             <div class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1">
-                <span class="h-2 w-2 rounded-full {{ $project['status'] === 'Completed' ? 'bg-emerald-500' : 'bg-amber-400' }}"></span>
+                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
                 {{ $project['status'] }}
             </div>
 
             <div class="flex items-center gap-3">
-
-                {{-- Date --}}
                 <span class="inline-flex items-center gap-1">
                     <i class="bi bi-calendar3 h-4 w-4"></i>
                     {{ $project['date'] }}
                 </span>
 
-                {{-- Members --}}
                 <span class="inline-flex items-center gap-1">
                     <i class="bi bi-people-fill h-4 w-4"></i>
                     {{ $project['members'] }} membros
                 </span>
-
             </div>
         </div>
     </div>
