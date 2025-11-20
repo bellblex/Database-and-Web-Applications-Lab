@@ -50,15 +50,15 @@
    .role-badge {
     background: #fff7d6;
     color: #8a6d00;
-    padding: 6px 12px;          /* bigger */
-    border-radius: 10px;        /* slightly rounder */
-    font-size: 0.85rem;         /* bigger text */
+    padding: 6px 12px;         
+    border-radius: 10px;       
+    font-size: 0.85rem;        
     font-weight: 600;
     border: 1px solid #f3e5b1;
     display: inline-flex;
     align-items: center;
     gap: 6px;                  
-}
+    }
 
     .line-clamp-2 {
         display: -webkit-box;
