@@ -36,6 +36,7 @@
         <div class="min-h-screen">
             @yield('content')
         </div>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('scripts')
     </body>
 </html>

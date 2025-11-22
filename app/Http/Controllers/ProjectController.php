@@ -142,7 +142,12 @@ class ProjectController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
-        $tasks = $taskRecords->map(function (Task $task) {
+        $userRole = DB::table('related_to')
+            ->where('project_id', $project->project_id)
+            ->where('user_id', $user->user_id)
+            ->value('user_role');
+
+        $tasks = $taskRecords->map(function (Task $task) use ($userRole) {
             return [
                 'id' => $task->task_id,
                 'name' => $task->name,
@@ -152,9 +157,10 @@ class ProjectController extends Controller
                 'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
                 'raw_due_at' => $task->due_at,
                 'created_at' => $task->created_at,
-                'is_coordinator' => $project->user_role === 'coordinator',
+                'is_coordinator' => $userRole === 'coordinator',   // ✔ FIXED
             ];
         });
+
         
         $members = DB::table('related_to')
             ->join('users', 'users.user_id', '=', 'related_to.user_id')

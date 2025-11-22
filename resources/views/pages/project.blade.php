@@ -46,12 +46,6 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap gap-3 border-t border-slate-100 pt-4 text-sm font-medium text-slate-500">
-                    <span class="rounded-full bg-slate-900 px-3 py-1 text-white">Resumo</span>
-                    <span class="rounded-full border border-slate-200 px-3 py-1">Tarefas</span>
-                    <span class="rounded-full border border-slate-200 px-3 py-1">Equipa</span>
-                    <span class="rounded-full border border-slate-200 px-3 py-1">Atividade</span>
-                </div>
             </div>
 
             @if (session('success'))
@@ -75,8 +69,7 @@
                 <div>
                     <div class="flex items-center justify-between">
                         <div>
-                            <p class="text-xs uppercase text-slate-500">Tarefas ativas</p>
-                            <h2 class="text-xl font-semibold text-slate-900">Tarefas</h2>
+                            <h2 class="text-xl font-semibold text-slate-900">As minhas Tarefas</h2>
                         </div>
                         <span class="text-sm text-slate-500">{{ $tasks->count() }} totais</span>
                     </div>

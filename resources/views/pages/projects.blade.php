@@ -5,17 +5,23 @@
 @section('content')
     <div class="flex min-h-screen">
         @include('partials.projects.sidebar', ['user' => $user])
-
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
+            @include('partials.projects.new_project_modal')
             <div class="flex flex-col gap-6">
                 <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <p class="text-sm text-slate-500">Central de projetos</p>
                         <h1 class="text-3xl font-semibold text-slate-900">Todos os projetos em andamento</h1>
                     </div>
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                        <a href="{{ route('projects.create') }}" class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">Adicionar projeto</a>
-                        <form id="project-filter-form" method="GET" class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                    <div  class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                            <button
+                                type="button"
+                                onclick="openCreateProjectModal()"
+                                class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900"
+                            >
+                                Adicionar projeto
+                            </button>
+                            <form id="project-filter-form" method="GET" class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                             <input type="hidden" name="status" value="{{ $filters['status'] }}" data-status-field>
                             <input
                                 type="text"
