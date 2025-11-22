@@ -10,51 +10,13 @@
     <div class="mt-4 flex-1 flex flex-col">
         <nav class="flex flex-1 flex-col justify-center gap-1 text-sm font-medium text-slate-500">
 
-            {{-- Dashboard --}}
-            <a href="{{ route('dashboard') }}"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                      {{ request()->routeIs('dashboard') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                @if (request()->routeIs('dashboard'))
-                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
-                @endif
-                Dashboard
-            </a>
-
-            {{-- Projetos --}}
-            <a href="{{ route('projects') }}"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                      {{ request()->routeIs('projects') || request()->routeIs('projects.create') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                @if (request()->routeIs('projects') || request()->routeIs('projects.create'))
-                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
-                @endif
-                Projetos
-            </a>
-
-            {{-- Calendário --}}
-            <a href="#"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                      {{ request()->routeIs('calendar*') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                @if (request()->routeIs('calendar*'))
-                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
-                @endif
-                Calendário
-            </a>
-
-            {{-- Notificações --}}
-            <a href="#"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                      {{ request()->routeIs('notifications*') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                @if (request()->routeIs('notifications*'))
-                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
-                @endif
-                Notificações
-            </a>
-
-            {{-- só na pagina individual do project --}}
-            @if (request()->routeIs('projects.show'))
-            <div class = "border rounded-2xl border-4 ">
-                <a href="#"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
+                @if (request()->routeIs('projects.show'))
+                <a href="{{ route('projects.show', $project) }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                        {{ request()->routeIs('projects.show') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('projects.show'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
                     Overview
                 </a>
 
@@ -72,12 +34,57 @@
                    class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
                     Analytics
                 </a>
-            <div>
+                <a href="#"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
+                    <i class="bi bi-arrow-left text-lg"></i>
+                    Go back to Projects
+                </a>
+            @else
+                {{-- Dashboard --}}
+                <a href="{{ route('dashboard') }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                          {{ request()->routeIs('dashboard') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('dashboard'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
+                    Dashboard
+                </a>
+
+                {{-- Projetos --}}
+                <a href="{{ route('projects') }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                          {{ request()->routeIs('projects') || request()->routeIs('projects.create') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('projects') || request()->routeIs('projects.create'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
+                    Projetos
+                </a>
+
+                {{-- Calendário --}}
+                <a href="#"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                          {{ request()->routeIs('calendar*') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('calendar*'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
+                    Calendário
+                </a>
+
+                {{-- Notificações --}}
+                <a href="#"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                          {{ request()->routeIs('notifications*') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('notifications*'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
+                    Notificações
+                </a>
             @endif
 
         </nav>
     </div>
 
+    {{-- footer --}}
     <div class="mt-4 rounded-2xl bg-slate-100 p-4 text-sm text-slate-600 flex flex-col gap-2">
         <p class="font-semibold text-slate-900">{{ $user->username }}</p>
 
