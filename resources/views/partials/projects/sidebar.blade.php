@@ -34,14 +34,15 @@
                    class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
                     Analytics
                 </a>
-                <a href="#"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
+                <a href="{{ route('projects') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                        {{ request()->routeIs('projects') ? 'bg-atlas-50 text-slate-900' : '' }}">
                     <i class="bi bi-arrow-left text-lg"></i>
                     Go back to Projects
                 </a>
             @else
                 {{-- Dashboard --}}
-                <a href="{{ route('dashboard') }}"
+                <a href="{{ route('dashboard')}}"
                    class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
                           {{ request()->routeIs('dashboard') ? 'bg-atlas-50 text-slate-900' : '' }}">
                     @if (request()->routeIs('dashboard'))
