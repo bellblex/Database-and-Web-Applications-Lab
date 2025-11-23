@@ -104,7 +104,7 @@ class TaskController extends Controller
     /**
      * update a task.
      */
-    public function update(Request $request, Task $task)
+   public function update(Request $request, Task $task)
     {
         $user = $this->user();
         $this->authorizeMembership($task->project_id, $user->user_id);
@@ -114,6 +114,9 @@ class TaskController extends Controller
         }
 
         $data = $request->validate([
+            'name' => ['sometimes', 'string', 'max:80'],
+            'description' => ['sometimes', 'string', 'max:256'],
+
             'status' => ['required', 'in:Untouched,InProgress,Done'],
             'priority' => ['nullable', 'in:Urgent,High,Medium,Low'],
             'due_at' => ['nullable', 'date'],

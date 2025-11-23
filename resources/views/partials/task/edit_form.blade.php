@@ -7,6 +7,29 @@
         @csrf
         @method('PATCH')
 
+        {{-- Title --}}
+        <div>
+            <label class="text-sm text-slate-700">Título</label>
+            <input
+                type="text"
+                name="name"
+                value="{{ old('name', $task['name']) }}"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                required
+            >
+        </div>
+
+        {{-- Description --}}
+        <div>
+            <label class="text-sm text-slate-700">Descrição</label>
+            <textarea
+                name="description"
+                rows="3"
+                class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                required
+            >{{ old('description', $task['description']) }}</textarea>
+        </div>
+
         {{-- Status --}}
         <div>
             <label class="text-sm text-slate-700">Estado</label>
@@ -34,14 +57,18 @@
         {{-- Deadline --}}
         <div>
             <label class="text-sm text-slate-700">Prazo</label>
-            <input type="date"
-                   name="due_at"
-                   value="{{ $task['raw_due_at'] ?? '' }}"
-                   class="mt-1 w-full rounded-lg border border-slate-300">
+            <input
+                type="date"
+                name="due_at"
+                value="{{ $task['raw_due_at'] ?? '' }}"
+                class="mt-1 w-full rounded-lg border border-slate-300"
+            >
         </div>
 
-        <button type="submit"
-                class="mt-4 inline-flex items-center justify-center rounded-full bg-atlas-500 px-6 py-2 text-white text-sm font-semibold hover:bg-atlas-600">
+        <button
+            type="submit"
+            class="mt-4 inline-flex items-center justify-center rounded-full bg-atlas-500 px-6 py-2 text-white text-sm font-semibold hover:bg-atlas-600"
+        >
             Guardar alterações
         </button>
 
