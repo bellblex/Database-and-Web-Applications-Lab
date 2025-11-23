@@ -139,4 +139,45 @@ class TaskController extends Controller
 
         return back()->with('success', 'Tarefa removida.');
     }
+
+    public function show(Task $task)
+{
+    $user = $this->user();
+
+    
+    $this->authorizeMembership($task->project_id, $user->user_id);
+
+    
+    $task->load(['project', 'responsible', 'assignee']);
+
+   
+    $data = [
+        'id' => $task->task_id,
+        'name' => $task->name,
+        'description' => $task->description,
+        'status' => $task->status,
+        'priority' => $task->priority,
+        'created_at' => $task->created_at?->format('d M Y'),
+        'due_at' => $task->due_at?->format('d M Y'),
+        'raw_due_at' => $task->due_at?->format('Y-m-d'),        
+        'completed_at' => $task->completed_at?->format('d M Y'),
+
+        'project' => $task->project,
+        'responsible_name' => $task->responsible?->username,
+        'assignee_name' => $task->assignee?->username,
+
+        'is_responsible' => $task->task_responsible_id === $user->user_id,
+        'is_assignee' => $task->assignee_id === $user->user_id,
+        'is_coordinator' => $task->project->users()
+            ->where('users.user_id', $user->user_id)
+            ->first()
+            ->pivot
+            ->user_role === 'coordinator',
+    ];
+
+    return view('pages.task', [
+    'user' => $user,
+    'task' => $data,
+    ]);
+}
 }

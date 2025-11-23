@@ -1,42 +1,43 @@
-<div class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
 
-    {{-- LEFT: Info --}}
-    <div class="space-y-1">
-        <div class="flex items-center gap-2">
+<div class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between ">
+     <a href="{{ route('tasks.show', $task['id']) }}" class="flex-1 block">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2">
 
-            {{-- Status dot --}}
-            <span class="inline-flex h-2 w-2 rounded-full
-                {{ $task['status'] === 'Done' ? 'bg-emerald-500' :
-                   ($task['status'] === 'InProgress' ? 'bg-amber-500' : 'bg-slate-400') }}">
-            </span>
+                {{-- Status dot --}}
+                <span class="inline-flex h-2 w-2 rounded-full
+                    {{ $task['status'] === 'Done' ? 'bg-emerald-500' :
+                    ($task['status'] === 'InProgress' ? 'bg-amber-500' : 'bg-slate-400') }}">
+                </span>
 
-            <p class="font-semibold text-slate-900">{{ $task['name'] }}</p>
+                <p class="font-semibold text-slate-900">{{ $task['name'] }}</p>
 
-            {{-- Priority --}}
-             <span class="rounded-full px-2 py-0.5 text-xs font-semibold
-                {{ $task['priority'] === 'Urgent' ? 'bg-rose-50 text-rose-600' :
-                   ($task['priority'] === 'High' ? 'bg-amber-50 text-amber-600' :
-                   ($task['priority'] === 'Medium' ? 'bg-sky-50 text-sky-600' :
-                   'bg-emerald-50 text-emerald-600')) }}">
-                {{ $task['priority'] }}
-            </span>
-        </div>
+                {{-- Priority --}}
+                <span class="rounded-full px-2 py-0.5 text-xs font-semibold
+                    {{ $task['priority'] === 'Urgent' ? 'bg-rose-50 text-rose-600' :
+                    ($task['priority'] === 'High' ? 'bg-amber-50 text-amber-600' :
+                    ($task['priority'] === 'Medium' ? 'bg-sky-50 text-sky-600' :
+                    'bg-emerald-50 text-emerald-600')) }}">
+                    {{ $task['priority'] }}
+                </span>
+            </div>
 
-        <p class="text-sm text-slate-500">{{ $task['description'] }}</p>
+            <p class="text-sm text-slate-500">{{ $task['description'] }}</p>
 
-        <p class="text-xs text-slate-400">
-            {{ $task['due_at'] ? 'Prazo: ' . $task['due_at'] : 'Sem prazo definido' }}
-        </p>
-        <p class="text-xs text-slate-400">
-        <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
-        </p>
-
-        @if ($task['assignee_name'])
             <p class="text-xs text-slate-400">
-                <strong>Atribuída a:</strong> {{ $task['assignee_name'] }}
+                {{ $task['due_at'] ? 'Prazo: ' . $task['due_at'] : 'Sem prazo definido' }}
             </p>
-        @endif
-    </div>
+            <p class="text-xs text-slate-400">
+            <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
+            </p>
+
+            @if ($task['assignee_name'])
+                <p class="text-xs text-slate-400">
+                    <strong>Atribuída a:</strong> {{ $task['assignee_name'] }}
+                </p>
+            @endif
+        </div>
+    </a>
 
     {{-- RIGHT: Depends if editable --}}
     <div class="flex items-center gap-3">
@@ -85,4 +86,3 @@
 
     </div>
 </div>
-
