@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Http\Request;
+use App\Models\User;
 
 class AdminDashboardController extends Controller
 {
@@ -21,7 +23,15 @@ class AdminDashboardController extends Controller
                 DB::raw('CASE WHEN admins.user_id IS NOT NULL THEN 1 ELSE 0 END AS is_admin')
             )
             ->orderBy('users.username')
-            ->get();
+            ->get()->map(function($user) {
+        return [
+            'id' => $user->user_id, 
+            'username' => $user->username,
+            'email' => $user->email,
+            'is_admin' => (bool)$user->is_admin, 
+        ];
+    })
+    ->toArray();
 
         $stats = [
             'total_projects' => $totalProjects,
@@ -32,5 +42,24 @@ class AdminDashboardController extends Controller
             'stats' => $stats,
             'users' => $users,
         ]);
+    }
+    public function update(Request $request)
+    {
+        $user = User::find($request->id);
+        $user->username = $request->username;
+        $user->email = $request->email;
+
+        if($request->is_admin) {
+            DB::table('admins')->updateOrInsert(
+                ['user_id' => $user->id],
+                ['user_id' => $user->id]
+            );
+        } else {
+            DB::table('admins')->where('user_id', $user->id)->delete();
+        }
+
+        $user->save();
+
+        return response()->json(['success' => true]);
     }
 }
