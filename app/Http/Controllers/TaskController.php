@@ -5,54 +5,43 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class TaskController extends Controller
 {
     /**
-     * Global tasks page:
-     * - Top: my tasks (responsible OR assignee)
-     * - Bottom: all tasks from projects where I'm a member
+     * View all tasks (my tasks + all tasks).
      */
     public function index(Request $request)
     {
-        abort_unless(Auth::check(), 403);
+        $user = $this->user();
 
-        $user = Auth::user();
+        $searchMine = strtolower($request->input('search_mine'));
+        $searchAll  = strtolower($request->input('search_all'));
 
-        $searchMine = $request->input('search_mine');
-        $searchAll = $request->input('search_all');
+        /** Base tasks visible to this user **/
+        $baseQuery = Task::with(['project', 'responsible', 'assignee'])
+            ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
+            ->where('related_to.user_id', $user->user_id)
+            ->select('task.*');
 
-        // tasks from projects where the user is a member
-        $baseQuery = Task::query()
-            ->join('project', 'project.project_id', '=', 'task.project_id')
-            ->join('related_to', function ($join) use ($user) {
-                $join->on('related_to.project_id', '=', 'project.project_id')
-                     ->where('related_to.user_id', '=', $user->user_id);
-            })
-            ->select(
-                'task.*',
-                'project.name as project_name'
-            );
 
-        // ----- ALL TASKS -----
+        /** ALL TASKS **/
         $allTasksQuery = clone $baseQuery;
 
         if ($searchAll) {
-            $searchAllLower = mb_strtolower($searchAll);
-            $allTasksQuery->where(function ($q) use ($searchAllLower) {
-                $q->whereRaw('LOWER(task.name) LIKE ?', ['%' . $searchAllLower . '%'])
-                  ->orWhereRaw('LOWER(task.description) LIKE ?', ['%' . $searchAllLower . '%']);
+            $allTasksQuery->where(function ($q) use ($searchAll) {
+                $q->whereRaw('LOWER(task.name) LIKE ?', ["%$searchAll%"])
+                  ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchAll%"]);
             });
         }
 
-        $allTaskRecords = $allTasksQuery
+        $allTasks = $allTasksQuery
             ->orderByDesc('task.created_at')
-            ->get();
+            ->get()
+            ->map->toArrayForList();
 
-        // ----- MY TASKS (responsible OR assignee) -----
+
+        /** MY TASKS (responsible OR assignee) **/
         $myTasksQuery = clone $baseQuery;
         $myTasksQuery->where(function ($q) use ($user) {
             $q->where('task.task_responsible_id', $user->user_id)
@@ -60,55 +49,17 @@ class TaskController extends Controller
         });
 
         if ($searchMine) {
-            $searchMineLower = mb_strtolower($searchMine);
-            $myTasksQuery->where(function ($q) use ($searchMineLower) {
-                $q->whereRaw('LOWER(task.name) LIKE ?', ['%' . $searchMineLower . '%'])
-                  ->orWhereRaw('LOWER(task.description) LIKE ?', ['%' . $searchMineLower . '%']);
+            $myTasksQuery->where(function ($q) use ($searchMine) {
+                $q->whereRaw('LOWER(task.name) LIKE ?', ["%$searchMine%"])
+                  ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchMine%"]);
             });
         }
 
-        $myTaskRecords = $myTasksQuery
+        $myTasks = $myTasksQuery
             ->orderByDesc('task.created_at')
-            ->get();
+            ->get()
+            ->map->toArrayForList();
 
-        // Map to simple arrays
-       $mapTask = function ($task) use ($user) {
-
-        // fetch responsible + assignee usernames
-        $responsible = DB::table('users')
-            ->where('user_id', $task->task_responsible_id)
-            ->value('username');
-
-        $assignee = $task->assignee_id
-            ? DB::table('users')->where('user_id', $task->assignee_id)->value('username')
-            : null;
-
-        return [
-            'id' => $task->task_id,
-            'name' => $task->name,
-            'description' => $task->description,
-            'status' => $task->status,
-            'priority' => $task->priority,
-            'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
-            'raw_due_at' => $task->due_at,
-            'created_at' => $task->created_at,
-            'project_name' => $task->project_name,
-
-            'task_responsible_id' => $task->task_responsible_id,
-            'task_responsible_name' => $responsible,
-
-            'assignee_id' => $task->assignee_id,
-            'assignee_name' => $assignee,
-
-            'is_mine' =>
-                $task->task_responsible_id == $user->user_id ||
-                $task->assignee_id == $user->user_id,
-        ];
-    };
-    
-
-        $myTasks = $myTaskRecords->map($mapTask);
-        $allTasks = $allTaskRecords->map($mapTask);
 
         return view('pages.tasks', [
             'user' => $user,
@@ -117,9 +68,13 @@ class TaskController extends Controller
         ]);
     }
 
+
+    /**
+     * Store a new task in a project.
+     */
     public function store(Request $request, Project $project)
     {
-        $user = Auth::user();
+        $user = $this->user();
         $this->authorizeMembership($project->project_id, $user->user_id);
 
         $data = $request->validate([
@@ -130,17 +85,14 @@ class TaskController extends Controller
         ]);
 
         Task::create([
-            'name' => $data['name'],
-            'description' => $data['description'],
+            ...$data,
             'status' => 'Untouched',
-            'priority' => $data['priority'],
             'effort' => 'Medium',
             'nr_comment' => 0,
-            'created_at' => now()->toDateString(),
-            'completed_at' => now()->toDateString(),
-            'due_at' => $data['due_at'],
+            'created_at' => now(),
+            'completed_at' => now(),
             'project_id' => $project->project_id,
-            'task_responsible_id' => $user->user_id, 
+            'task_responsible_id' => $user->user_id,
         ]);
 
         return redirect()
@@ -148,9 +100,13 @@ class TaskController extends Controller
             ->with('success', 'Tarefa criada com sucesso.');
     }
 
+
+    /**
+     * Update a task.
+     */
     public function update(Request $request, Task $task)
     {
-        $user = Auth::user();
+        $user = $this->user();
         $this->authorizeMembership($task->project_id, $user->user_id);
 
         $data = $request->validate([
@@ -159,18 +115,10 @@ class TaskController extends Controller
             'due_at' => ['nullable', 'date'],
         ]);
 
-        $task->status = $data['status'];
+        $task->fill($data);
 
-        if (isset($data['priority'])) {
-            $task->priority = $data['priority'];
-        }
-
-        if (array_key_exists('due_at', $data)) {
-            $task->due_at = $data['due_at'];
-        }
-
-        if ($data['status'] === 'Done') {
-            $task->completed_at = now()->toDateString();
+        if ($task->status === 'Done') {
+            $task->completed_at = now();
         }
 
         $task->save();
@@ -178,23 +126,17 @@ class TaskController extends Controller
         return back()->with('success', 'Tarefa atualizada.');
     }
 
+
+    /**
+     * Delete a task.
+     */
     public function destroy(Task $task)
     {
-        $user = Auth::user();
+        $user = $this->user();
         $this->authorizeMembership($task->project_id, $user->user_id);
 
         $task->delete();
 
         return back()->with('success', 'Tarefa removida.');
-    }
-
-    private function authorizeMembership(int $projectId, int $userId): void
-    {
-        $isMember = DB::table('related_to')
-            ->where('project_id', $projectId)
-            ->where('user_id', $userId)
-            ->exists();
-
-        abort_unless($isMember, 403);
     }
 }

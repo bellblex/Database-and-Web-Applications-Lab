@@ -28,7 +28,7 @@
             {{ $task['due_at'] ? 'Prazo: ' . $task['due_at'] : 'Sem prazo definido' }}
         </p>
         <p class="text-xs text-slate-400">
-        <strong>Responsável:</strong> {{ $task['task_responsible_name'] ?? '—' }}
+        <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
         </p>
 
         @if ($task['assignee_name'])

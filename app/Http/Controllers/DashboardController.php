@@ -11,12 +11,14 @@ class DashboardController extends Controller
 {
     public function __invoke()
     {
-        $user = Auth::user();
+        $user = $this->user();
 
         // Get project ids where user belongs
-        $userProjectIds = DB::table('related_to')
-            ->where('user_id', $user->user_id)
-            ->pluck('project_id');
+
+         $userProjectIds = DB::table('related_to')
+        ->where('user_id', $user->user_id)
+        ->pluck('project_id');
+
 
         // Latest 4 projects
         $projectStats = DB::table('project')
