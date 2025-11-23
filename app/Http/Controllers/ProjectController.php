@@ -199,41 +199,70 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function store(Request $request)
-    {
-        abort_unless(Auth::check(), 403);
+   public function store(Request $request)
+{
+    abort_unless(Auth::check(), 403);
 
-        $user = Auth::user();
+    $user = Auth::user();
 
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'description' => ['required', 'string', 'max:256'],
-            'due_at' => ['nullable', 'date'],
-            'members' => ['nullable', 'string'],
-        ]);
+    $validated = $request->validate([
+        'name' => ['required', 'string', 'max:80'],
+        'description' => ['required', 'string', 'max:256'],
+        'due_at' => ['nullable', 'date'],
+        'members' => ['nullable', 'string'], // JSON array vindo do input hidden
+    ]);
 
-        $project = Project::create([
-            'name' => $validated['name'],
-            'description' => $validated['description'],
-            'is_archived' => false,
-            'created_at' => now()->toDateString(),
-            'notification_id' => null,
-        ]);
+    // 1. Criar o projeto
+    $project = Project::create([
+        'name' => $validated['name'],
+        'description' => $validated['description'],
+        'is_archived' => false,
+        'created_at' => now()->toDateString(),
+        'notification_id' => null,
+    ]);
 
-        DB::table('regular_user')->updateOrInsert(
-            ['user_id' => $user->user_id],
-            ['profile_pic' => null, 'notification_id' => null]
-        );
+    // 2. Garantir regular_user existe
+    DB::table('regular_user')->updateOrInsert(
+        ['user_id' => $user->user_id],
+        ['profile_pic' => null, 'notification_id' => null]
+    );
 
-        DB::table('related_to')->insert([
-            'user_id' => $user->user_id,
-            'project_id' => $project->project_id,
-            'user_role' => 'coordinator',
-            'is_favorite' => false,
-        ]);
+    // 3. Adicionar o criador como coordenador
+    DB::table('related_to')->insert([
+        'user_id' => $user->user_id,
+        'project_id' => $project->project_id,
+        'user_role' => 'coordinator',
+        'is_favorite' => false,
+    ]);
 
-        return redirect()
-            ->route('projects.show', $project)
-            ->with('success', 'Projeto criado com sucesso.');
+    // 4. Processar membros da lista
+    $members = json_decode($validated['members'], true);
+
+    if (is_array($members)) {
+        foreach ($members as $email) {
+
+            // Verificar se existe esse utilizador
+            $memberUser = DB::table('users')->where('email', $email)->first();
+
+            if ($memberUser) {
+                // Adicionar como membro normal
+                DB::table('related_to')->updateOrInsert(
+                    [
+                        'user_id' => $memberUser->user_id,
+                        'project_id' => $project->project_id,
+                    ],
+                    [
+                        'user_role' => 'normal',
+                        'is_favorite' => false,
+                    ]
+                );
+            }
+        }
     }
+
+    return redirect()
+        ->route('projects.show', $project)
+        ->with('success', 'Projeto criado com sucesso.');
+}
+
 }

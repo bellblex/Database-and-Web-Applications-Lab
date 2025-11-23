@@ -89,7 +89,7 @@
         <p class="font-semibold text-slate-900">{{ $user->username }}</p>
 
         <a class="mt-1 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
-            Profile &amp; Settings
+            Perfil &amp; Definições
         </a>
 
         <a href="{{ route('logout') }}"

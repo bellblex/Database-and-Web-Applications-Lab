@@ -5,7 +5,7 @@
 @section('content')
 <div class="flex min-h-screen">
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
-
+    
         {{-- Page Header --}}
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
             <h1 class="mt-1 text-3xl font-semibold text-slate-900">Painel de Administração</h1>
@@ -75,10 +75,7 @@
                         <label class="block text-sm font-medium text-slate-700">Email</label>
                         <input type="email" id="modalEmail" class="mt-1 w-full rounded-xl border px-4 py-2 text-sm">
                     </div>
-                    <div class="flex items-center gap-2">
-                        <input type="checkbox" id="modalIsAdmin" class="h-4 w-4 text-atlas-500">
-                        <label for="modalIsAdmin" class="text-sm text-slate-700">Admin</label>
-                    </div>
+                  
                 </div>
                 <div class="mt-6 flex justify-end gap-3">
                     <button id="modalCancel" class="px-4 py-2 rounded-xl border text-slate-700 hover:bg-slate-50">Cancelar</button>
@@ -120,7 +117,6 @@ document.addEventListener('DOMContentLoaded', function() {
             selectedUserId = this.dataset.id;
             modalUsername.value = this.dataset.username;
             modalEmail.value = this.dataset.email;
-            modalIsAdmin.checked = this.dataset.isAdmin === '1' || this.dataset.isAdmin === 'true';
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         });
@@ -138,7 +134,6 @@ document.addEventListener('DOMContentLoaded', function() {
             id: selectedUserId,
             username: modalUsername.value,
             email: modalEmail.value,
-            is_admin: modalIsAdmin.checked ? 1 : 0
         };
 
         fetch('{{ route("admin.users.update") }}', {
@@ -156,7 +151,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 const row = tableRows.find(r => r.dataset.id === selectedUserId);
                 row.dataset.username = data.username;
                 row.dataset.email = data.email;
-                row.dataset.isAdmin = data.is_admin;
 
                 row.cells[0].textContent = data.username;
                 row.cells[1].textContent = data.email;
