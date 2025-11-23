@@ -54,6 +54,7 @@ class DashboardController extends Controller
                     'next_deadline' => $project->next_deadline
                         ? Carbon::parse($project->next_deadline)->format('d M Y')
                         : null,
+                    'id' => $project->project_id,
                 ];
             });
 
