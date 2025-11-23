@@ -31,9 +31,7 @@ class ProjectController extends Controller
         $memberStats = DB::table('related_to')
             ->select('project_id', DB::raw('COUNT(*) as members'))
             ->groupBy('project_id');
-        
 
-        
         $membershipSub = DB::table('related_to')
             ->where('user_id', $user->user_id)
             ->select('project_id', 'user_role');
@@ -55,7 +53,6 @@ class ProjectController extends Controller
                 DB::raw('COALESCE(task_stats.completed_tasks, 0) as completed_tasks'),
                 DB::raw('COALESCE(member_stats.members, 0) as members')
             );
-
 
         if ($search) {
             $projectsQuery->where(function ($query) use ($search) {
@@ -114,6 +111,7 @@ class ProjectController extends Controller
                     'is_coordinator' => $project->user_role === 'coordinator',
                 ];
             });
+
         return view('pages.projects', [
             'user' => $user,
             'projects' => $projects,
@@ -147,32 +145,75 @@ class ProjectController extends Controller
             ->where('user_id', $user->user_id)
             ->value('user_role');
 
-        $tasks = $taskRecords->map(function (Task $task) use ($userRole, $user) {
-            return [
-                'id' => $task->task_id,
-                'name' => $task->name,
-                'description' => $task->description,
-                'status' => $task->status,
-                'priority' => $task->priority,
-                'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
-                'raw_due_at' => $task->due_at,
-                'created_at' => $task->created_at,
-                'task_responsible_id' => $task->task_responsible_id,
-                'assignee_id' => $task->assignee_id,
-                'can_view' =>
-                    $task->task_responsible_id === $user->user_id ||
-                    $task->assignee_id === $user->user_id, //change later so the coiordinator can edit as well
-                'is_coordinator' => $userRole === 'coordinator',
-            ];
-        });
+       $tasks = $taskRecords->map(function (Task $task) use ($userRole, $user) {
 
-        
-        $members = DB::table('related_to')
+        $responsible = DB::table('users')
+            ->where('user_id', $task->task_responsible_id)
+            ->value('username');
+
+        $assignee = $task->assignee_id
+            ? DB::table('users')->where('user_id', $task->assignee_id)->value('username')
+            : null;
+
+        return [
+            'id' => $task->task_id,
+            'name' => $task->name,
+            'description' => $task->description,
+            'status' => $task->status,
+            'priority' => $task->priority,
+            'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
+            'raw_due_at' => $task->due_at,
+            'created_at' => $task->created_at,
+
+            'task_responsible_id' => $task->task_responsible_id,
+            'task_responsible_name' => $responsible,
+
+            'assignee_id' => $task->assignee_id,
+            'assignee_name' => $assignee,
+
+            'can_view' =>
+                $userRole === 'coordinator' ||
+                $task->task_responsible_id === $user->user_id ||
+                $task->assignee_id === $user->user_id,
+
+            'is_coordinator' => $userRole === 'coordinator',
+        ];
+    });
+
+
+        /* ----------------------------
+         * Member sorting logic
+         * ---------------------------- */
+        $allMembers = DB::table('related_to')
             ->join('users', 'users.user_id', '=', 'related_to.user_id')
             ->where('related_to.project_id', $project->project_id)
-            ->select('users.username', 'related_to.user_role')
-            ->orderBy('users.username')
+            ->select('users.user_id', 'users.username', 'related_to.user_role')
             ->get();
+
+        $teamCount = $allMembers->count();
+
+        $members = $allMembers->map(function ($member) use ($project) {
+            $isResponsible = DB::table('task')
+                ->where('project_id', $project->project_id)
+                ->where('task_responsible_id', $member->user_id)
+                ->exists();
+
+            if ($isResponsible && $member->user_role !== 'coordinator') {
+                $member->user_role = 'responsible';
+            }
+
+            return $member;
+        });
+
+        $members = $members->sortBy(function ($m) {
+            return match ($m->user_role) {
+                'coordinator' => 0,
+                'responsible' => 1,
+                default => 2
+            };
+        })->values();
+
+        $members = $members->take(3);
 
         $stats = [
             'tasks_total' => $tasks->count(),
@@ -187,7 +228,7 @@ class ProjectController extends Controller
             'progress' => $stats['tasks_total'] > 0 ? round(($stats['tasks_done'] / $stats['tasks_total']) * 100) : 0,
             'tasks_ratio' => $stats['tasks_total'] > 0 ? "{$stats['tasks_done']}/{$stats['tasks_total']}" : '0/0',
             'due_date' => $dueDate ? Carbon::parse($dueDate)->format('M d, Y') : null,
-            'team_count' => $members->count(),
+            'team_count' => $teamCount,     // <-- FIXED: full count
             'start_date' => $startDate ? Carbon::parse($startDate)->format('M d, Y') : null,
         ];
 
@@ -198,6 +239,7 @@ class ProjectController extends Controller
             'members' => $members,
             'stats' => $stats,
             'summary' => $summary,
+            'userRole' => $userRole,
         ]);
     }
 
