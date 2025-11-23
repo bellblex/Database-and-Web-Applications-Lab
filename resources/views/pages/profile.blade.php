@@ -40,10 +40,16 @@
                     <h1 class="text-3xl font-semibold text-slate-900">Perfil e preferências</h1>
                     <p class="text-sm text-slate-500">Ao manteres os teus dados atualizados garantes uma colaboração fluída em Atlas.</p>
                 </div>
-                <a href="#" class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
+                <button type="button" data-open-profile-modal class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
                     Editar perfil
-                </a>
+                </button>
             </div>
+
+            @if (session('status'))
+                <div class="mt-4 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700" role="status">
+                    {{ session('status') }}
+                </div>
+            @endif
 
             <section class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div class="rounded-2xl border border-slate-200 bg-white p-5">
@@ -144,4 +150,137 @@
             </section>
         </main>
     </div>
+
+    <div data-profile-modal class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 px-4 sm:px-6">
+        <div data-profile-modal-card class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+            <div class="flex items-start justify-between gap-4">
+                <div>
+                    <p class="text-sm text-slate-500">Editar perfil</p>
+                    <h2 class="text-xl font-semibold text-slate-900">Atualiza os teus dados</h2>
+                </div>
+                <button type="button" data-close-profile-modal class="rounded-full bg-slate-100 px-3 py-1 text-slate-600 hover:bg-slate-200">Fechar</button>
+            </div>
+            <form method="POST" action="{{ route('profile.update') }}" class="mt-6 space-y-4">
+                @csrf
+                @method('PATCH')
+                <div>
+                    <label class="text-sm font-medium text-slate-900" for="profile-username">Nome de utilizador</label>
+                    <input
+                        id="profile-username"
+                        type="text"
+                        name="username"
+                        value="{{ old('username', $user->username) }}"
+                        maxlength="80"
+                        autocomplete="username"
+                        @class([
+                            'mt-2 w-full rounded-2xl border px-4 py-2 text-slate-900 focus:outline-none focus:ring-2',
+                            'border-rose-500 focus:ring-rose-400' => $errors->has('username'),
+                            'border-slate-200 focus:ring-atlas-500' => ! $errors->has('username'),
+                        ])
+                    >
+                    @error('username')
+                        <p class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-900" for="profile-email">Email</label>
+                    <input
+                        id="profile-email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email', $user->email) }}"
+                        autocomplete="email"
+                        @class([
+                            'mt-2 w-full rounded-2xl border px-4 py-2 text-slate-900 focus:outline-none focus:ring-2',
+                            'border-rose-500 focus:ring-rose-400' => $errors->has('email'),
+                            'border-slate-200 focus:ring-atlas-500' => ! $errors->has('email'),
+                        ])
+                    >
+                    @error('email')
+                        <p class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-900" for="profile-password">Password</label>
+                    <input
+                        id="profile-password"
+                        type="password"
+                        name="password"
+                        placeholder="Atualiza a password"
+                        autocomplete="new-password"
+                        @class([
+                            'mt-2 w-full rounded-2xl border px-4 py-2 text-slate-900 focus:outline-none focus:ring-2',
+                            'border-rose-500 focus:ring-rose-400' => $errors->has('password'),
+                            'border-slate-200 focus:ring-atlas-500' => ! $errors->has('password'),
+                        ])
+                    >
+                    <p class="mt-2 text-xs text-slate-500">Deixa em branco se não precisas de mudar a password.</p>
+                    @error('password')
+                        <p class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-900" for="profile-password-confirmation">Confirmar password</label>
+                    <input
+                        id="profile-password-confirmation"
+                        type="password"
+                        name="password_confirmation"
+                        placeholder="Confirma a nova password"
+                        autocomplete="new-password"
+                        class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2 text-slate-900 focus:outline-none focus:ring-2 focus:ring-atlas-500"
+                    >
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" data-close-profile-modal class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">Cancelar</button>
+                    <button type="submit" class="rounded-2xl bg-atlas-500 px-5 py-2 text-sm font-semibold text-white hover:bg-atlas-900">Guardar alterações</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    @if ($errors->hasAny(['username', 'email', 'password']))
+        <span id="profile-modal-open-on-error" class="hidden"></span>
+    @endif
 @endsection
+
+@push('scripts')
+    <script>
+        const profileModal = document.querySelector('[data-profile-modal]');
+        const openProfileButtons = document.querySelectorAll('[data-open-profile-modal]');
+        const closeProfileButtons = document.querySelectorAll('[data-close-profile-modal]');
+        const profileNameInput = document.getElementById('profile-username');
+
+        const openProfileModal = () => {
+            if (!profileModal) return;
+            profileModal.classList.remove('hidden');
+            profileModal.style.display = 'flex';
+            setTimeout(() => profileNameInput?.focus(), 50);
+            document.body.classList.add('overflow-hidden');
+        };
+
+        const closeProfileModal = () => {
+            if (!profileModal) return;
+            profileModal.classList.add('hidden');
+            profileModal.style.display = 'none';
+            document.body.classList.remove('overflow-hidden');
+        };
+
+        openProfileButtons.forEach(button => button.addEventListener('click', openProfileModal));
+        closeProfileButtons.forEach(button => button.addEventListener('click', closeProfileModal));
+
+        profileModal?.addEventListener('click', event => {
+            if (event.target === profileModal) {
+                closeProfileModal();
+            }
+        });
+
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                closeProfileModal();
+            }
+        });
+
+        if (document.getElementById('profile-modal-open-on-error')) {
+            openProfileModal();
+        }
+    </script>
+@endpush

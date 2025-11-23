@@ -6,6 +6,9 @@ use App\Models\Task;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -59,5 +62,41 @@ class ProfileController extends Controller
             'recentProjects' => $recentProjects,
         ]);
     }
-}
 
+    /**
+     * Update the authenticated user's profile data.
+     */
+    public function update(Request $request)
+    {
+        $user = Auth::user();
+
+        $data = $request->validate([
+            'username' => [
+                'required',
+                'string',
+                'max:250',
+                Rule::unique('users', 'username')->ignore($user->user_id, 'user_id'),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:250',
+                Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
+            ],
+            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $user->username = $data['username'];
+        $user->email = $data['email'];
+
+        if (!empty($data['password'])) {
+            $user->password = Hash::make($data['password']);
+        }
+
+        $user->save();
+
+        return redirect()
+            ->route('profile')
+            ->with('status', 'Perfil atualizado com sucesso.');
+    }
+}
