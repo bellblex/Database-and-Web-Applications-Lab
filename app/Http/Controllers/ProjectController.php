@@ -192,18 +192,14 @@ class ProjectController extends Controller
 
         $teamCount = $allMembers->count();
 
-        $members = $allMembers->map(function ($member) use ($project) {
-            $isResponsible = DB::table('task')
-                ->where('project_id', $project->project_id)
-                ->where('task_responsible_id', $member->user_id)
-                ->exists();
+        $members = $allMembers->map(function ($member) {
 
-            if ($isResponsible && $member->user_role !== 'coordinator') {
-                $member->user_role = 'responsible';
+            if ($member->user_role !== 'coordinator') {
+                $member->user_role = 'member';
             }
-
             return $member;
         });
+
 
         $members = $members->sortBy(function ($m) {
             return match ($m->user_role) {

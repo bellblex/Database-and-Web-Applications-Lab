@@ -17,19 +17,16 @@
             <li class="flex items-center justify-between rounded-xl border border-slate-100 px-3 py-2">
 
                 <span>{{ $member->username }}</span>
-
                 <span class="
                     text-xs font-semibold px-2 py-0.5 rounded-full uppercase
                     @if ($member->user_role === 'coordinator')
                         bg-purple-100 text-purple-700
-                    @elseif ($member->user_role === 'responsible')
-                        bg-blue-100 text-blue-700
                     @else
-                        bg-slate-100 text-slate-500
+                        bg-slate-100 text-slate-600
                     @endif
                 ">
                     {{ $member->user_role }}
-                </span>
+</span>
             </li>
         @empty
             <li class="text-xs text-slate-400">Sem membros registados.</li>

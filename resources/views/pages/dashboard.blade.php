@@ -78,7 +78,6 @@
             <section class="mt-10">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-semibold text-slate-900">Tarefas recentes</h2>
-                    <a href="#" class="text-sm font-medium text-atlas-500 hover:text-atlas-900">Ver todas</a>
                 </div>
                 <div class="mt-4 rounded-2xl border border-slate-200 bg-white">
                     <div class="divide-y divide-slate-100">

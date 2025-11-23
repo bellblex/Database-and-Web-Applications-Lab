@@ -14,9 +14,9 @@
 
             {{-- Priority --}}
              <span class="rounded-full px-2 py-0.5 text-xs font-semibold
-                {{ $task['priority'] === 'Urgente' ? 'bg-rose-50 text-rose-600' :
-                   ($task['priority'] === 'Alta' ? 'bg-amber-50 text-amber-600' :
-                   ($task['priority'] === 'Medio' ? 'bg-sky-50 text-sky-600' :
+                {{ $task['priority'] === 'Urgent' ? 'bg-rose-50 text-rose-600' :
+                   ($task['priority'] === 'High' ? 'bg-amber-50 text-amber-600' :
+                   ($task['priority'] === 'Medium' ? 'bg-sky-50 text-sky-600' :
                    'bg-emerald-50 text-emerald-600')) }}">
                 {{ $task['priority'] }}
             </span>
@@ -54,7 +54,7 @@
             <div class="rounded-full border border-slate-200 px-3 py-1">
             <select data-task-status="{{ $task['id'] }}"
                     class="border-0 bg-transparent text-sm text-slate-700 focus:outline-none">
-                @foreach (['Por começar', 'Em progresso', 'Terminado'] as $status)
+                @foreach (['Untouched', 'InProgress', 'Done'] as $status)
                     <option value="{{ $status }}" @selected($task['status'] === $status)>
                         {{ $status }}
                     </option>
