@@ -108,6 +108,10 @@ class TaskController extends Controller
     {
         $user = $this->user();
         $this->authorizeMembership($task->project_id, $user->user_id);
+        
+        if (!$task->canBeEditedBy($user)) {
+            abort(403);
+        }
 
         $data = $request->validate([
             'status' => ['required', 'in:Untouched,InProgress,Done'],
@@ -134,6 +138,10 @@ class TaskController extends Controller
     {
         $user = $this->user();
         $this->authorizeMembership($task->project_id, $user->user_id);
+        
+        if (!$task->canBeEditedBy($user)) {
+            abort(403);
+        }
 
         $task->delete();
 
