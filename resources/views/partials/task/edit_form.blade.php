@@ -1,4 +1,4 @@
-@if ($task['is_coordinator'] || $task['is_responsible'])
+@if ($task['can_edit'])
 <div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
 
     <h3 class="text-lg font-semibold mb-4 text-slate-900">Editar tarefa</h3>

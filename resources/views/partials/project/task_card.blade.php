@@ -1,4 +1,3 @@
-
 <div class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between ">
      <a href="{{ route('tasks.show', $task['id']) }}" class="flex-1 block">
         <div class="space-y-1">
@@ -28,7 +27,7 @@
                 {{ $task['due_at'] ? 'Prazo: ' . $task['due_at'] : 'Sem prazo definido' }}
             </p>
             <p class="text-xs text-slate-400">
-            <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
+                <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
             </p>
 
             @if ($task['assignee_name'])
@@ -42,7 +41,7 @@
     {{-- RIGHT: Depends if editable --}}
     <div class="flex items-center gap-3">
 
-        @if ($canEdit)
+        @if ($task['can_edit'])
             {{-- Editable --}}
             <form method="POST"
                   action="{{ route('tasks.update', $task['id']) }}"
@@ -53,30 +52,16 @@
             </form>
 
             <div class="rounded-full border border-slate-200 px-3 py-1">
-            <select data-task-status="{{ $task['id'] }}"
-                    class="border-0 bg-transparent text-sm text-slate-700 focus:outline-none">
-                @foreach (['Untouched', 'InProgress', 'Done'] as $status)
-                    <option value="{{ $status }}" @selected($task['status'] === $status)>
-                        {{ $status }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
+                <select data-task-status="{{ $task['id'] }}"
+                        class="border-0 bg-transparent text-sm text-slate-700 focus:outline-none">
+                    @foreach (['Untouched', 'InProgress', 'Done'] as $status)
+                        <option value="{{ $status }}" @selected($task['status'] === $status)>
+                            {{ $status }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
-        {{--
-        <form method="POST"
-              action="{{ route('tasks.destroy', $task['id']) }}"
-              onsubmit="return confirm('Remover esta tarefa?');">
-            @csrf
-            @method('DELETE')
-
-            <button type="submit"
-                class="inline-flex items-center rounded-full border border-rose-200 px-3 py-1
-                       text-sm font-semibold text-rose-600 hover:bg-rose-50">
-                Eliminar
-            </button>
-        </form>
-        --}}
         @else
             {{-- READ ONLY --}}
             <span class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-400">

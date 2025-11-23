@@ -139,31 +139,36 @@ public function show(Project $project)
     /** Convert tasks to arrays */
     $tasks = $taskRecords->map(function ($task) use ($userRole, $user) {
 
-        return [
-            'id' => $task->task_id,
-            'name' => $task->name,
-            'description' => $task->description,
-            'status' => $task->status,
-            'priority' => $task->priority,
+    return [
+        'id' => $task->task_id,
+        'name' => $task->name,
+        'description' => $task->description,
+        'status' => $task->status,
+        'priority' => $task->priority,
 
-            'due_at' => $task->due_at?->format('d M Y'),
-            'raw_due_at' => $task->due_at,
-            'created_at' => $task->created_at,
+        'due_at' => $task->due_at?->format('d M Y'),
+        'raw_due_at' => $task->due_at,
+        'created_at' => $task->created_at,
 
-            'responsible_name' => $task->responsible?->username,
-            'assignee_name' => $task->assignee?->username,
+        'responsible_name' => $task->responsible?->username,
+        'assignee_name' => $task->assignee?->username,
 
-            'task_responsible_id' => $task->task_responsible_id,
-            'assignee_id' => $task->assignee_id,
+        'task_responsible_id' => $task->task_responsible_id,
+        'assignee_id' => $task->assignee_id,
 
-            'can_view' =>
-                $userRole === 'coordinator' ||
-                $task->task_responsible_id === $user->user_id ||
-                $task->assignee_id === $user->user_id,
+        'can_view' =>
+            $userRole === 'coordinator' ||
+            $task->task_responsible_id === $user->user_id ||
+            $task->assignee_id === $user->user_id,
 
-            'is_coordinator' => $userRole === 'coordinator',
-        ];
-    });
+        'is_coordinator' => $userRole === 'coordinator',
+
+        'can_edit' =>
+            $userRole === 'coordinator' ||
+            $task->task_responsible_id === $user->user_id,
+    ];
+});
+
 
     /** Members & summary */
     $members = $project->topMembers();
