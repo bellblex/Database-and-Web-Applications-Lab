@@ -18,7 +18,7 @@ Route::get('/', HomeController::class)->name('home');
 
 
 Route::middleware('auth')->group(function () {
-    //Admin stuff
+    //Admin 
     Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
 
