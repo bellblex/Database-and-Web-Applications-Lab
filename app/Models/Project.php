@@ -18,22 +18,19 @@ class Project extends Model
         'notification_id',
     ];
 
-    /** USERS IN THE PROJECT */
+    /** users in project */
     public function users()
     {
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
 
-    /** TASKS IN THE PROJECT */
+    /** tasks in project */
     public function tasks()
     {
         return $this->hasMany(Task::class, 'project_id', 'project_id');
     }
 
-    /* ----------------------------------------------------
-     *  MEMBERS HELPERS
-     * ----------------------------------------------------*/
 
     /** Normalize and sort project members */
     public function sortedMembers()
@@ -56,25 +53,25 @@ class Project extends Model
             ->values();
     }
 
-    /** Count all members */
+    /** Count members */
     public function teamCount()
     {
         return $this->users()->count();
     }
 
-    /** Get the TOP members */
+    /** Get the first 3 members */
     public function topMembers(int $limit = 3)
     {
         return $this->sortedMembers()->take($limit);
     }
 
-    /** Check if a user belongs to this project */
+    /** check if a user belongs to project */
     public function hasMember(int $userId): bool
     {
         return $this->users()->where('users.user_id', $userId)->exists();
     }
 
-    /** % Progress of the project */
+    /** progress of the project */
     public function progress(): int
     {
         $total = $this->tasks()->count();

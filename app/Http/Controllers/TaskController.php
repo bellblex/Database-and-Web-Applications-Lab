@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class TaskController extends Controller
 {
     /**
-     * View all tasks (my tasks + all tasks).
+     * View all tasks
      */
     public function index(Request $request)
     {
@@ -18,14 +18,14 @@ class TaskController extends Controller
         $searchMine = strtolower($request->input('search_mine'));
         $searchAll  = strtolower($request->input('search_all'));
 
-        /** Base tasks visible to this user **/
+        /** base tasks visible to a user **/
         $baseQuery = Task::with(['project', 'responsible', 'assignee'])
             ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
             ->where('related_to.user_id', $user->user_id)
             ->select('task.*');
 
 
-        /** ALL TASKS **/
+        /** all tasks **/
         $allTasksQuery = clone $baseQuery;
 
         if ($searchAll) {
@@ -41,7 +41,7 @@ class TaskController extends Controller
             ->map->toArrayForList();
 
 
-        /** MY TASKS (responsible OR assignee) **/
+        /** my tasks **/
         $myTasksQuery = clone $baseQuery;
         $myTasksQuery->where(function ($q) use ($user) {
             $q->where('task.task_responsible_id', $user->user_id)
@@ -70,7 +70,7 @@ class TaskController extends Controller
 
 
     /**
-     * Store a new task in a project.
+     * store a new task in a project.
      */
     public function store(Request $request, Project $project)
     {
@@ -102,7 +102,7 @@ class TaskController extends Controller
 
 
     /**
-     * Update a task.
+     * update a task.
      */
     public function update(Request $request, Task $task)
     {
@@ -128,7 +128,7 @@ class TaskController extends Controller
 
 
     /**
-     * Delete a task.
+     * delete a task
      */
     public function destroy(Task $task)
     {
