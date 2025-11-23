@@ -33,6 +33,8 @@ class TaskController extends Controller
             'completed_at' => now()->toDateString(),
             'due_at' => $data['due_at'] ?? null,
             'project_id' => $project->project_id,
+            'task_responsible_id' => $user->user_id,
+            'assignee_id' => null, //change this later
         ]);
 
         return redirect()

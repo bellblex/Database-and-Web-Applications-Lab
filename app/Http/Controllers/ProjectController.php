@@ -147,7 +147,7 @@ class ProjectController extends Controller
             ->where('user_id', $user->user_id)
             ->value('user_role');
 
-        $tasks = $taskRecords->map(function (Task $task) use ($userRole) {
+        $tasks = $taskRecords->map(function (Task $task) use ($userRole, $user) {
             return [
                 'id' => $task->task_id,
                 'name' => $task->name,
@@ -157,7 +157,12 @@ class ProjectController extends Controller
                 'due_at' => $task->due_at ? Carbon::parse($task->due_at)->format('d M Y') : null,
                 'raw_due_at' => $task->due_at,
                 'created_at' => $task->created_at,
-                'is_coordinator' => $userRole === 'coordinator',   // ✔ FIXED
+                'task_responsible_id' => $task->task_responsible_id,
+                'assignee_id' => $task->assignee_id,
+                'can_view' =>
+                    $task->task_responsible_id === $user->user_id ||
+                    $task->assignee_id === $user->user_id, //change later so the coiordinator can edit as well
+                'is_coordinator' => $userRole === 'coordinator',
             ];
         });
 

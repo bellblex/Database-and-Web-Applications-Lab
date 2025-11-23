@@ -22,7 +22,7 @@
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
         <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <p class="text-xs font-semibold uppercase text-slate-500">Progresso</p>
+            <p class="text-xs font-semibold uppercase text-slate-500">Progresso do Projeto</p>
             <p class="mt-2 text-2xl font-semibold text-slate-900">{{ $summary['progress'] }}%</p>
             <div class="mt-2 h-2 rounded-full bg-slate-200">
                 <div class="h-2 rounded-full bg-atlas-500"
@@ -31,7 +31,7 @@
         </div>
 
         <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <p class="text-xs font-semibold uppercase text-slate-500">Tarefas</p>
+            <p class="text-xs font-semibold uppercase text-slate-500">Todas as Tarefas</p>
             <p class="mt-2 text-2xl font-semibold text-slate-900">{{ $summary['tasks_ratio'] }}</p>
             <p class="text-xs text-slate-500">Concluídas / Total</p>
         </div>
@@ -39,6 +39,8 @@
         <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
             <p class="text-xs font-semibold uppercase text-slate-500">Prazo</p>
             <p class="mt-2 text-xl font-semibold text-slate-900">{{ $summary['due_date'] ?? 'Sem data' }}</p>
+            <p class="text-xs text-slate-500">Todas as tarefas tem que estar concluídas até esta data!</p>
+
         </div>
 
         <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
