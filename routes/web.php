@@ -10,18 +10,17 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-
+use App\Http\Controllers\AdminDashboardController;
 // ---------------------------------------------
 // Public Marketing Homepage
 // ---------------------------------------------
 Route::get('/', HomeController::class)->name('home');
 
-// ---------------------------------------------
-// Authenticated Area (Dashboard + Projects + Tasks)
-// ---------------------------------------------
-Route::middleware('auth')->group(function () {
 
-    // Dashboard (new)
+Route::middleware('auth')->group(function () {
+    //Admin stuff
+    Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
+
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Projects

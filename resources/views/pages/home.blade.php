@@ -48,9 +48,11 @@
             </div>
             <div class="flex items-center gap-3 text-sm font-medium">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="rounded-full border border-white/30 px-4 py-2 text-white transition hover:border-white hover:bg-white/10">
+                    <a href="{{ Auth::user()->isAdmin() ?  route('admin.dashboard') : route('dashboard')}}" class="rounded-full border border-white/30 px-4 py-2 text-white transition hover:border-white hover:bg-white/10">
                         Ir para o meu dashboard
                     </a>
+                                       
+                    
                 @else
                     <a href="{{ route('login') }}" class="hidden rounded-full border border-white/30 px-4 py-2 text-white transition hover:border-white hover:bg-white/10 md:inline-flex">
                         Iniciar sessão
@@ -78,7 +80,8 @@
             </p>
             <div class="mt-10 flex flex-col items-center justify-center gap-4 text-sm font-semibold sm:flex-row">
                 @auth
-                    <a href="{{ route('home') }}" class="w-full rounded-full bg-white px-6 py-3 text-center text-slate-900 transition hover:bg-slate-100 sm:w-auto">
+                   
+                    <a href="{{ Auth::user()->isAdmin() ?  route('admin.dashboard') : route('dashboard')}}" class="w-full rounded-full bg-white px-6 py-3 text-center text-slate-900 transition hover:bg-slate-100 sm:w-auto">
                         Entrar no painel
                     </a>
                 @else
