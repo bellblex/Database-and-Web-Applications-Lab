@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="flex min-h-screen">
-    @include('partials.projects.sidebar', ['user' => $user, 'project' => $project])
+    @include('partials.sidebar', ['user' => $user, 'project' => $project])
 
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12 space-y-8">
 
@@ -65,7 +65,7 @@
 
                     @else
                         @foreach ($visibleTasks as $task)
-                            @include('partials.project.task_card', [
+                            @include('partials.task_card', [
                                 'task' => $task,
                                 'canEdit' =>
                                     ($task['is_coordinator']) ||

@@ -35,7 +35,7 @@
 
             <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                 @forelse ($myTasks as $task)
-                    @include('partials.project.task_card', [
+                    @include('partials.task_card', [
                         'task' => $task,
                         'canEdit' => true  {{-- always editable --}}
                     ])
@@ -75,7 +75,7 @@
 
             <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                 @forelse ($allTasks as $task)
-                    @include('partials.project.task_card', [
+                    @include('partials.task_card', [
                         'task' => $task,
                         'canEdit' => $task['is_mine']  {{-- Only mine editable --}}
                     ])

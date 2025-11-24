@@ -1,4 +1,4 @@
-{{-- resources/views/partials/projects/sidebar.blade.php --}}
+{{-- resources/views/partials/sidebar.blade.php --}}
 
 <aside class="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white px-6 py-8 
             md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">

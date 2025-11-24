@@ -1,4 +1,4 @@
-{{-- resources/views/partials/projects/sidebar.blade.php --}}
+{{-- resources/views/partials/sidebar.blade.php --}}
 
 @php
     // Detect if we are inside a project-specific page

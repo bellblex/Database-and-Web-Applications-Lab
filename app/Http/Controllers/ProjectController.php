@@ -205,7 +205,7 @@ public function show(Project $project)
 
     public function create()
     {
-        return view('pages.project-create', [
+        return view('pages.project_create', [
             'user' => $this->user(),
         ]);
     }

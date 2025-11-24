@@ -38,7 +38,7 @@ class AdminDashboardController extends Controller
             'total_users' => $totalUsers,
         ];
 
-        return view('pages.admindashboard', [
+        return view('pages.admin_dashboard', [
             'stats' => $stats,
             'users' => $users,
             'user' => $user
