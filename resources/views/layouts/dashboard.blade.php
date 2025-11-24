@@ -30,6 +30,7 @@
                 },
             };
         </script>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
     </head>
     <body class="bg-atlas-50 text-slate-900 antialiased">
