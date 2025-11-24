@@ -15,6 +15,9 @@ use App\Http\Controllers\AdminDashboardController;
 // Public Marketing Homepage
 // ---------------------------------------------
 Route::get('/', HomeController::class)->name('home');
+Route::view('/about', 'pages.about')->name('about');
+Route::view('/features', 'pages.features')->name('features');
+Route::view('/contact', 'pages.contact')->name('contact');
 
 
 Route::middleware('auth')->group(function () {
