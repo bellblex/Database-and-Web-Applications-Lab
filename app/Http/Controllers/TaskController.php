@@ -36,9 +36,13 @@ class TaskController extends Controller
         }
 
         $allTasks = $allTasksQuery
-            ->orderByDesc('task.created_at')
-            ->get()
-            ->map->toArrayForList();
+        ->orderByDesc('task.created_at')
+        ->get()
+        ->map(function ($task) use ($user) {
+            $arr = $task->toArrayForList();
+            $arr['can_edit'] = $task->canBeEditedBy($user);
+            return $arr;
+        });
 
 
         /** my tasks **/
@@ -56,9 +60,13 @@ class TaskController extends Controller
         }
 
         $myTasks = $myTasksQuery
-            ->orderByDesc('task.created_at')
-            ->get()
-            ->map->toArrayForList();
+        ->orderByDesc('task.created_at')
+        ->get()
+        ->map(function ($task) use ($user) {
+            $arr = $task->toArrayForList();
+            $arr['can_edit'] = $task->canBeEditedBy($user);
+            return $arr;
+        });
 
 
         return view('pages.tasks', [

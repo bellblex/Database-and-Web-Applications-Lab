@@ -52,8 +52,6 @@ class Task extends Model
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
 
-    /** BUSINESS LOGIC MOVED FROM CONTROLLER **/
-
     public function toArrayForList(): array
     {
         return [
