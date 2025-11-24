@@ -7,10 +7,16 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
-        $user=Auth::user();
-        $isAdmin=$user ? $user->isAdmin() :false;
-      
+        $user = Auth::user();
 
-        return view('pages.home',['isAdmin'=>$isAdmin]);
+        // Se estiver autenticado, redireciona logo para o dashboard adequado.
+        if ($user) {
+            return $user->isAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('dashboard');
+        }
+
+        // Convidados veem a landing page pública.
+        return view('pages.home');
     }
 }
