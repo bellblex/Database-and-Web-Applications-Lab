@@ -42,11 +42,11 @@ document.addEventListener('DOMContentLoaded', function() {
             email: modalEmail.value,
         };
 
-        fetch('{{ route("admin.users.update") }}', {
+        fetch(window.updateUserRoute, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                'X-CSRF-TOKEN': window.csrfToken
             },
             body: JSON.stringify(data)
         })

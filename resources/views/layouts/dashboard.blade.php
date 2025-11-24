@@ -33,11 +33,28 @@
         @stack('styles')
     </head>
     <body class="bg-atlas-50 text-slate-900 antialiased">
-        <div class="min-h-screen">
+        <div class="min-h-screen">   {{-- Global flash message --}}
+        @if (session('success'))
+            <div class="px-4 pt-4 sm:px-8 lg:px-12">
+                <div class="mb-4 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-emerald-600"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="this.closest('div').remove()"
+                        class="text-emerald-700 hover:text-emerald-900 text-xs"
+                    >
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        @endif
             @yield('content')
         </div>
-        <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
-
+      
         @stack('scripts')
     </body>
 </html>
