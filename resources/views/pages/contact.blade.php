@@ -47,7 +47,7 @@
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:col-span-2">
                 <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Morada</p>
-                <p class="mt-2 text-lg font-semibold text-slate-900">Av. das Equipas, 123 · 1000-000 Lisboa</p>
+                <p class="mt-2 text-lg font-semibold text-slate-900">Av. da FEUP, 123 · Porto</p>
                 <p class="mt-2 text-sm text-slate-700">Recebemos visitas com marcação prévia.</p>
             </div>
         </section>
