@@ -83,7 +83,14 @@ class ProfileController extends Controller
                 'max:250',
                 Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
             ],
-            'password' => ['nullable', 'string', 'min:8', 'confirmed'],
+            'current_password' => ['required_with:password', 'current_password'],
+            'password' => [
+                'nullable',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).+$/',
+                'confirmed',
+            ],
         ]);
 
         $user->username = $data['username'];

@@ -10,28 +10,7 @@
     @endphp
 
     <div class="flex min-h-screen">
-        <aside class="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white px-6 py-8 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
-            <div class="text-2xl font-semibold text-slate-900">Atlas</div>
-            <nav class="mt-10 flex flex-col gap-1 text-sm font-medium text-slate-500">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Dashboard</a>
-                <a href="{{ route('projects') }}" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Projetos</a>
-                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Tarefas</a>
-                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Equipa</a>
-                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Calendário</a>
-                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Analytics</a>
-                <a href="#" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Configurações</a>
-                <a href="{{ route('profile') }}" class="flex items-center gap-3 rounded-xl bg-atlas-50 px-4 py-3 text-slate-900">
-                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span> Perfil
-                </a>
-            </nav>
-            <div class="mt-auto rounded-2xl bg-slate-100 p-4 text-sm text-slate-600">
-                <p class="font-semibold text-slate-900">{{ $user->username }}</p>
-                <p>{{ $user->email }}</p>
-                <a href="{{ route('logout') }}" class="mt-3 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
-                    Terminar sessão
-                </a>
-            </div>
-        </aside>
+        @include('partials.projects.sidebar', ['user' => $user])
 
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
             <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -201,20 +180,41 @@
                     @enderror
                 </div>
                 <div>
-                    <label class="text-sm font-medium text-slate-900" for="profile-password">Password</label>
+                    <label class="text-sm font-medium text-slate-900" for="profile-current-password">Password atual</label>
+                    <input
+                        id="profile-current-password"
+                        type="password"
+                        name="current_password"
+                        placeholder="Confirma a tua password atual"
+                        autocomplete="current-password"
+                        @class([
+                            'mt-2 w-full rounded-2xl border px-4 py-2 text-slate-900 focus:outline-none focus:ring-2',
+                            'border-rose-500 focus:ring-rose-400' => $errors->has('current_password'),
+                            'border-slate-200 focus:ring-atlas-500' => ! $errors->has('current_password'),
+                        ])
+                    >
+                    <p class="mt-2 text-xs text-slate-500">Obrigatória apenas quando defines uma nova password.</p>
+                    @error('current_password')
+                        <p class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+                <div>
+                    <label class="text-sm font-medium text-slate-900" for="profile-password">Nova password</label>
                     <input
                         id="profile-password"
                         type="password"
                         name="password"
-                        placeholder="Atualiza a password"
+                        placeholder="Mín. 8, maiúsculas, minúsculas, número e símbolo"
                         autocomplete="new-password"
+                        minlength="8"
+                        pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{8,}"
                         @class([
                             'mt-2 w-full rounded-2xl border px-4 py-2 text-slate-900 focus:outline-none focus:ring-2',
                             'border-rose-500 focus:ring-rose-400' => $errors->has('password'),
                             'border-slate-200 focus:ring-atlas-500' => ! $errors->has('password'),
                         ])
                     >
-                    <p class="mt-2 text-xs text-slate-500">Deixa em branco se não precisas de mudar a password.</p>
+                    <p class="mt-2 text-xs text-slate-500">Deixa em branco se não precisas de mudar a password. Requer pelo menos 8 caracteres, letras maiúsculas/minúsculas, número e símbolo.</p>
                     @error('password')
                         <p class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
                     @enderror
@@ -237,7 +237,7 @@
             </form>
         </div>
     </div>
-    @if ($errors->hasAny(['username', 'email', 'password']))
+    @if ($errors->hasAny(['username', 'email', 'password', 'current_password']))
         <span id="profile-modal-open-on-error" class="hidden"></span>
     @endif
 @endsection

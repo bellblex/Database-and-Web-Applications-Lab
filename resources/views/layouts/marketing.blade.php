@@ -23,7 +23,7 @@
         </script>
         @stack('styles')
     </head>
-    <body class="bg-slate-950 text-slate-50 antialiased">
+    <body class="bg-slate-50 text-slate-900 antialiased">
         <div class="min-h-screen relative overflow-hidden">
             @yield('content')
         </div>

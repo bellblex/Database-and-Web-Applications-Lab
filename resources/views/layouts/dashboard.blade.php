@@ -10,6 +10,8 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
         <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
         <script>
             tailwind.config = {
                 theme: {
@@ -17,7 +19,7 @@
                         colors: {
                             atlas: {
                                 50: '#f6f7fb',
-                                500: '#5b6bff',
+                                500: '#724e90ff',
                                 900: '#0c1120',
                             },
                         },
@@ -34,6 +36,7 @@
         <div class="min-h-screen">
             @yield('content')
         </div>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('scripts')
     </body>
 </html>

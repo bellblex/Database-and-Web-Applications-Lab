@@ -35,8 +35,42 @@ class Task extends Model
         'nr_comment' => 'integer',
     ];
 
+    /** RELATIONSHIPS **/
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id', 'project_id');
+    }
+
+    public function responsible(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'task_responsible_id', 'user_id');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id', 'user_id');
+    }
+
+
+    /** BUSINESS LOGIC MOVED FROM CONTROLLER **/
+
+    public function toArrayForList(): array
+    {
+        return [
+            'id' => $this->task_id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'status' => $this->status,
+            'priority' => $this->priority,
+            'due_at' => $this->due_at?->format('d M Y'),
+            'project_name' => $this->project->name ?? null,
+
+            'responsible_name' => $this->responsible?->username,
+            'assignee_name' => $this->assignee?->username,
+
+            'is_mine' => auth()->id() === $this->task_responsible_id
+                     || auth()->id() === $this->assignee_id,
+        ];
     }
 }

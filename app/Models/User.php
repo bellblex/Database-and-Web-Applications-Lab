@@ -49,5 +49,12 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'related_to', 'user_id', 'project_id')
+            ->withPivot('user_role', 'is_favorite');
+    }
+
 
 }
