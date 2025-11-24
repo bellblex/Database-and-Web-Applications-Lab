@@ -20,7 +20,9 @@ class LoginController extends Controller
     public function showLoginForm()
     {
         if (Auth::check()) {
-            return redirect()->route('home');
+            return Auth::user()->isAdmin()
+                ? redirect()->route('admin.dashboard')
+                : redirect()->route('dashboard');
         } else {
             return view('auth.login');
         }
@@ -46,8 +48,12 @@ class LoginController extends Controller
             // Regenerate the session ID to prevent session fixation attacks.
             $request->session()->regenerate();
  
-            // Redirect the user to their intended destination (default: /cards).
-            return redirect()->intended(route('home'));
+            $destination = Auth::user()->isAdmin()
+                ? route('admin.dashboard')
+                : route('dashboard');
+
+            // Redirect the user to their intended destination (default depends on role).
+            return redirect()->intended($destination);
         }
  
         // Authentication failed: return back with an error message.

@@ -31,24 +31,25 @@
         </script>
         @stack('styles')
     </head>
-    <body class="bg-slate-950 text-slate-50 antialiased">
+    <body class="bg-gradient-to-br from-indigo-50 via-white to-rose-50 text-slate-900 antialiased">
         <div class="flex min-h-screen flex-col md:flex-row">
-            <aside class="relative hidden flex-1 overflow-hidden bg-gradient-to-br from-indigo-900 via-slate-900 to-slate-950 p-12 md:flex">
-                <div class="pointer-events-none absolute left-10 top-16 h-72 w-72 rounded-full bg-cyan-500/30 blur-[150px]"></div>
+            <aside class="relative hidden flex-1 overflow-hidden bg-gradient-to-br from-indigo-100 via-white to-rose-100 p-12 md:flex">
+                <div class="pointer-events-none absolute -left-10 top-10 h-72 w-72 rounded-full bg-indigo-200/60 blur-[120px]"></div>
+                <div class="pointer-events-none absolute bottom-10 right-6 h-64 w-64 rounded-full bg-rose-200/60 blur-[120px]"></div>
                 <div class="relative z-10 flex flex-col justify-between">
                     <div>
-                        <a href="{{ route('home') }}" class="text-3xl font-semibold text-white">Atlas</a>
-                        <p class="mt-6 max-w-sm text-lg text-slate-200">
+                        <a href="{{ route('home') }}" class="text-3xl font-semibold text-slate-900">Atlas</a>
+                        <p class="mt-6 max-w-sm text-lg text-slate-700">
                             Sincroniza equipas híbridas, acompanha progresso e comunica resultados com clareza. Tudo começa aqui.
                         </p>
                     </div>
-                    <div class="mt-16 space-y-6 rounded-3xl border border-white/10 bg-white/5 p-6 text-sm text-slate-100">
+                    <div class="mt-16 space-y-6 rounded-3xl border border-indigo-100 bg-white/80 p-6 text-sm text-slate-700 shadow-sm backdrop-blur">
                         @hasSection('aside')
                             @yield('aside')
                         @else
-                            <p class="text-base font-medium text-white">Confiado por equipas críticas</p>
+                            <p class="text-base font-medium text-slate-900">Confiado por equipas críticas</p>
                             <p>Os quadros Atlas conectam objetivos e execução com insights em tempo real.</p>
-                            <ul class="mt-4 space-y-2 text-slate-300">
+                            <ul class="mt-4 space-y-2 text-slate-700">
                                 <li>• Automatiza rotinas diárias</li>
                                 <li>• Partilha contexto entre áreas</li>
                                 <li>• Mantém decisões documentadas</li>

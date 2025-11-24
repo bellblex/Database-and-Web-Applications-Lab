@@ -119,7 +119,7 @@
     <div class="mt-4 rounded-2xl bg-slate-100 p-4 text-sm text-slate-600 flex flex-col gap-2">
         <p class="font-semibold text-slate-900">{{ $user->username }}</p>
 
-        <a class="mt-1 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
+        <a href="{{ route('profile') }}" class="mt-1 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
             Perfil &amp; Definições
         </a>
 
@@ -130,14 +130,17 @@
 
         <div class="mt-4 border-t border-slate-300 pt-3 space-y-1.5 text-xs">
             <p class="font-semibold text-slate-700">Sobre o Atlas</p>
-            <a href="{{ route('home') }}#produto" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Página Inicial
+            <a href="{{ route('home') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ Homepage
             </a>
-            <a href="{{ route('home') }}#funcionalidades" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Funcionalidades
+            <a href="{{ route('about') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ About us
             </a>
-            <a href="{{ route('home') }}#fluxo" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Fluxo de Trabalho
+            <a href="{{ route('features') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ Main Features
+            </a>
+            <a href="{{ route('contact') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ Contacto
             </a>
         </div>
     </div>

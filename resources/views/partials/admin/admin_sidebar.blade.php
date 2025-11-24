@@ -10,20 +10,25 @@
     <div class="mt-4 flex-1 flex flex-col">
         <nav class="flex flex-1 flex-col justify-center gap-1 text-sm font-medium text-slate-500">
 
+            {{-- Admin dashboard --}}
+            <a href="{{ route('admin.dashboard') }}"
+               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                      {{ request()->routeIs('admin.dashboard') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                @if (request()->routeIs('admin.dashboard'))
+                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                @endif
+                Dashboard
+            </a>
 
-                {{--Esta side bar atualmente está muito vazia,por isso nos podiamos fazer cada funcionalidade do admin numa pagina diferente (projetos/bloqueios/utilizdores)--}}
-
-                {{-- Notificações --}}
-                <a href="#"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                          {{ request()->routeIs('notifications*') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                    @if (request()->routeIs('notifications*'))
-                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
-                    @endif
-                    Notificações
-                </a>
-
-
+            {{-- Notificações --}}
+            <a href="#"
+               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                      {{ request()->routeIs('notifications*') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                @if (request()->routeIs('notifications*'))
+                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                @endif
+                Notificações
+            </a>
         </nav>
     </div>
 
@@ -42,14 +47,17 @@
 
         <div class="mt-4 border-t border-slate-300 pt-3 space-y-1.5 text-xs">
             <p class="font-semibold text-slate-700">Sobre o Atlas</p>
-            <a href="{{ route('home') }}#produto" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Página Inicial
+            <a href="{{ route('home') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ Homepage
             </a>
-            <a href="{{ route('home') }}#funcionalidades" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Funcionalidades
+            <a href="{{ route('about') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ About us
             </a>
-            <a href="{{ route('home') }}#fluxo" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Fluxo de Trabalho
+            <a href="{{ route('features') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ Main features
+            </a>
+            <a href="{{ route('contact') }}" class="block text-slate-500 hover:text-slate-900 transition">
+                ➤ Contact
             </a>
         </div>
     </div>

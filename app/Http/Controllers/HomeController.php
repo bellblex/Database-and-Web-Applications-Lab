@@ -7,10 +7,6 @@ class HomeController extends Controller
 {
     public function __invoke()
     {
-        $user=Auth::user();
-        $isAdmin=$user ? $user->isAdmin() :false;
-      
-
-        return view('pages.home',['isAdmin'=>$isAdmin]);
+        return view('pages.home');
     }
 }
