@@ -11,70 +11,96 @@ class TaskController extends Controller
     /**
      * View all tasks
      */
-    public function index(Request $request)
+    public function index(Request $request, Project $project)
     {
         $user = $this->user();
 
         $searchMine = strtolower($request->input('search_mine'));
         $searchAll  = strtolower($request->input('search_all'));
 
-        /** base tasks visible to a user **/
+        /**
+         * Base query: tasks the user can see (membership required)
+         */
         $baseQuery = Task::with(['project', 'responsible', 'assignee'])
             ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
             ->where('related_to.user_id', $user->user_id)
             ->select('task.*');
 
 
-        /** all tasks **/
+        /**
+         * ALL TASKS
+         */
         $allTasksQuery = clone $baseQuery;
 
         if ($searchAll) {
             $allTasksQuery->where(function ($q) use ($searchAll) {
                 $q->whereRaw('LOWER(task.name) LIKE ?', ["%$searchAll%"])
-                  ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchAll%"]);
+                ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchAll%"]);
             });
         }
 
         $allTasks = $allTasksQuery
-        ->orderByDesc('task.created_at')
-        ->get()
-        ->map(function ($task) use ($user) {
-            $arr = $task->toArrayForList();
-            $arr['can_edit'] = $task->canBeEditedBy($user);
-            return $arr;
-        });
+            ->orderByDesc('task.created_at')
+            ->get()
+            ->map(fn($task) => $task->toArrayForProject($user));
 
 
-        /** my tasks **/
+        /**
+         * MY TASKS (ONLY assigned to me — not responsible)
+         */
         $myTasksQuery = clone $baseQuery;
-        $myTasksQuery->where(function ($q) use ($user) {
-            $q->where('task.task_responsible_id', $user->user_id)
-              ->orWhere('task.assignee_id', $user->user_id);
-        });
+
+        $myTasksQuery->where('task.assignee_id', $user->user_id);
 
         if ($searchMine) {
             $myTasksQuery->where(function ($q) use ($searchMine) {
                 $q->whereRaw('LOWER(task.name) LIKE ?', ["%$searchMine%"])
-                  ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchMine%"]);
+                ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchMine%"]);
             });
         }
 
         $myTasks = $myTasksQuery
-        ->orderByDesc('task.created_at')
-        ->get()
-        ->map(function ($task) use ($user) {
-            $arr = $task->toArrayForList();
-            $arr['can_edit'] = $task->canBeEditedBy($user);
-            return $arr;
-        });
+            ->orderByDesc('task.created_at')
+            ->get()
+            ->map(fn($task) => $task->toArrayForProject($user));
+
+
+        /**
+         * RESPONSIBLE TASKS (task_responsible_id = me)
+         */
+        $responsibleTasksQuery = clone $baseQuery;
+
+        $responsibleTasksQuery->where('task.task_responsible_id', $user->user_id);
+
+        $responsibleTasks = $responsibleTasksQuery
+            ->orderByDesc('task.created_at')
+            ->get()
+            ->map(fn($task) => $task->toArrayForProject($user));
+
+
+        /**
+         * Summary & role
+         */
+        $summary = $project->computeSummary();
+
+        $projectRole = $project->users()
+            ->where('users.user_id', $user->user_id)
+            ->first()
+            ->pivot
+            ->user_role;
 
 
         return view('pages.tasks', [
             'user' => $user,
+            'project' => $project,
             'myTasks' => $myTasks,
+            'responsibleTasks' => $responsibleTasks,
             'allTasks' => $allTasks,
+            'summary' => $summary,
+            'userRole' => $projectRole,
         ]);
     }
+
 
 
     /**
@@ -167,11 +193,15 @@ class TaskController extends Controller
 
     $task->load(['project', 'responsible', 'assignee']);
 
+    $task->project->load(['tasks']);
+
     $projectRole = $task->project->users()
         ->where('users.user_id', $user->user_id)
         ->first()
         ->pivot
         ->user_role;
+
+    $summary = $task->project->computeSummary();
 
     $data = [
         'id' => $task->task_id,
@@ -183,15 +213,12 @@ class TaskController extends Controller
         'due_at' => $task->due_at?->format('d M Y'),
         'raw_due_at' => $task->due_at?->format('Y-m-d'),
         'completed_at' => $task->completed_at?->format('d M Y'),
-
         'project' => $task->project,
         'responsible_name' => $task->responsible?->username,
         'assignee_name' => $task->assignee?->username,
-
         'is_responsible' => $task->task_responsible_id === $user->user_id,
         'is_assignee' => $task->assignee_id === $user->user_id,
         'is_coordinator' => $projectRole === 'coordinator',
-
         'can_edit' =>
             $projectRole === 'coordinator' ||
             $task->task_responsible_id === $user->user_id,
@@ -200,6 +227,7 @@ class TaskController extends Controller
     return view('pages.task', [
         'user' => $user,
         'task' => $data,
+        'summary' => $summary,
     ]);
 }
 }

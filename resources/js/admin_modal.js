@@ -1,6 +1,4 @@
-
-document.addEventListener('DOMContentLoaded', function() {
-
+export function setupUsersPage() {
     const searchInput = document.getElementById('userSearch');
     const tableRows = Array.from(document.querySelectorAll('#usersTable tbody tr.user-row'));
     const modal = document.getElementById('userModal');
@@ -9,7 +7,11 @@ document.addEventListener('DOMContentLoaded', function() {
     const modalCancel = document.getElementById('modalCancel');
     const modalSave = document.getElementById('modalSave');
 
+    if (!searchInput || !modal || tableRows.length === 0) return;
+
     let selectedUserId = null;
+
+    // Search filter
     searchInput.addEventListener('input', function() {
         const query = this.value.toLowerCase();
         tableRows.forEach(row => {
@@ -19,6 +21,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Open modal
     tableRows.forEach(row => {
         row.addEventListener('click', function() {
             selectedUserId = this.dataset.id;
@@ -29,12 +32,13 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
+    // Cancel
     modalCancel.addEventListener('click', function() {
         modal.classList.add('hidden');
         modal.classList.remove('flex');
     });
 
-
+    // Save
     modalSave.addEventListener('click', function() {
         const data = {
             id: selectedUserId,
@@ -54,19 +58,27 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(res => {
             if(res.success) {
                 const row = tableRows.find(r => r.dataset.id === selectedUserId);
+
                 row.dataset.username = data.username;
                 row.dataset.email = data.email;
+
                 row.cells[0].textContent = data.username;
                 row.cells[1].textContent = data.email;
-                row.cells[2].querySelector('span').textContent = data.is_admin ? 'Yes' : 'No';
-                row.cells[2].querySelector('span').className = data.is_admin ? 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold' : 'bg-amber-50 text-amber-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
+
+                row.cells[2].querySelector('span').textContent =
+                    data.is_admin ? 'Yes' : 'No';
+
+                row.cells[2].querySelector('span').className =
+                    data.is_admin
+                        ? 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold'
+                        : 'bg-amber-50 text-amber-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
+
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             } else {
                 alert('Failed to update user.');
             }
         })
-        .catch(err => console.error(err));
+        .catch(console.error);
     });
-
-});
+}

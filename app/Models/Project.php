@@ -78,4 +78,26 @@ class Project extends Model
         $done  = $this->tasks()->where('status', 'Done')->count();
         return $total ? round(($done / $total) * 100) : 0;
     }
+
+    public function computeSummary()
+    {
+        $tasks = $this->tasks()
+            ->orderBy('created_at')
+            ->get(['status', 'created_at', 'due_at']);
+
+        $total = $tasks->count();
+        $done  = $tasks->where('status', 'Done')->count();
+        $active = $tasks->where('status', '!=', 'Done')->count();
+
+        return [
+            'tasks_total'   => $total,
+            'tasks_done'    => $done,
+            'tasks_active'  => $active,
+            'progress'      => $total ? round(($done / $total) * 100) : 0,
+            'tasks_ratio'   => "$done/$total",
+            'start_date'    => $tasks->min('created_at')?->format('M d, Y'),
+            'due_date'      => $tasks->max('due_at')?->format('M d, Y'),
+            'team_count'    => $this->teamCount(),
+        ];
+    }
 }

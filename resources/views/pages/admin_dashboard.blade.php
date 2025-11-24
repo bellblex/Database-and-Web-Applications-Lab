@@ -8,8 +8,6 @@
         window.updateUserRoute = "{{ route('admin.users.update') }}";
         window.csrfToken = "{{ csrf_token() }}";
     </script>
-
-    <script src="{{ asset('js/adminModal.js') }}" defer></script>
           @include('partials.admin.admin_sidebar', ['user' => $user])
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
         {{-- Page Header --}}

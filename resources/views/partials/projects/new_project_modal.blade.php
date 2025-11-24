@@ -95,6 +95,3 @@
                 </form>
             </div>
 </div>
-@push('scripts') 
-    <script type="module"> import { addMembersProject } from '/js/projectCreate.js';addMembersProject();</script>
-@endpush

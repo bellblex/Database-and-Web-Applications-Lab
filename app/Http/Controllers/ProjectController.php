@@ -136,39 +136,38 @@ public function show(Project $project)
         ->pivot
         ->user_role;
 
+    // 🔥 REFRESH PROJECT TASKS (otherwise progress stays old!)
+    $project->load(['tasks']);
+
+    // Now we compute summary with fresh data
+    $summary = $project->computeSummary();
+
     /** Convert tasks to arrays */
     $tasks = $taskRecords->map(function ($task) use ($userRole, $user) {
 
-    return [
-        'id' => $task->task_id,
-        'name' => $task->name,
-        'description' => $task->description,
-        'status' => $task->status,
-        'priority' => $task->priority,
-
-        'due_at' => $task->due_at?->format('d M Y'),
-        'raw_due_at' => $task->due_at,
-        'created_at' => $task->created_at,
-
-        'responsible_name' => $task->responsible?->username,
-        'assignee_name' => $task->assignee?->username,
-
-        'task_responsible_id' => $task->task_responsible_id,
-        'assignee_id' => $task->assignee_id,
-
-        'can_view' =>
-            $userRole === 'coordinator' ||
-            $task->task_responsible_id === $user->user_id ||
-            $task->assignee_id === $user->user_id,
-
-        'is_coordinator' => $userRole === 'coordinator',
-
-        'can_edit' =>
-            $userRole === 'coordinator' ||
-            $task->task_responsible_id === $user->user_id,
-    ];
-});
-
+        return [
+            'id' => $task->task_id,
+            'name' => $task->name,
+            'description' => $task->description,
+            'status' => $task->status,
+            'priority' => $task->priority,
+            'due_at' => $task->due_at?->format('d M Y'),
+            'raw_due_at' => $task->due_at,
+            'created_at' => $task->created_at,
+            'responsible_name' => $task->responsible?->username,
+            'assignee_name' => $task->assignee?->username,
+            'task_responsible_id' => (int) $task->task_responsible_id,
+            'assignee_id' => $task->assignee_id !== null ? (int) $task->assignee_id : null,
+            'can_view' =>
+                $userRole === 'coordinator' ||
+                $task->task_responsible_id === $user->user_id ||
+                $task->assignee_id === $user->user_id,
+            'is_coordinator' => $userRole === 'coordinator',
+            'can_edit' =>
+                $userRole === 'coordinator' ||
+                $task->task_responsible_id === $user->user_id,
+        ];
+    });
 
     /** Members & summary */
     $members = $project->topMembers();
@@ -178,17 +177,6 @@ public function show(Project $project)
         'tasks_total' => $tasks->count(),
         'tasks_done' => $tasks->where('status', 'Done')->count(),
         'tasks_active' => $tasks->where('status', '!=', 'Done')->count(),
-    ];
-
-    $startDate = $tasks->pluck('created_at')->min() ?? $project->created_at;
-    $dueDate   = $tasks->pluck('raw_due_at')->max();
-
-    $summary = [
-        'progress' => $project->progress(),
-        'tasks_ratio' => "{$stats['tasks_done']}/{$stats['tasks_total']}",
-        'due_date' => $dueDate ? Carbon::parse($dueDate)->format('M d, Y') : null,
-        'team_count' => $teamCount,
-        'start_date' => $startDate ? Carbon::parse($startDate)->format('M d, Y') : null,
     ];
 
     return view('pages.project', [
@@ -201,6 +189,7 @@ public function show(Project $project)
         'userRole' => $userRole,
     ]);
 }
+
 
 
     public function create()

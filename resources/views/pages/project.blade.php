@@ -36,19 +36,30 @@
 
         {{-- ================================
             GRID LAYOUT: Tasks + Right Column
-        ==================================--}}
+        ================================== --}}
         <section class="grid gap-8 lg:grid-cols-[2fr,1fr]">
 
             {{-- ---- LEFT : TASKS ---- --}}
             <div>
 
                 @php
-                    $visibleTasks = $tasks->filter(fn($t) => $t['can_view']);
+                    // ⭐ Coordinator → sees all tasks
+                    // ⭐ Normal user → sees tasks where he is responsible OR assigned
+                    $visibleTasks = $tasks->filter(function ($t) use ($user, $userRole) {
+                        if ($userRole === 'coordinator') {
+                            return true;
+                        }
+
+                        return $t['assignee_id'] === $user->user_id
+                            || $t['task_responsible_id'] === $user->user_id;
+                    });
                 @endphp
 
                 <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-semibold text-slate-900">As minhas Tarefas</h2>
-                    <span class="text-sm text-slate-500">{{ $tasks->count() }} totais</span>
+                    <h2 class="text-xl font-semibold text-slate-900">
+                        {{ $userRole === 'coordinator' ? 'As tarefas do projeto' : 'As minhas tarefas' }}
+                    </h2>
+                    <span class="text-sm text-slate-500">{{ $visibleTasks->count() }} visíveis</span>
                 </div>
 
                 <div class="mt-4 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">

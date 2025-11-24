@@ -41,7 +41,7 @@
     {{-- RIGHT: Depends if editable --}}
     <div class="flex items-center gap-3">
 
-        @if ($task['can_edit'])
+        @if ($canEdit)
             {{-- Editable --}}
             <form method="POST"
                   action="{{ route('tasks.update', $task['id']) }}"

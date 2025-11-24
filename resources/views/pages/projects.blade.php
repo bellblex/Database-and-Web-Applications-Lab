@@ -60,11 +60,7 @@
 @endsection
 
 @push('scripts')
-    <script type="module">
-        import { setupProjectModal } from '/js/modal.js';
-        
-        setupProjectModal();
-
+    <script>
         const form = document.getElementById('project-filter-form');
         const searchInput = form?.querySelector('[data-project-search]');
         const statusField = form?.querySelector('[data-status-field]');

@@ -8,8 +8,22 @@
 
     <div class="mt-4 grid gap-6 lg:grid-cols-2">
         @forelse ($projects as $project)
+
+            @php
+                $isCoordinator = $project['is_coordinator'] ?? false;
+            @endphp
+
             <a href="{{ route('projects.show', $project['id']) }}"
-               class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm block hover:border-atlas-300 hover:shadow-md transition cursor-pointer">
+               class="relative rounded-3xl border border-slate-200 bg-white p-6 shadow-sm block
+                      hover:border-atlas-300 hover:shadow-md transition cursor-pointer">
+
+                {{-- Coordinator badge --}}
+                @if ($isCoordinator)
+                    <span class="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 
+                                 text-[10px] font-semibold text-amber-700 border border-amber-300">
+                        <i class="bi bi-award-fill text-amber-600"></i> Coord.
+                    </span>
+                @endif
 
                 <p class="text-lg font-semibold text-slate-900">
                     {{ $project['name'] }}

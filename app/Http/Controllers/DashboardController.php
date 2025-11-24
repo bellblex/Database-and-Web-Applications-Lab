@@ -47,6 +47,11 @@ class DashboardController extends Controller
                     ? round(($project->tasks_done / $project->tasks_total) * 100)
                     : 0;
 
+                $role = DB::table('related_to')
+                    ->where('project_id', $project->project_id)
+                    ->where('user_id', Auth::id())
+                    ->value('user_role');
+
                 return [
                     'name'   => $project->name,
                     'description' => $project->description,
@@ -57,6 +62,7 @@ class DashboardController extends Controller
                         ? Carbon::parse($project->next_deadline)->format('d M Y')
                         : null,
                     'id' => $project->project_id,
+                    'is_coordinator' => $role === 'coordinator',
                 ];
             });
 
