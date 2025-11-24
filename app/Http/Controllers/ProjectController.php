@@ -14,12 +14,10 @@ class ProjectController extends Controller
     public function index(Request $request)
     {
         abort_unless(Auth::check(), 403);
-
         $user = Auth::user();
         $search = $request->input('search');
         $statusFilter = $request->input('status', 'all');
         $sort = $request->input('sort', 'recent');
-
         $taskStats = DB::table('task')
             ->select(
                 'project_id',

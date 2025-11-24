@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\User;
 
@@ -13,7 +14,7 @@ class AdminDashboardController extends Controller
     {
         $totalProjects = DB::table('project')->count();
         $totalUsers = DB::table('users')->count();
-
+        $user = Auth::user();
         $users = DB::table('users')
             ->leftJoin('admins', 'admins.user_id', '=', 'users.user_id')
             ->select(
@@ -32,7 +33,6 @@ class AdminDashboardController extends Controller
         ];
     })
     ->toArray();
-
         $stats = [
             'total_projects' => $totalProjects,
             'total_users' => $totalUsers,
@@ -41,6 +41,7 @@ class AdminDashboardController extends Controller
         return view('pages.admindashboard', [
             'stats' => $stats,
             'users' => $users,
+            'user' => $user
         ]);
     }
     public function update(Request $request)
