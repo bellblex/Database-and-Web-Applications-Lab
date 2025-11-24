@@ -7,6 +7,7 @@ use App\Models\Task;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth; 
 
 class ProjectController extends Controller
 {
@@ -212,7 +213,6 @@ public function show(Project $project)
    public function store(Request $request)
 {
     abort_unless(Auth::check(), 403);
-
     $user = Auth::user();
 
     $validated = $request->validate([

@@ -3,10 +3,6 @@
 @section('title', 'Atlas · Criar projeto')
 
 @section('content')
-      <script>
-    window.updateUserRoute = "{{ route('admin.users.update') }}";
-    window.csrfToken = "{{ csrf_token() }}";
-</script>
     <div class="flex min-h-screen">
 
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">

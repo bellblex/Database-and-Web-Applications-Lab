@@ -12,10 +12,10 @@ export function setupProjectModal() {
         modal.classList.remove('flex');
     };
 
-    window.openCreateProjectModal = open;
-    window.closeCreateProjectModal = close;
+    const btn = document.getElementById('open-project-btn');
+    if (btn) btn.addEventListener('click', open);
 
-    modal.addEventListener('click', event => {
-        if (event.target === modal) close();
+    modal.addEventListener('click', e => {
+        if (e.target === modal) close();
     });
 }

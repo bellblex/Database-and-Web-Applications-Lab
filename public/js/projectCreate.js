@@ -1,47 +1,52 @@
+export function addMembersProject() {
+console.log("hey");
+const openBtn = document.getElementById('open-project-btn');
+const modal = document.getElementById('create-project-modal');
 
-document.addEventListener('DOMContentLoaded', function () {
-    const input = document.getElementById('memberEmailInput');
-    const list = document.getElementById('memberList');
-    const hidden = document.getElementById('members');
-    const addBtn = document.getElementById('addMemberBtn');
 
-    let members = [];
+if (!openBtn || !modal) return;
 
-    function updateHiddenInput() {
-        hidden.value = JSON.stringify(members);
-    }
+let members = [];
 
-    function renderList() {
-        list.innerHTML = '';
-        members.forEach((email, index) => {
-            const li = document.createElement('li');
-            li.className = "flex justify-between items-center rounded-xl border px-4 py-2";
+const memberInput = modal.querySelector('#memberEmailInput');
+const memberList = modal.querySelector('#memberList');
+const hiddenMembers = modal.querySelector('#members');
 
-            li.innerHTML = `
-                <span>${email}</span>
-                <button type="button" data-index="${index}" class="text-rose-500 hover:text-rose-700">
-                    Remover
-                </button>
-            `;
+if (!memberInput || !memberList || !hiddenMembers) return;
 
-            li.querySelector('button').addEventListener('click', function () {
-                members.splice(index, 1);
-                renderList();
-                updateHiddenInput();
-            });
+function updateHiddenInput() {
+    hiddenMembers.value = JSON.stringify(members);
+}
 
-            list.appendChild(li);
-        });
-    }
-
-    addBtn.addEventListener('click', function () {
-        const email = input.value.trim();
-        if (email !== "" && !members.includes(email)) {
-            members.push(email);
-            renderList();
+function renderMembers() {
+    memberList.innerHTML = '';
+    members.forEach((email, index) => {
+        const li = document.createElement('li');
+        li.className = "flex justify-between items-center rounded-xl border px-4 py-2";
+        li.innerHTML = `
+            <span>${email}</span>
+            <button type="button" class="text-rose-500 hover:text-rose-700">Remover</button>
+        `;
+        li.querySelector('button').addEventListener('click', () => {
+            members.splice(index, 1);
+            renderMembers();
             updateHiddenInput();
-            input.value = "";
-        }
+        });
+        memberList.appendChild(li);
     });
+}
+
+modal.addEventListener('click', (e) => {
+    if (e.target && e.target.id === 'addMemberBtn') {
+        const email = memberInput.value.trim();
+        if (email && !members.includes(email)) {
+            members.push(email);
+            renderMembers();
+            updateHiddenInput();
+            memberInput.value = '';
+        }
+    }
 });
 
+
+}

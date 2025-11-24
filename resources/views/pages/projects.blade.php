@@ -16,9 +16,8 @@
                     <div  class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                             <button
                                 type="button"
-                                onclick="openCreateProjectModal()"
-                                class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900"
-                            >
+                                id="open-project-btn"
+                                class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
                                 Adicionar projeto
                             </button>
                             <form id="project-filter-form" method="GET" class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -61,7 +60,11 @@
 @endsection
 
 @push('scripts')
-    <script>
+    <script type="module">
+        import { setupProjectModal } from '/js/modal.js';
+        
+        setupProjectModal();
+
         const form = document.getElementById('project-filter-form');
         const searchInput = form?.querySelector('[data-project-search]');
         const statusField = form?.querySelector('[data-status-field]');
@@ -90,3 +93,4 @@
         }
     </script>
 @endpush
+
