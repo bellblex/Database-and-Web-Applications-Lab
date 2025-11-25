@@ -29,13 +29,6 @@
                     {{ $project['name'] }}
                 </p>
 
-                <p class="text-sm text-slate-500">
-                    {{ $project['next_deadline']
-                        ? 'Próximo prazo: ' . $project['next_deadline']
-                        : \Illuminate\Support\Str::limit($project['description'], 70)
-                    }}
-                </p>
-
                 <div class="mt-4">
                     <p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Progresso</p>
 

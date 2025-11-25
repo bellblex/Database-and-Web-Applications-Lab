@@ -201,13 +201,11 @@ public function show(Project $project)
 
    public function store(Request $request)
 {
-    abort_unless(Auth::check(), 403);
-    $user = Auth::user();
+    $user = $this->user();
 
     $validated = $request->validate([
         'name' => ['required', 'string', 'max:80'],
         'description' => ['required', 'string', 'max:256'],
-        'due_at' => ['nullable', 'date'],
         'members' => ['nullable', 'string'], // JSON array vindo do input hidden
     ]);
 

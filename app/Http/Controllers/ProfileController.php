@@ -17,7 +17,7 @@ class ProfileController extends Controller
      */
     public function show()
     {
-        $user = Auth::user();
+        $user = $this->user();
         $projectIds = DB::table('related_to')
             ->where('user_id', $user->user_id)
             ->pluck('project_id');
@@ -68,7 +68,7 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->user();
 
         $data = $request->validate([
             'username' => [

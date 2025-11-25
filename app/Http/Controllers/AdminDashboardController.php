@@ -14,7 +14,7 @@ class AdminDashboardController extends Controller
     {
         $totalProjects = DB::table('project')->count();
         $totalUsers = DB::table('users')->count();
-        $user = Auth::user();
+        $user = $this->user();
         $users = DB::table('users')
             ->leftJoin('admins', 'admins.user_id', '=', 'users.user_id')
             ->select(

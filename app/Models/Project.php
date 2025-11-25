@@ -83,7 +83,7 @@ class Project extends Model
     {
         $tasks = $this->tasks()
             ->orderBy('created_at')
-            ->get(['status', 'created_at', 'due_at']);
+            ->get(['status', 'created_at']);
 
         $total = $tasks->count();
         $done  = $tasks->where('status', 'Done')->count();
@@ -96,7 +96,6 @@ class Project extends Model
             'progress'      => $total ? round(($done / $total) * 100) : 0,
             'tasks_ratio'   => "$done/$total",
             'start_date'    => $tasks->min('created_at')?->format('M d, Y'),
-            'due_date'      => $tasks->max('due_at')?->format('M d, Y'),
             'team_count'    => $this->teamCount(),
         ];
     }

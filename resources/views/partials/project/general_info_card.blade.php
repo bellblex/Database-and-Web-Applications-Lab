@@ -37,10 +37,8 @@
         </div>
 
         <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-            <p class="text-xs font-semibold uppercase text-slate-500">Prazo</p>
-            <p class="mt-2 text-xl font-semibold text-slate-900">{{ $summary['due_date'] ?? 'Sem data' }}</p>
-            <p class="text-xs text-slate-500">Todas as tarefas tem que estar concluídas até esta data!</p>
-
+            <p class="text-xs font-semibold uppercase text-slate-500">Data de Início do Projeto</p>
+            <p class="mt-2 text-xl font-semibold text-slate-900">{{ $summary['start_date'] ?? 'Sem data' }}</p>
         </div>
 
         <div class="rounded-2xl border border-slate-100 bg-slate-50 p-4">

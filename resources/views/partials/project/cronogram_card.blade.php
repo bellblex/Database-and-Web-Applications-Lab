@@ -1,14 +1,10 @@
 <div class="rounded-2xl border border-slate-200 bg-white p-5">
-    <h3 class="text-lg font-semibold text-slate-900">Cronograma</h3>
+    <h3 class="text-lg font-semibold text-slate-900">Progresso</h3>
 
     <ul class="mt-4 space-y-2 text-sm text-slate-600">
         <li class="flex items-center justify-between">
             <span>Início</span>
             <span>{{ $summary['start_date'] ?? 'N/A' }}</span>
-        </li>
-        <li class="flex items-center justify-between">
-            <span>Prazo</span>
-            <span>{{ $summary['due_date'] ?? 'N/A' }}</span>
         </li>
     </ul>
 

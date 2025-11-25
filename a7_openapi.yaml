@@ -286,9 +286,6 @@ paths:
                   type: string
                 description:
                   type: string
-                due_at:
-                  type: string
-                  format: date
                 members:
                   type: string
                   description: "JSON array of user emails"
