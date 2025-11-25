@@ -190,7 +190,7 @@ class TaskController extends Controller
     ]);
 
     return redirect()
-        ->route('projects.show', $project)
+        ->route('tasks.index', $project)
         ->with('success', 'Tarefa criada com sucesso.');
 }
 
