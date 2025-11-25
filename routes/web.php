@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProfileController;
@@ -10,22 +11,51 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
-
-// Home
+use App\Http\Controllers\AdminDashboardController;
+// ---------------------------------------------
+// Public Marketing Homepage
+// ---------------------------------------------
 Route::get('/', HomeController::class)->name('home');
+Route::view('/about', 'pages.about')->name('about');
+Route::view('/features', 'pages.features')->name('features');
+Route::view('/contact', 'pages.contact')->name('contact');
+
+
 Route::middleware('auth')->group(function () {
+    //Admin 
+    Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
+    Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
+
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Projects
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
-    Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+
+    // Tasks
+    Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])
+    ->name('tasks.index');
+
+    Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
+
+    Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])
+    ->name('projects.tasks.store');
+
     Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
-    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
-    Route::match(['patch', 'post'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Profile
+    Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile');
+    Route::match(['patch', 'post'], '/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+
+        
 });
 
+// ---------------------------------------------
 // Authentication
+// ---------------------------------------------
 Route::controller(LoginController::class)->group(function () {
     Route::get('/login', 'showLoginForm')->name('login');
     Route::post('/login', 'authenticate');

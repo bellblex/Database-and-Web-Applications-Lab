@@ -49,5 +49,17 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+    public function isAdmin():bool{
+        return \DB::table('admins')->where('user_id',$this->user_id)->exists();
+    }
+
+
+    
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'related_to', 'user_id', 'project_id')
+            ->withPivot('user_role', 'is_favorite');
+    }
+
 
 }

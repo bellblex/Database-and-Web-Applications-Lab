@@ -10,6 +10,8 @@
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
         <script src="https://cdn.tailwindcss.com"></script>
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+
         <script>
             tailwind.config = {
                 theme: {
@@ -17,7 +19,7 @@
                         colors: {
                             atlas: {
                                 50: '#f6f7fb',
-                                500: '#5b6bff',
+                                500: '#724e90ff',
                                 900: '#0c1120',
                             },
                         },
@@ -28,12 +30,32 @@
                 },
             };
         </script>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
     </head>
     <body class="bg-atlas-50 text-slate-900 antialiased">
-        <div class="min-h-screen">
+        <div class="min-h-screen">   {{-- Global flash message --}}
+        @if (session('success'))
+            <div class="px-4 pt-4 sm:px-8 lg:px-12">
+                <div class="mb-4 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <i class="bi bi-check-circle-fill text-emerald-600"></i>
+                        <span>{{ session('success') }}</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        onclick="this.closest('div').remove()"
+                        class="text-emerald-700 hover:text-emerald-900 text-xs"
+                    >
+                        Fechar
+                    </button>
+                </div>
+            </div>
+        @endif
             @yield('content')
         </div>
+      
         @stack('scripts')
     </body>
 </html>

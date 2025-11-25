@@ -35,8 +35,91 @@ class Task extends Model
         'nr_comment' => 'integer',
     ];
 
+    /** RELATIONSHIPS **/
+
     public function project(): BelongsTo
     {
         return $this->belongsTo(Project::class, 'project_id', 'project_id');
     }
+
+    public function responsible(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'task_responsible_id', 'user_id');
+    }
+
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'assignee_id', 'user_id');
+    }
+
+    public function toArrayForList(): array
+    {
+        return [
+            'id' => $this->task_id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'status' => $this->status,
+            'priority' => $this->priority,
+            'due_at' => $this->due_at?->format('d M Y'),
+            'project_name' => $this->project->name ?? null,
+
+            'responsible_name' => $this->responsible?->username,
+            'assignee_name' => $this->assignee?->username,
+
+            'is_mine' => auth()->id() === $this->task_responsible_id
+                     || auth()->id() === $this->assignee_id,
+        ];
+    }
+
+    public function canBeEditedBy($user): bool
+    {
+        $role = $this->project->users()
+            ->where('users.user_id', $user->user_id)
+            ->first()
+            ->pivot
+            ->user_role;
+
+        return $role === 'coordinator' ||
+            $this->task_responsible_id === $user->user_id;
+    }
+
+
+    public function toArrayForProject($user): array
+    {
+        $role = $this->project->users()
+            ->where('users.user_id', $user->user_id)
+            ->first()
+            ->pivot
+            ->user_role;
+
+        return [
+            'id' => $this->task_id,
+            'name' => $this->name,
+            'description' => $this->description,
+            'status' => $this->status,
+            'priority' => $this->priority,
+
+            'due_at' => $this->due_at?->format('d M Y'),
+            'raw_due_at' => $this->due_at,
+            'created_at' => $this->created_at,
+
+            'responsible_name' => $this->responsible?->username,
+            'assignee_name' => $this->assignee?->username,
+
+            'task_responsible_id' => $this->task_responsible_id,
+            'assignee_id' => $this->assignee_id,
+
+            'is_coordinator' => $role === 'coordinator',
+
+            'can_view' =>
+                $role === 'coordinator' ||
+                $this->task_responsible_id === $user->user_id ||
+                $this->assignee_id === $user->user_id,
+
+            'can_edit' =>
+                $role === 'coordinator' ||
+                $this->task_responsible_id === $user->user_id,
+        ];
+    }
+
 }

@@ -4,19 +4,6 @@
 
 @section('content')
     <div class="flex min-h-screen">
-        <aside class="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white px-6 py-8 md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
-            <div class="text-2xl font-semibold text-slate-900">Atlas</div>
-            <nav class="mt-10 flex flex-col gap-1 text-sm font-medium text-slate-500">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Dashboard</a>
-                <a href="{{ route('projects') }}" class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">Projetos</a>
-            </nav>
-            <div class="mt-auto rounded-2xl bg-slate-100 p-4 text-sm text-slate-600">
-                <p class="font-semibold text-slate-900">{{ $user->username }}</p>
-                <a href="{{ route('logout') }}" class="mt-3 inline-flex items-center text-xs font-semibold text-atlas-500 hover:text-atlas-900">
-                    Terminar sessão
-                </a>
-            </div>
-        </aside>
 
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
             <div class="mx-auto w-full max-w-3xl space-y-6">
@@ -80,24 +67,37 @@
                         </div>
                     </div>
 
-                    <div>
-                        <label class="text-sm font-medium text-slate-900">Convidar membros (IDs ou emails)</label>
-                        <textarea
-                            id="members"
-                            name="members"
-                            rows="3"
-                            placeholder="up2023..., john@example.com"
-                            class="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-slate-900 shadow-sm focus:outline-none focus:ring-2 focus:ring-atlas-500"
-                        >{{ old('members') }}</textarea>
-                        <p class="mt-2 text-xs text-slate-500">Separa por vírgulas. Convites reais dependerão da tabela de utilizadores/relacionamentos.</p>
-                    </div>
+           <div>
+    <label class="text-sm font-medium text-slate-900">Convidar membros</label>
+    <p class="mt-1 text-xs text-slate-500">Insere emails e adiciona-os à equipa.</p>
+
+    <div class="mt-2 flex gap-2">
+        <input
+            type="email"
+            id="memberEmailInput"
+            placeholder="up20231234@fe.up.com"
+            class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm"
+        >
+        <button type="button" id="addMemberBtn"
+            class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
+            Adicionar
+        </button>
+    </div>
+
+    <!--isto guarda a arrau dos emails  emails -->
+    <input type="hidden" id="members" name="members">
+
+    <ul id="memberList" class="mt-3 space-y-2"></ul>
+</div>
+
 
                     <div class="flex flex-col gap-3 sm:flex-row sm:justify-end">
                         <a href="{{ route('projects') }}" class="inline-flex items-center justify-center rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50">Cancelar</a>
-                        <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900">Guardar projeto</button>
+                        <button type="submit" class="inline-flex items-center justify-center rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900">Criar projeto</button>
                     </div>
                 </form>
             </div>
         </main>
     </div>
+
 @endsection
