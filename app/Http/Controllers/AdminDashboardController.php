@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\User;
 
@@ -12,9 +10,19 @@ class AdminDashboardController extends Controller
 {
     public function __invoke()
     {
-        $totalProjects = DB::table('project')->count();
-        $totalUsers = DB::table('users')->count();
         $user = $this->user();
+
+        // ---------------------------------------------------------
+        // STATISTICS
+        // ---------------------------------------------------------
+        $stats = [
+            'total_projects' => DB::table('project')->count(),
+            'total_users'    => DB::table('users')->count(),
+        ];
+
+        // ---------------------------------------------------------
+        // USER LIST + ADMIN FLAG
+        // ---------------------------------------------------------
         $users = DB::table('users')
             ->leftJoin('admins', 'admins.user_id', '=', 'users.user_id')
             ->select(
@@ -24,42 +32,47 @@ class AdminDashboardController extends Controller
                 DB::raw('CASE WHEN admins.user_id IS NOT NULL THEN 1 ELSE 0 END AS is_admin')
             )
             ->orderBy('users.username')
-            ->get()->map(function($user) {
-        return [
-            'id' => $user->user_id, 
-            'username' => $user->username,
-            'email' => $user->email,
-            'is_admin' => (bool)$user->is_admin, 
-        ];
-    })
-    ->toArray();
-        $stats = [
-            'total_projects' => $totalProjects,
-            'total_users' => $totalUsers,
-        ];
+            ->get()
+            ->map(function ($u) {
+                return [
+                    'id'       => $u->user_id,
+                    'username' => $u->username,
+                    'email'    => $u->email,
+                    'is_admin' => (bool) $u->is_admin,
+                ];
+            })
+            ->toArray();
 
         return view('pages.admin_dashboard', [
+            'user'  => $user,
             'stats' => $stats,
             'users' => $users,
-            'user' => $user
         ]);
     }
+
+    // ---------------------------------------------------------
+    // UPDATE USER 
+    // ---------------------------------------------------------
     public function update(Request $request)
     {
-        $user = User::find($request->id);
-        $user->username = $request->username;
-        $user->email = $request->email;
+        $admin = $this->user(); // Just to enforce auth (only logged users)
 
-        if($request->is_admin) {
+        $user = User::findOrFail($request->id);
+
+        // Update basic user fields
+        $user->username = $request->username;
+        $user->email    = $request->email;
+        $user->save();
+
+        // Update admin role
+        if ($request->boolean('is_admin')) {
             DB::table('admins')->updateOrInsert(
-                ['user_id' => $user->id],
-                ['user_id' => $user->id]
+                ['user_id' => $user->user_id],
+                ['user_id' => $user->user_id]
             );
         } else {
-            DB::table('admins')->where('user_id', $user->id)->delete();
+            DB::table('admins')->where('user_id', $user->user_id)->delete();
         }
-
-        $user->save();
 
         return response()->json(['success' => true]);
     }

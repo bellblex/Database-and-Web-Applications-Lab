@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\Task;
 
@@ -11,20 +10,23 @@ class DashboardController extends Controller
 {
     public function __invoke()
     {
-        $user = $this->user();
+        $user   = $this->user();
+        $userId = $this->userId();
 
-        // Get project ids where user belongs
+        // ---------------------------------------------------------
+        // USER PROJECT IDS
+        // ---------------------------------------------------------
+        $userProjectIds = DB::table('related_to')
+            ->where('user_id', $userId)
+            ->pluck('project_id');
 
-         $userProjectIds = DB::table('related_to')
-        ->where('user_id', $user->user_id)
-        ->pluck('project_id');
-
-
-        // Latest 4 projects
+        // ---------------------------------------------------------
+        // LATEST 4 PROJECTS + TASK STATS
+        // ---------------------------------------------------------
         $projectStats = DB::table('project')
             ->join('related_to', 'related_to.project_id', '=', 'project.project_id')
             ->leftJoin('task', 'task.project_id', '=', 'project.project_id')
-            ->where('related_to.user_id', $user->user_id)
+            ->where('related_to.user_id', $userId)
             ->groupBy(
                 'project.project_id',
                 'project.name',
@@ -41,43 +43,50 @@ class DashboardController extends Controller
             ->orderByDesc('project.created_at')
             ->limit(4)
             ->get()
-            ->map(function ($project) {
+            ->map(function ($project) use ($userId) {
+
                 $progress = $project->tasks_total > 0
                     ? round(($project->tasks_done / $project->tasks_total) * 100)
                     : 0;
 
+                // Get user role inside the project
                 $role = DB::table('related_to')
                     ->where('project_id', $project->project_id)
-                    ->where('user_id', Auth::id())
+                    ->where('user_id', $userId)
                     ->value('user_role');
 
                 return [
-                    'name'   => $project->name,
-                    'description' => $project->description,
-                    'progress' => $progress,
-                    'tasks_total' => (int) $project->tasks_total,
-                    'tasks_done'  => (int) $project->tasks_done,
-
-                    'id' => $project->project_id,
+                    'id'             => $project->project_id,
+                    'name'           => $project->name,
+                    'description'    => $project->description,
+                    'progress'       => $progress,
+                    'tasks_total'    => (int) $project->tasks_total,
+                    'tasks_done'     => (int) $project->tasks_done,
                     'is_coordinator' => $role === 'coordinator',
                 ];
             });
 
-        // Stats & recent tasks
+        // ---------------------------------------------------------
+        // STATS + RECENT TASKS
+        // ---------------------------------------------------------
         if ($userProjectIds->isEmpty()) {
+
             $stats = [
-                'total_projects' => 0,
-                'completed_tasks' => 0,
-                'active_tasks' => 0,
+                'total_projects'   => 0,
+                'completed_tasks'  => 0,
+                'active_tasks'     => 0,
             ];
+
             $recentTasks = collect();
+
         } else {
+
             $stats = [
-                'total_projects' => $userProjectIds->count(),
+                'total_projects'  => $userProjectIds->count(),
                 'completed_tasks' => Task::whereIn('project_id', $userProjectIds)
                     ->where('status', 'Done')
                     ->count(),
-                'active_tasks' => Task::whereIn('project_id', $userProjectIds)
+                'active_tasks'    => Task::whereIn('project_id', $userProjectIds)
                     ->where('status', '!=', 'Done')
                     ->count(),
             ];
@@ -89,18 +98,21 @@ class DashboardController extends Controller
                 ->get()
                 ->map(function (Task $task) {
                     return [
-                        'title' => $task->name,
+                        'title'       => $task->name,
                         'description' => $task->description,
-                        'project' => optional($task->project)->name,
-                        'done' => $task->status === 'Done',
+                        'project'     => optional($task->project)->name,
+                        'done'        => $task->status === 'Done',
                     ];
                 });
         }
 
+        // ---------------------------------------------------------
+        // RETURN VIEW
+        // ---------------------------------------------------------
         return view('pages.dashboard', [
-            'user' => $user,
-            'projects' => $projectStats,
-            'stats' => $stats,
+            'user'        => $user,
+            'projects'    => $projectStats,
+            'stats'       => $stats,
             'recentTasks' => $recentTasks,
         ]);
     }

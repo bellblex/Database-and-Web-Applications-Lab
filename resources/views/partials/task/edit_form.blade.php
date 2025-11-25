@@ -60,7 +60,9 @@
             <input
                 type="date"
                 name="due_at"
-                value="{{ $task['raw_due_at'] ?? '' }}"
+                value="{{ old('due_at', $task['raw_due_at'] ?? '') }}"
+                required
+                min="{{ now()->toDateString() }}"
                 class="mt-1 w-full rounded-lg border border-slate-300"
             >
         </div>

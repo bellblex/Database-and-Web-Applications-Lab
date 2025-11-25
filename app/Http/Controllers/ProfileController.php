@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Task;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -21,37 +20,42 @@ class ProfileController extends Controller
      */
     public function show()
     {
-        $user = $this->user();
+        $user     = $this->user();
+        $userId   = $this->userId();
+        $draftKey = $this->profilePicDraftSessionKey($userId);
 
+        // Retrieve profile record
         $profileRecord = DB::table('regular_user')
-            ->where('user_id', $user->user_id)
+            ->where('user_id', $userId)
             ->first();
-        $draftKey = $this->profilePicDraftSessionKey($user->user_id);
 
+        // Draft picture handling
         $draftProfilePic = session()->get($draftKey);
-        if ($draftProfilePic && ! Storage::disk('public')->exists($draftProfilePic)) {
+        if ($draftProfilePic && !Storage::disk('public')->exists($draftProfilePic)) {
             session()->forget($draftKey);
             $draftProfilePic = null;
-        }   
+        }
 
+        // Project IDs
         $projectIds = DB::table('related_to')
-            ->where('user_id', $user->user_id)
+            ->where('user_id', $userId)
             ->pluck('project_id');
 
+        // Stats & recent projects
         if ($projectIds->isEmpty()) {
             $stats = [
-                'projects' => 0,
+                'projects'        => 0,
                 'completed_tasks' => 0,
-                'active_tasks' => 0,
+                'active_tasks'    => 0,
             ];
             $recentProjects = collect();
         } else {
             $stats = [
-                'projects' => $projectIds->count(),
+                'projects'        => $projectIds->count(),
                 'completed_tasks' => Task::whereIn('project_id', $projectIds)
                     ->where('status', 'Done')
                     ->count(),
-                'active_tasks' => Task::whereIn('project_id', $projectIds)
+                'active_tasks'    => Task::whereIn('project_id', $projectIds)
                     ->where('status', '!=', 'Done')
                     ->count(),
             ];
@@ -61,27 +65,25 @@ class ProfileController extends Controller
                 ->orderByDesc('created_at')
                 ->limit(3)
                 ->get()
-                ->map(function ($project) {
-                    return [
-                        'name' => $project->name,
-                        'description' => $project->description,
-                        'created_at' => $project->created_at
-                            ? Carbon::parse($project->created_at)->format('d M Y')
-                            : null,
-                    ];
-                });
+                ->map(fn ($p) => [
+                    'name'        => $p->name,
+                    'description' => $p->description,
+                    'created_at'  => $p->created_at
+                        ? Carbon::parse($p->created_at)->format('d M Y')
+                        : null,
+                ]);
         }
 
-        $hasStoredProfilePic = ! empty(optional($profileRecord)->profile_pic);
+        $hasStoredProfilePic = !empty(optional($profileRecord)->profile_pic);
 
         return view('pages.profile', [
-            'user' => $user,
-            'stats' => $stats,
-            'recentProjects' => $recentProjects,
-            'profilePicUrl' => $this->profilePictureUrl(optional($profileRecord)->profile_pic, $draftProfilePic),
-            'hasPendingProfilePic' => (bool) $draftProfilePic,
+            'user'               => $user,
+            'stats'              => $stats,
+            'recentProjects'     => $recentProjects,
+            'profilePicUrl'      => $this->profilePictureUrl(optional($profileRecord)->profile_pic, $draftProfilePic),
+            'hasPendingProfilePic' => (bool)$draftProfilePic,
             'defaultProfilePicUrl' => $this->profilePictureUrl(null),
-            'canRemoveProfilePic' => $hasStoredProfilePic || (bool) $draftProfilePic,
+            'canRemoveProfilePic'  => $hasStoredProfilePic || (bool)$draftProfilePic,
         ]);
     }
 
@@ -90,44 +92,42 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        $user = $this->user();
-        $draftKey = $this->profilePicDraftSessionKey($user->user_id);
-        $profileRecord = DB::table('regular_user')
-            ->where('user_id', $user->user_id)
-            ->first();
-        $currentDraftPath = session()->get($draftKey);
-        $removeProfilePic = $request->boolean('remove_profile_pic');
+        $user     = $this->user();
+        $userId   = $this->userId();
+        $draftKey = $this->profilePicDraftSessionKey($userId);
 
+        $profileRecord = DB::table('regular_user')
+            ->where('user_id', $userId)
+            ->first();
+
+        $currentDraftPath   = session()->get($draftKey);
+        $removeProfilePic   = $request->boolean('remove_profile_pic');
+
+        // --- VALIDATE BASE DATA ---
         $baseValidator = Validator::make($request->all(), [
             'username' => [
-                'required',
-                'string',
-                'max:250',
-                Rule::unique('users', 'username')->ignore($user->user_id, 'user_id'),
+                'required', 'string', 'max:250',
+                Rule::unique('users', 'username')->ignore($userId, 'user_id'),
             ],
             'email' => [
-                'required',
-                'email',
-                'max:250',
-                Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
+                'required', 'email', 'max:250',
+                Rule::unique('users', 'email')->ignore($userId, 'user_id'),
             ],
-            'profile_pic' => [
-                'nullable',
-                'image',
-                'max:2048',
-            ],
-            'remove_profile_pic' => ['nullable', 'boolean'],
+            'profile_pic'       => ['nullable', 'image', 'max:2048'],
+            'remove_profile_pic'=> ['nullable', 'boolean'],
         ]);
 
         $baseValidationPassed = $baseValidator->passes();
 
+        // Remove draft image if remove flag active
         if ($removeProfilePic && $currentDraftPath && Storage::disk('public')->exists($currentDraftPath)) {
             Storage::disk('public')->delete($currentDraftPath);
             session()->forget($draftKey);
             $currentDraftPath = null;
         }
 
-        if (! $removeProfilePic && $request->hasFile('profile_pic') && ! $baseValidator->errors()->has('profile_pic')) {
+        // Handle new draft upload
+        if (!$removeProfilePic && $request->hasFile('profile_pic') && !$baseValidator->errors()->has('profile_pic')) {
             $currentDraftPath = $this->storeProfilePictureDraft(
                 $request->file('profile_pic'),
                 $currentDraftPath,
@@ -135,38 +135,34 @@ class ProfileController extends Controller
             );
         }
 
-        if (! $baseValidationPassed) {
-            return redirect()
-                ->back()
-                ->withErrors($baseValidator)
-                ->withInput();
+        // If validation failed, return
+        if (!$baseValidationPassed) {
+            return back()->withErrors($baseValidator)->withInput();
         }
 
-        $baseData = $baseValidator->validated();
-
-        $user->username = $baseData['username'];
-        $user->email = $baseData['email'];
+        // --- UPDATE BASE USER DATA ---
+        $validated = $baseValidator->validated();
+        $user->username = $validated['username'];
+        $user->email    = $validated['email'];
         $user->save();
 
+        // --- HANDLE PASSWORD CHANGE ---
         $wantsPasswordChange = $request->filled('password') ||
-            $request->filled('current_password') ||
-            $request->filled('password_confirmation');
+                               $request->filled('current_password') ||
+                               $request->filled('password_confirmation');
 
         if ($wantsPasswordChange) {
             $passwordValidator = Validator::make($request->all(), [
                 'current_password' => ['required', 'current_password'],
                 'password' => [
-                    'required',
-                    'string',
-                    'min:8',
+                    'required','string','min:8',
                     'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).+$/',
-                    'confirmed',
+                    'confirmed'
                 ],
             ]);
 
             if ($passwordValidator->fails()) {
-                return redirect()
-                    ->back()
+                return back()
                     ->withErrors($passwordValidator)
                     ->withInput()
                     ->with('status', 'Algumas alterações foram guardadas, mas precisamos de rever a password.');
@@ -176,48 +172,52 @@ class ProfileController extends Controller
             $user->save();
         }
 
+        // --- HANDLE PROFILE PICTURE FINALIZATION ---
         if ($removeProfilePic) {
             session()->forget($draftKey);
 
+            // Remove draft
             if ($currentDraftPath && Storage::disk('public')->exists($currentDraftPath)) {
                 Storage::disk('public')->delete($currentDraftPath);
             }
 
+            // Remove existing saved picture
             if ($profileRecord && $profileRecord->profile_pic && Storage::disk('public')->exists($profileRecord->profile_pic)) {
                 Storage::disk('public')->delete($profileRecord->profile_pic);
             }
 
             DB::table('regular_user')->updateOrInsert(
-                ['user_id' => $user->user_id],
+                ['user_id' => $userId],
                 [
-                    'profile_pic' => null,
+                    'profile_pic'     => null,
                     'notification_id' => optional($profileRecord)->notification_id,
                 ]
             );
+
         } elseif ($currentDraftPath && Storage::disk('public')->exists($currentDraftPath)) {
+
+            // Finalize draft picture
             $finalPath = $this->commitProfilePictureDraft($currentDraftPath);
             session()->forget($draftKey);
 
             DB::table('regular_user')->updateOrInsert(
-                ['user_id' => $user->user_id],
+                ['user_id' => $userId],
                 [
-                    'profile_pic' => $finalPath,
+                    'profile_pic'     => $finalPath,
                     'notification_id' => optional($profileRecord)->notification_id,
                 ]
             );
 
+            // Remove old stored picture
             if ($profileRecord && $profileRecord->profile_pic && Storage::disk('public')->exists($profileRecord->profile_pic)) {
                 Storage::disk('public')->delete($profileRecord->profile_pic);
             }
 
-            $profileRecord = (object) [
-                'profile_pic' => $finalPath,
-                'notification_id' => optional($profileRecord)->notification_id,
-            ];
-        } elseif (! $profileRecord) {
+        } elseif (!$profileRecord) {
+            // No record → insert blank
             DB::table('regular_user')->insert([
-                'user_id' => $user->user_id,
-                'profile_pic' => null,
+                'user_id'         => $userId,
+                'profile_pic'     => null,
                 'notification_id' => null,
             ]);
         }
@@ -227,9 +227,9 @@ class ProfileController extends Controller
             ->with('status', 'Perfil atualizado com sucesso.');
     }
 
-    /**
-     * Persist a temporary profile picture for later confirmation.
-     */
+    // ============================================================
+    // DRAFT PICTURE HELPERS
+    // ============================================================
     private function storeProfilePictureDraft(UploadedFile $file, ?string $existingDraftPath, string $draftKey): string
     {
         if ($existingDraftPath && Storage::disk('public')->exists($existingDraftPath)) {
@@ -242,13 +242,10 @@ class ProfileController extends Controller
         return $path;
     }
 
-    /**
-     * Move the draft picture into the final location.
-     */
     private function commitProfilePictureDraft(string $draftPath): string
     {
         $extension = pathinfo($draftPath, PATHINFO_EXTENSION);
-        $filename = 'profile_' . Str::uuid() . ($extension ? '.' . $extension : '');
+        $filename  = 'profile_' . Str::uuid() . ($extension ? '.' . $extension : '');
         $finalPath = 'profile_pictures/' . $filename;
 
         Storage::disk('public')->makeDirectory('profile_pictures');
@@ -262,34 +259,24 @@ class ProfileController extends Controller
         return 'profile_pic_draft_' . $userId;
     }
 
-    /**
-     * Resolve the public URL for the stored profile picture.
-     */
+    // ============================================================
+    // PUBLIC URL RESOLVER
+    // ============================================================
     private function profilePictureUrl(?string $storedPath, ?string $draftPath = null): string
     {
         $fallback = asset('images/default-profile.svg');
-        $path = $draftPath ?? $storedPath;
+        $path     = $draftPath ?? $storedPath;
 
-        if (empty($path)) {
-            return $fallback;
-        }
+        if (empty($path)) return $fallback;
 
-        if (filter_var($path, FILTER_VALIDATE_URL)) {
-            return $path;
-        }
+        if (filter_var($path, FILTER_VALIDATE_URL)) return $path;
 
-        if (Storage::disk('public')->exists($path)) {
-            return Storage::url($path);
-        }
+        if (Storage::disk('public')->exists($path)) return Storage::url($path);
 
-        if (file_exists(public_path($path))) {
-            return asset($path);
-        }
+        if (file_exists(public_path($path))) return asset($path);
 
         $imagesPath = 'images/' . ltrim($path, '/');
-        if (file_exists(public_path($imagesPath))) {
-            return asset($imagesPath);
-        }
+        if (file_exists(public_path($imagesPath))) return asset($imagesPath);
 
         return $fallback;
     }

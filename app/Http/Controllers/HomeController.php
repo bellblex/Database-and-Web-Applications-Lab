@@ -1,10 +1,12 @@
 <?php
 
 namespace App\Http\Controllers;
-use Illuminate\Support\Facades\Auth; 
 
 class HomeController extends Controller
 {
+    /**
+     * Public marketing home page.
+     */
     public function __invoke()
     {
         return view('pages.home');

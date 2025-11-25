@@ -105,4 +105,16 @@ class Project extends Model
             'team_count'    => $this->teamCount(),
         ];
     }
+    
+    public function emailToProjectUserId(?string $email): ?int
+    {
+        if (!$email) return null;
+
+        return DB::table('users')
+            ->join('related_to', 'related_to.user_id', '=', 'users.user_id')
+            ->where('users.email', $email)
+            ->where('related_to.project_id', $this->project_id)
+            ->value('users.user_id');
+    }
+
 }

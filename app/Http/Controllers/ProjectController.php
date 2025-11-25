@@ -14,12 +14,15 @@ class ProjectController extends Controller
     // ============================================================
     public function index(Request $request)
     {
-        $user = $this->user();
+        // We still need the user object for the view,
+        // but for IDs we use the helper userId()
+        $user   = $this->user();
+        $userId = $this->userId();
 
         // Filters
-        $search = $request->input('search');
+        $search       = $request->input('search');
         $statusFilter = $request->input('status', 'all');
-        $sort = $request->input('sort', 'recent');
+        $sort         = $request->input('sort', 'recent');
 
         // -----------------------
         // Query: Task statistics
@@ -43,14 +46,14 @@ class ProjectController extends Controller
         // Query: User membership
         // -----------------------
         $membershipSub = DB::table('related_to')
-            ->where('user_id', $user->user_id)
+            ->where('user_id', $userId)
             ->select('project_id', 'user_role');
 
         // -----------------------
         // Base project query
         // -----------------------
         $projectsQuery = Project::query()
-            ->joinSub($membershipSub, 'membership', fn($join) =>
+            ->joinSub($membershipSub, 'membership', fn ($join) =>
                 $join->on('membership.project_id', '=', 'project.project_id')
             )
             ->leftJoinSub($taskStats, 'task_stats', 'task_stats.project_id', '=', 'project.project_id')
@@ -86,6 +89,7 @@ class ProjectController extends Controller
             'progress' => [DB::raw('COALESCE(task_stats.completed_tasks::float / NULLIF(task_stats.total_tasks, 0), 0)'), 'desc'],
         ];
 
+        // (keeps same behavior: assumes $sort is one of the keys)
         $projects = $projectsQuery
             ->orderBy($sortMap[$sort][0], $sortMap[$sort][1])
             ->get()
@@ -97,8 +101,9 @@ class ProjectController extends Controller
                     : 0;
 
                 // derive "status"
-                $status = $p->is_archived || $progress === 100 ? 'completed'
-                        : ($p->completed_tasks > 0 ? 'in-progress' : 'planning');
+                $status = $p->is_archived || $progress === 100
+                    ? 'completed'
+                    : ($p->completed_tasks > 0 ? 'in-progress' : 'planning');
 
                 return $statusFilter === 'all' || $status === $statusFilter;
             })
@@ -109,17 +114,17 @@ class ProjectController extends Controller
                     : 0;
 
                 return [
-                    'id'            => $p->project_id,
-                    'name'          => $p->name,
-                    'description'   => $p->description,
-                    'progress'      => $progress,
-                    'status'        => $p->is_archived || $progress === 100 ? 'Completed'
-                                      : ($p->completed_tasks > 0 ? 'In Progress' : 'Planning'),
-                    'date'          => $p->created_at
-                                      ? Carbon::parse($p->created_at)->format('M d, Y')
-                                      : '',
-                    'members'       => $p->members,
-                    'is_coordinator'=> $p->user_role === 'coordinator',
+                    'id'             => $p->project_id,
+                    'name'           => $p->name,
+                    'description'    => $p->description,
+                    'progress'       => $progress,
+                    'status'         => $p->is_archived || $progress === 100 ? 'Completed'
+                                        : ($p->completed_tasks > 0 ? 'In Progress' : 'Planning'),
+                    'date'           => $p->created_at
+                                        ? Carbon::parse($p->created_at)->format('M d, Y')
+                                        : '',
+                    'members'        => $p->members,
+                    'is_coordinator' => $p->user_role === 'coordinator',
                 ];
             });
 
@@ -139,26 +144,29 @@ class ProjectController extends Controller
     // ============================================================
     public function show(Project $project)
     {
-        $user = $this->user();
-        $this->authorizeMembership($project->project_id, $user->user_id);
+        $user   = $this->user();
+        $userId = $this->userId();
+
+        // Membership check via helper
+        $this->ensureProjectMembership($project);
 
         // User role inside project
-        $userRole = $project->roleOf($user->user_id);
+        $userRole = $project->roleOf($userId);
 
         // Load all tasks
         $allTasks = $project->tasks()
             ->with(['responsible', 'assignee'])
             ->latest()
             ->get()
-            ->map(fn($t) => $t->toArrayForProject($user));
+            ->map(fn ($t) => $t->toArrayForProject($user));
 
         // Role-specific lists
         $myTasks = $userRole !== 'coordinator'
-            ? $allTasks->where('assignee_id', $user->user_id)
+            ? $allTasks->where('assignee_id', $userId)
             : collect();
 
         $responsibleTasks = $userRole !== 'coordinator'
-            ? $allTasks->where('task_responsible_id', $user->user_id)
+            ? $allTasks->where('task_responsible_id', $userId)
             : collect();
 
         // Summary & members
@@ -182,7 +190,7 @@ class ProjectController extends Controller
     // ============================================================
     public function store(Request $request)
     {
-        $user = $this->user();
+        $userId = $this->userId();
 
         // Validate basic fields
         $validated = $request->validate([
@@ -193,46 +201,44 @@ class ProjectController extends Controller
 
         // Create project
         $project = Project::create([
-            'name'        => $validated['name'],
-            'description' => $validated['description'],
-            'is_archived' => false,
-            'created_at'  => now()->toDateString(),
-            'notification_id' => null,
+            'name'             => $validated['name'],
+            'description'      => $validated['description'],
+            'is_archived'      => false,
+            'created_at'       => now()->toDateString(),
+            'notification_id'  => null,
         ]);
 
         // Ensure user exists in regular_user table
         DB::table('regular_user')->updateOrInsert(
-            ['user_id' => $user->user_id],
+            ['user_id' => $userId],
             ['profile_pic' => null, 'notification_id' => null]
         );
 
         // Add project creator as coordinator
         DB::table('related_to')->insert([
-            'user_id'    => $user->user_id,
-            'project_id' => $project->project_id,
-            'user_role'  => 'coordinator',
-            'is_favorite'=> false,
+            'user_id'     => $userId,
+            'project_id'  => $project->project_id,
+            'user_role'   => 'coordinator',
+            'is_favorite' => false,
         ]);
 
-        // Add extra members from JSON hidden field
-        $members = json_decode($validated['members'], true);
+        // Add extra members from JSON hidden field using jsonArray() helper
+        $members = $this->jsonArray($validated['members'] ?? null);
 
-        if (is_array($members)) {
-            foreach ($members as $email) {
-                $userRow = DB::table('users')->where('email', $email)->first();
+        foreach ($members as $email) {
+            $userRow = DB::table('users')->where('email', $email)->first();
 
-                if ($userRow) {
-                    DB::table('related_to')->updateOrInsert(
-                        [
-                            'user_id'    => $userRow->user_id,
-                            'project_id' => $project->project_id
-                        ],
-                        [
-                            'user_role'  => 'normal',
-                            'is_favorite'=> false
-                        ]
-                    );
-                }
+            if ($userRow) {
+                DB::table('related_to')->updateOrInsert(
+                    [
+                        'user_id'    => $userRow->user_id,
+                        'project_id' => $project->project_id,
+                    ],
+                    [
+                        'user_role'  => 'normal',
+                        'is_favorite'=> false,
+                    ]
+                );
             }
         }
 

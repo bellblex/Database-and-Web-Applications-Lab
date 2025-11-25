@@ -119,7 +119,7 @@ class Task extends Model
 
             'created_at'  => $this->created_at?->format('d M Y'),
             'due_at'      => $this->due_at?->format('d M Y'),
-            'raw_due_at'  => $this->due_at,
+            'raw_due_at' => $this->due_at?->format('Y-m-d'),
             'completed_at'=> $this->completed_at?->format('d M Y'),  
 
             'project' => $this->project,   
@@ -131,7 +131,7 @@ class Task extends Model
             'assignee_id'         => $this->assignee_id,
 
             'is_coordinator'      => $role === 'coordinator',
-            
+
             'can_view' => (
                 $role === 'coordinator' ||
                 $this->task_responsible_id == $user->user_id ||
