@@ -82,7 +82,6 @@
                             type="email"
                             id="taskResponsibleInput"
                             placeholder="up20231234@fe.up.pt"
-                            required
                             class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900
                                    focus:outline-none focus:ring-2 focus:ring-atlas-500"
                         >
@@ -92,7 +91,7 @@
                         </button>
                     </div>
 
-                    <input type="hidden" id="responsiblesField" name="responsibles">
+                    <input type="hidden" id="responsiblesField" name="responsibles" required >
                     <ul id="responsibleList" class="mt-3 space-y-2"></ul>
                 </div>
 

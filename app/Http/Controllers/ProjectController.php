@@ -124,59 +124,44 @@ class ProjectController extends Controller
     $user = $this->user();
     $this->authorizeMembership($project->project_id, $user->user_id);
 
-    /** Get user role */
+    // User role
     $userRole = $project->users()
         ->where('users.user_id', $user->user_id)
         ->first()
         ->pivot
         ->user_role;
 
-    /** Load ALL tasks once */
+    // Load tasks
     $allTasks = $project->tasks()
         ->with(['responsible', 'assignee'])
         ->latest()
         ->get()
         ->map(fn($t) => $t->toArrayForProject($user));
 
-    /** Initialize lists */
     $myTasks = collect();
     $responsibleTasks = collect();
 
-    /** Only members (not coordinators) get special lists */
     if ($userRole !== 'coordinator') {
         $myTasks = $allTasks->where('assignee_id', $user->user_id);
         $responsibleTasks = $allTasks->where('task_responsible_id', $user->user_id);
     }
 
-    /** Stats + summary */
+    // Summary and members
     $project->load(['tasks']);
     $summary = $project->computeSummary();
-
     $members = $project->topMembers();
 
-    $stats = [
-        'tasks_total' => $allTasks->count(),
-        'tasks_done' => $allTasks->where('status', 'Done')->count(),
-        'tasks_active' => $allTasks->where('status', '!=', 'Done')->count(),
-    ];
-
-    return view('pages.project', [
+    return view('pages.project_overview', [
         'user' => $user,
         'project' => $project,
-
-        // 👉 Pass the grouped tasks
         'allTasks' => $allTasks,
         'myTasks' => $myTasks,
         'responsibleTasks' => $responsibleTasks,
-
         'members' => $members,
-        'stats' => $stats,
         'summary' => $summary,
         'userRole' => $userRole,
     ]);
 }
-
-
 
 
     public function create()

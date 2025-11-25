@@ -99,5 +99,5 @@
     </main>
 </div>
 
-@include('partials.project.task_modal', ['project' => $project])
+@include('partials.project.new_task_modal', ['project' => $project])
 @endsection
