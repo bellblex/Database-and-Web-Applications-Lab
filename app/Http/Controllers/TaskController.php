@@ -194,9 +194,6 @@ class TaskController extends Controller
         ->with('success', 'Tarefa criada com sucesso.');
 }
 
-
-
-
     /**
      * update a task.
      */
