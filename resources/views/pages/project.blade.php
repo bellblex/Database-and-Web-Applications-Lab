@@ -43,9 +43,10 @@
             <div>
 
                 @php
-                    $visibleTasks = $tasks->filter(function ($t) use ($user, $userRole) {
+                    // Filter visible tasks depending on role:
+                    $visibleTasks = $allTasks->filter(function ($t) use ($user, $userRole) {
                         if ($userRole === 'coordinator') {
-                            return true;
+                            return true; // coordinator sees all
                         }
 
                         return $t['assignee_id'] === $user->user_id
@@ -62,7 +63,7 @@
 
                 <div class="mt-4 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
 
-                    @if ($tasks->isEmpty())
+                    @if ($allTasks->isEmpty())
                         <p class="px-6 py-8 text-center text-sm text-slate-500">
                             Nenhuma tarefa associada ainda.
                         </p>
@@ -76,10 +77,7 @@
                         @foreach ($visibleTasks as $task)
                             @include('partials.task_card', [
                                 'task' => $task,
-                                'canEdit' =>
-                                    ($task['is_coordinator']) ||
-                                    ($task['task_responsible_id'] === $user->user_id) ||
-                                    ($task['assignee_id'] === $user->user_id)
+                                'canEdit' => $task['can_edit']
                             ])
                         @endforeach
                     @endif

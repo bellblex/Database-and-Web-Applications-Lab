@@ -118,77 +118,64 @@ class ProjectController extends Controller
             ],
         ]);
     }
-public function show(Project $project)
+
+    public function show(Project $project)
 {
     $user = $this->user();
     $this->authorizeMembership($project->project_id, $user->user_id);
 
-    /** Load tasks WITH responsible + assignee */
-    $taskRecords = $project->tasks()
-        ->with(['responsible', 'assignee'])
-        ->latest()
-        ->get();
-
-    /** Get user role in project using relationship */
+    /** Get user role */
     $userRole = $project->users()
         ->where('users.user_id', $user->user_id)
         ->first()
         ->pivot
         ->user_role;
 
-    // 🔥 REFRESH PROJECT TASKS (otherwise progress stays old!)
-    $project->load(['tasks']);
+    /** Load ALL tasks once */
+    $allTasks = $project->tasks()
+        ->with(['responsible', 'assignee'])
+        ->latest()
+        ->get()
+        ->map(fn($t) => $t->toArrayForProject($user));
 
-    // Now we compute summary with fresh data
+    /** Initialize lists */
+    $myTasks = collect();
+    $responsibleTasks = collect();
+
+    /** Only members (not coordinators) get special lists */
+    if ($userRole !== 'coordinator') {
+        $myTasks = $allTasks->where('assignee_id', $user->user_id);
+        $responsibleTasks = $allTasks->where('task_responsible_id', $user->user_id);
+    }
+
+    /** Stats + summary */
+    $project->load(['tasks']);
     $summary = $project->computeSummary();
 
-    /** Convert tasks to arrays */
-    $tasks = $taskRecords->map(function ($task) use ($userRole, $user) {
-
-        return [
-            'id' => $task->task_id,
-            'name' => $task->name,
-            'description' => $task->description,
-            'status' => $task->status,
-            'priority' => $task->priority,
-            'due_at' => $task->due_at?->format('d M Y'),
-            'raw_due_at' => $task->due_at,
-            'created_at' => $task->created_at,
-            'responsible_name' => $task->responsible?->username,
-            'assignee_name' => $task->assignee?->username,
-            'task_responsible_id' => (int) $task->task_responsible_id,
-            'assignee_id' => $task->assignee_id !== null ? (int) $task->assignee_id : null,
-            'can_view' =>
-                $userRole === 'coordinator' ||
-                $task->task_responsible_id === $user->user_id ||
-                $task->assignee_id === $user->user_id,
-            'is_coordinator' => $userRole === 'coordinator',
-            'can_edit' =>
-                $userRole === 'coordinator' ||
-                $task->task_responsible_id === $user->user_id,
-        ];
-    });
-
-    /** Members & summary */
     $members = $project->topMembers();
-    $teamCount = $project->teamCount();
 
     $stats = [
-        'tasks_total' => $tasks->count(),
-        'tasks_done' => $tasks->where('status', 'Done')->count(),
-        'tasks_active' => $tasks->where('status', '!=', 'Done')->count(),
+        'tasks_total' => $allTasks->count(),
+        'tasks_done' => $allTasks->where('status', 'Done')->count(),
+        'tasks_active' => $allTasks->where('status', '!=', 'Done')->count(),
     ];
 
     return view('pages.project', [
         'user' => $user,
         'project' => $project,
-        'tasks' => $tasks,
+
+        // 👉 Pass the grouped tasks
+        'allTasks' => $allTasks,
+        'myTasks' => $myTasks,
+        'responsibleTasks' => $responsibleTasks,
+
         'members' => $members,
         'stats' => $stats,
         'summary' => $summary,
         'userRole' => $userRole,
     ]);
 }
+
 
 
 

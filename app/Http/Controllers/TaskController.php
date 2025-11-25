@@ -23,9 +23,11 @@ class TaskController extends Controller
          * Base query: tasks the user can see (membership required)
          */
         $baseQuery = Task::with(['project', 'responsible', 'assignee'])
-            ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
-            ->where('related_to.user_id', $user->user_id)
-            ->select('task.*');
+        ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
+        ->where('related_to.user_id', $user->user_id)
+        ->where('task.project_id', $project->project_id)  
+        ->select('task.*');
+
 
 
         /**
@@ -89,16 +91,18 @@ class TaskController extends Controller
             ->first()
             ->pivot
             ->user_role;
-
+        
+        $isCoordinator = ($projectRole === 'coordinator');
 
         return view('pages.tasks', [
             'user' => $user,
             'project' => $project,
-            'myTasks' => $myTasks,
-            'responsibleTasks' => $responsibleTasks,
             'allTasks' => $allTasks,
+            'myTasks' => $isCoordinator ? [] : $myTasks,
+            'responsibleTasks' => $isCoordinator ? [] : $responsibleTasks,
             'summary' => $summary,
             'userRole' => $projectRole,
+            'isCoordinator' => $isCoordinator,
         ]);
     }
 
@@ -114,12 +118,13 @@ class TaskController extends Controller
 
     // Get user role
     $userRole = $project->users()
-        ->where('users.user_id', $user->user_id)
-        ->first()
-        ->pivot
-        ->user_role;
+    ->where('users.user_id', $user->user_id)
+    ->first()
+    ->pivot
+    ->user_role;
+    
 
-    // Basic validation (responsibles required only for coordinator)
+    // Basic validation 
     $data = $request->validate([
         'name' => ['required', 'string', 'max:80'],
         'description' => ['required', 'string', 'max:256'],
@@ -197,37 +202,54 @@ class TaskController extends Controller
     /**
      * update a task.
      */
-   public function update(Request $request, Task $task)
-    {
-        $user = $this->user();
-        $this->authorizeMembership($task->project_id, $user->user_id);
-        
-        if (!$task->canBeEditedBy($user)) {
-            abort(403);
-        }
+public function update(Request $request, Task $task)
+{
+    $user = $this->user();
+    $this->authorizeMembership($task->project_id, $user->user_id);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'description' => ['required', 'string', 'max:256'],
-            'priority' => ['required', 'in:Urgent,High,Medium,Low'],
-            'due_at' => ['required', 'date'],
+    if (!$task->canBeEditedBy($user)) {
+        abort(403);
+    }
 
-            'responsibles' => [$userRole === 'coordinator' ? 'required' : 'nullable', 'string'],
-            'assignees' => ['nullable', 'string'],
-        ], [
-            'responsibles.required' => 'O coordenador tem de atribuir um responsável à tarefa.',
-        ]);
+    $userRole = $task->project->users()
+        ->where('users.user_id', $user->user_id)
+        ->first()
+        ->pivot
+        ->user_role;
 
-        $task->fill($data);
+    // ⭐ 1. STATUS UPDATE ONLY
+    if ($request->has('status') && !$request->has('name')) {
+        $task->status = $request->status;
 
         if ($task->status === 'Done') {
             $task->completed_at = now();
         }
 
         $task->save();
-
-        return back()->with('success', 'Tarefa atualizada.');
+        return back();
     }
+
+    // ⭐ 2. FULL UPDATE
+    $data = $request->validate([
+        'name' => ['required', 'string', 'max:80'],
+        'description' => ['required', 'string', 'max:256'],
+        'priority' => ['required', 'in:Urgent,High,Medium,Low'],
+        'due_at' => ['required', 'date'],
+        'responsibles' => [$userRole === 'coordinator' ? 'required' : 'nullable', 'string'],
+        'assignees' => ['nullable', 'string'],
+    ]);
+
+    $task->fill($data);
+
+    if ($task->status === 'Done') {
+        $task->completed_at = now();
+    }
+
+    $task->save();
+
+    return back()->with('success', 'Tarefa atualizada.');
+}
+
 
 
     /**
@@ -246,25 +268,12 @@ class TaskController extends Controller
 
         return back()->with('success', 'Tarefa removida.');
     }
-
-   public function show(Task $task)
+public function show(Task $task)
 {
     $user = $this->user();
- $data = $request->validate([
-        'name' => ['required', 'string', 'max:80'],
-        'description' => ['required', 'string', 'max:256'],
-        'priority' => ['required', 'in:Urgent,High,Medium,Low'],
-        'due_at' => ['required', 'date'],
-
-        // optional JSON strings
-        'responsibles' => ['nullable', 'string'],
-        'assignees' => ['nullable', 'string'],
-    ]);
-
     $this->authorizeMembership($task->project_id, $user->user_id);
 
     $task->load(['project', 'responsible', 'assignee']);
-
     $task->project->load(['tasks']);
 
     $projectRole = $task->project->users()

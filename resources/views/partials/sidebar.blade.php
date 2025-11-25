@@ -37,7 +37,7 @@
                     @if (request()->routeIs('projects.show'))
                         <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
                     @endif
-                    Overview
+                    Project Overview
                 </a>
 
                 {{-- Tasks --}}
