@@ -37,7 +37,6 @@ class DashboardController extends Controller
                 'project.description',
                 DB::raw('COUNT(task.task_id) as tasks_total'),
                 DB::raw("COUNT(*) FILTER (WHERE task.status = 'Done') as tasks_done"),
-                DB::raw('MIN(task.due_at) as next_deadline')
             )
             ->orderByDesc('project.created_at')
             ->limit(4)
@@ -58,9 +57,7 @@ class DashboardController extends Controller
                     'progress' => $progress,
                     'tasks_total' => (int) $project->tasks_total,
                     'tasks_done'  => (int) $project->tasks_done,
-                    'next_deadline' => $project->next_deadline
-                        ? Carbon::parse($project->next_deadline)->format('d M Y')
-                        : null,
+
                     'id' => $project->project_id,
                     'is_coordinator' => $role === 'coordinator',
                 ];

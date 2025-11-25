@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TaskController extends Controller
 {
@@ -106,34 +107,92 @@ class TaskController extends Controller
     /**
      * store a new task in a project.
      */
-    public function store(Request $request, Project $project)
-    {
-        $user = $this->user();
-        $this->authorizeMembership($project->project_id, $user->user_id);
+  public function store(Request $request, Project $project)
+{
+    $user = $this->user();
+    $this->authorizeMembership($project->project_id, $user->user_id);
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'description' => ['required', 'string', 'max:256'],
-            'priority' => ['required', 'in:Urgent,High,Medium,Low'],
-            'due_at' => ['required', 'date'],
-        ]);
+    // Get user role
+    $userRole = $project->users()
+        ->where('users.user_id', $user->user_id)
+        ->first()
+        ->pivot
+        ->user_role;
 
-        Task::create([
-            ...$data,
-            'status' => 'Untouched',
-            'effort' => 'Medium',
-            'nr_comment' => 0,
-            'created_at' => now(),
-            'completed_at' => now(),
-            'project_id' => $project->project_id,
-            'task_responsible_id' => $user->user_id,
-        ]);
+    // Basic validation (responsibles required only for coordinator)
+    $data = $request->validate([
+        'name' => ['required', 'string', 'max:80'],
+        'description' => ['required', 'string', 'max:256'],
+        'priority' => ['required', 'in:Urgent,High,Medium,Low'],
+        'due_at' => ['required', 'date'],
+        'responsibles' => [$userRole === 'coordinator' ? 'required' : 'nullable', 'string'],
+        'assignees' => ['nullable', 'string'],
+    ], [
+        'responsibles.required' => 'O coordenador tem de atribuir um responsável à tarefa.',
+    ]);
 
-        return redirect()
-            ->route('projects.show', $project)
-            ->with('success', 'Tarefa criada com sucesso.');
+    // Parse JSON arrays
+    $responsibleEmails = json_decode($request->responsibles ?? '[]', true);
+    $assigneeEmails = json_decode($request->assignees ?? '[]', true);
+
+    if (!is_array($responsibleEmails)) $responsibleEmails = [];
+    if (!is_array($assigneeEmails)) $assigneeEmails = [];
+
+    // Resolve responsible user (REQUIRED for coordinator)
+    $responsibleUserId = null;
+
+    if (!empty($responsibleEmails)) {
+        $email = $responsibleEmails[0];
+
+        $responsibleUser = DB::table('users')
+            ->join('related_to', 'related_to.user_id', '=', 'users.user_id')
+            ->where('users.email', $email)
+            ->where('related_to.project_id', $project->project_id)
+            ->first();
+
+        if (!$responsibleUser) {
+            return back()
+                ->withErrors(['responsibles' => 'Esse utilizador não pertence ao projeto.'])
+                ->withInput();
+        }
+
+        $responsibleUserId = $responsibleUser->user_id;
     }
 
+    // Resolve assignee user (optional)
+    $assigneeUserId = null;
+
+    if (!empty($assigneeEmails)) {
+        $email = $assigneeEmails[0];
+
+        $assigneeUser = DB::table('users')
+            ->join('related_to', 'related_to.user_id', '=', 'users.user_id')
+            ->where('users.email', $email)
+            ->where('related_to.project_id', $project->project_id)
+            ->first();
+
+        if ($assigneeUser) {
+            $assigneeUserId = $assigneeUser->user_id;
+        }
+    }
+
+    // Create the task
+    Task::create([
+        ...$data,
+        'status' => 'Untouched',
+        'effort' => 'Medium',
+        'nr_comment' => 0,
+        'created_at' => now(),
+        'completed_at' => now(),
+        'project_id' => $project->project_id,
+        'task_responsible_id' => $responsibleUserId,
+        'assignee_id' => $assigneeUserId,
+    ]);
+
+    return redirect()
+        ->route('tasks.index', $project)
+        ->with('success', 'Tarefa criada com sucesso.');
+}
 
     /**
      * update a task.
@@ -148,12 +207,15 @@ class TaskController extends Controller
         }
 
         $data = $request->validate([
-            'name' => ['sometimes', 'string', 'max:80'],
-            'description' => ['sometimes', 'string', 'max:256'],
+            'name' => ['required', 'string', 'max:80'],
+            'description' => ['required', 'string', 'max:256'],
+            'priority' => ['required', 'in:Urgent,High,Medium,Low'],
+            'due_at' => ['required', 'date'],
 
-            'status' => ['required', 'in:Untouched,InProgress,Done'],
-            'priority' => ['nullable', 'in:Urgent,High,Medium,Low'],
-            'due_at' => ['nullable', 'date'],
+            'responsibles' => [$userRole === 'coordinator' ? 'required' : 'nullable', 'string'],
+            'assignees' => ['nullable', 'string'],
+        ], [
+            'responsibles.required' => 'O coordenador tem de atribuir um responsável à tarefa.',
         ]);
 
         $task->fill($data);
@@ -188,6 +250,16 @@ class TaskController extends Controller
    public function show(Task $task)
 {
     $user = $this->user();
+ $data = $request->validate([
+        'name' => ['required', 'string', 'max:80'],
+        'description' => ['required', 'string', 'max:256'],
+        'priority' => ['required', 'in:Urgent,High,Medium,Low'],
+        'due_at' => ['required', 'date'],
+
+        // optional JSON strings
+        'responsibles' => ['nullable', 'string'],
+        'assignees' => ['nullable', 'string'],
+    ]);
 
     $this->authorizeMembership($task->project_id, $user->user_id);
 

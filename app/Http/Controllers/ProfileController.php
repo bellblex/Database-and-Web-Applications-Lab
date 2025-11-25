@@ -21,16 +21,19 @@ class ProfileController extends Controller
      */
     public function show()
     {
-        $user = Auth::user();
+        $user = $this->user();
+
         $profileRecord = DB::table('regular_user')
             ->where('user_id', $user->user_id)
             ->first();
         $draftKey = $this->profilePicDraftSessionKey($user->user_id);
+
         $draftProfilePic = session()->get($draftKey);
         if ($draftProfilePic && ! Storage::disk('public')->exists($draftProfilePic)) {
             session()->forget($draftKey);
             $draftProfilePic = null;
-        }
+        }   
+
         $projectIds = DB::table('related_to')
             ->where('user_id', $user->user_id)
             ->pluck('project_id');
@@ -87,7 +90,7 @@ class ProfileController extends Controller
      */
     public function update(Request $request)
     {
-        $user = Auth::user();
+        $user = $this->user();
         $draftKey = $this->profilePicDraftSessionKey($user->user_id);
         $profileRecord = DB::table('regular_user')
             ->where('user_id', $user->user_id)

@@ -228,6 +228,7 @@ paths:
                 type: string
               examples:
                 success:
+                  description: "Redirect to profile page"
                   value: "/profile"
 
   # M04 — DASHBOARD
@@ -286,9 +287,6 @@ paths:
                   type: string
                 description:
                   type: string
-                due_at:
-                  type: string
-                  format: date
                 members:
                   type: string
                   description: "JSON array of user emails"
@@ -302,6 +300,7 @@ paths:
             Location:
               schema:
                 type: string
+              example: "/projects"
 
   /projects/create:
     get:
@@ -383,7 +382,13 @@ paths:
                 - due_at
       responses:
         "302":
-          description: "Redirect after creation."
+          description: "Redirect to tasks page after creation."
+          headers:
+            Location:
+              schema:
+                type: string
+              example: "/projects/{project}/tasks"
+
 
   /tasks/{task}:
     get:

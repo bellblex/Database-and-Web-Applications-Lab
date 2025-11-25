@@ -43,8 +43,6 @@
             <div>
 
                 @php
-                    // ⭐ Coordinator → sees all tasks
-                    // ⭐ Normal user → sees tasks where he is responsible OR assigned
                     $visibleTasks = $tasks->filter(function ($t) use ($user, $userRole) {
                         if ($userRole === 'coordinator') {
                             return true;

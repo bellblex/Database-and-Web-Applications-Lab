@@ -981,9 +981,9 @@ RESTART IDENTITY CASCADE;
 
 -- 2) Utilizadores base
 INSERT INTO users (email, username, password, created_at) VALUES
-  ('alice@example.com', 'alice', 'hashed_pw_alice', CURRENT_DATE),
-  ('bruno@example.com', 'bruno', 'hashed_pw_bruno', CURRENT_DATE),
-  ('carla@example.com', 'carla', 'hashed_pw_carla', CURRENT_DATE);
+  ('alice@example.com', 'alice', '$2y$12$LE2e1OOAlzO5ykFMDpn3X.Z4G0N89myuniCg8uhGrSXchH0Ysodku', CURRENT_DATE),
+  ('bruno@example.com', 'bruno', '$2y$12$LE2e1OOAlzO5ykFMDpn3X.Z4G0N89myuniCg8uhGrSXchH0Ysodku', CURRENT_DATE),
+  ('carla@example.com', 'carla', '$2y$12$LE2e1OOAlzO5ykFMDpn3X.Z4G0N89myuniCg8uhGrSXchH0Ysodku', CURRENT_DATE);
 
 -- 3) Perfis regulares (deixa notification_id a NULL para simplificar)
 INSERT INTO regular_user (user_id, profile_pic, notification_id) VALUES

@@ -49,19 +49,6 @@
 
                     <div class="grid gap-6 md:grid-cols-2">
                         <div>
-                            <label for="due_at" class="text-sm font-medium text-slate-900">Prazo principal</label>
-                            <input
-                                type="date"
-                                id="due_at"
-                                name="due_at"
-                                value="{{ old('due_at') }}"
-                                class="mt-2 w-full rounded-2xl border {{ $errors->has('due_at') ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-atlas-500' }} bg-white px-4 py-3 text-slate-900 shadow-sm focus:outline-none focus:ring-2"
-                            >
-                            @error('due_at')
-                                <p class="mt-2 text-sm text-rose-500">{{ $message }}</p>
-                            @enderror
-                        </div>
-                        <div>
                             <label for="task_groups" class="text-sm font-medium text-slate-900">Grupos de tarefas iniciais</label>
                             <p class="mt-2 text-xs text-slate-500">Adiciona-os depois nos detalhes do projeto.</p>
                         </div>
