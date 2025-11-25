@@ -9,306 +9,177 @@ use Illuminate\Support\Facades\DB;
 
 class TaskController extends Controller
 {
-    /**
-     * View all tasks
-     */
+    // ============================================================
+    // VIEW TASK LIST PAGE
+    // ============================================================
     public function index(Request $request, Project $project)
     {
         $user = $this->user();
 
-        $searchMine = strtolower($request->input('search_mine'));
-        $searchAll  = strtolower($request->input('search_all'));
+        // Base query moved to model
+        $base = Task::visibleTo($user->user_id, $project->project_id);
 
-        /**
-         * Base query: tasks the user can see (membership required)
-         */
-        $baseQuery = Task::with(['project', 'responsible', 'assignee'])
-        ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
-        ->where('related_to.user_id', $user->user_id)
-        ->where('task.project_id', $project->project_id)  
-        ->select('task.*');
-
-
-
-        /**
-         * ALL TASKS
-         */
-        $allTasksQuery = clone $baseQuery;
-
-        if ($searchAll) {
-            $allTasksQuery->where(function ($q) use ($searchAll) {
-                $q->whereRaw('LOWER(task.name) LIKE ?', ["%$searchAll%"])
-                ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchAll%"]);
-            });
-        }
-
-        $allTasks = $allTasksQuery
-            ->orderByDesc('task.created_at')
+        // ------- ALL TASKS -------
+        $allTasks = (clone $base)
+            ->search($request->search_all)
+            ->latest()
             ->get()
-            ->map(fn($task) => $task->toArrayForProject($user));
+            ->map(fn($t) => $t->toArrayForProject($user));
 
+        // Determine if user is coordinator
+        $userRole = $project->roleOf($user->user_id);
+        $isCoordinator = $userRole === 'coordinator';
 
-        /**
-         * MY TASKS (ONLY assigned to me — not responsible)
-         */
-        $myTasksQuery = clone $baseQuery;
+        // Coordinator sees no personal lists
+        $myTasks = $isCoordinator ? [] :
+            (clone $base)->where('assignee_id', $user->user_id)
+                        ->search($request->search_mine)
+                        ->latest()
+                        ->get()
+                        ->map(fn($t) => $t->toArrayForProject($user));
 
-        $myTasksQuery->where('task.assignee_id', $user->user_id);
-
-        if ($searchMine) {
-            $myTasksQuery->where(function ($q) use ($searchMine) {
-                $q->whereRaw('LOWER(task.name) LIKE ?', ["%$searchMine%"])
-                ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$searchMine%"]);
-            });
-        }
-
-        $myTasks = $myTasksQuery
-            ->orderByDesc('task.created_at')
-            ->get()
-            ->map(fn($task) => $task->toArrayForProject($user));
-
-
-        /**
-         * RESPONSIBLE TASKS (task_responsible_id = me)
-         */
-        $responsibleTasksQuery = clone $baseQuery;
-
-        $responsibleTasksQuery->where('task.task_responsible_id', $user->user_id);
-
-        $responsibleTasks = $responsibleTasksQuery
-            ->orderByDesc('task.created_at')
-            ->get()
-            ->map(fn($task) => $task->toArrayForProject($user));
-
-
-        /**
-         * Summary & role
-         */
-        $summary = $project->computeSummary();
-
-        $projectRole = $project->users()
-            ->where('users.user_id', $user->user_id)
-            ->first()
-            ->pivot
-            ->user_role;
-        
-        $isCoordinator = ($projectRole === 'coordinator');
+        $responsibleTasks = $isCoordinator ? [] :
+            (clone $base)->where('task_responsible_id', $user->user_id)
+                         ->latest()
+                         ->get()
+                         ->map(fn($t) => $t->toArrayForProject($user));
 
         return view('pages.tasks', [
-            'user' => $user,
-            'project' => $project,
-            'allTasks' => $allTasks,
-            'myTasks' => $isCoordinator ? [] : $myTasks,
-            'responsibleTasks' => $isCoordinator ? [] : $responsibleTasks,
-            'summary' => $summary,
-            'userRole' => $projectRole,
-            'isCoordinator' => $isCoordinator,
+            'user'              => $user,
+            'project'           => $project,
+            'allTasks'          => $allTasks,
+            'myTasks'           => $myTasks,
+            'responsibleTasks'  => $responsibleTasks,
+            'summary'           => $project->computeSummary(),
+            'userRole'          => $userRole,
+            'isCoordinator'     => $isCoordinator,
         ]);
     }
 
+    // ============================================================
+    // CREATE TASK
+    // ============================================================
+    public function store(Request $request, Project $project)
+    {
+        $user = $this->user();
+        $this->authorizeMembership($project->project_id, $user->user_id);
 
+        $role = $project->roleOf($user->user_id);
 
-    /**
-     * store a new task in a project.
-     */
-  public function store(Request $request, Project $project)
-{
-    $user = $this->user();
-    $this->authorizeMembership($project->project_id, $user->user_id);
+        // Validation
+        $data = $request->validate([
+            'name'        => ['required', 'string', 'max:80'],
+            'description' => ['required', 'string', 'max:256'],
+            'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
+            'due_at'      => ['required', 'date'],
+            'responsibles' => [$role === 'coordinator' ? 'required' : 'nullable'],
+            'assignees'    => ['nullable'],
+        ]);
 
-    // Get user role
-    $userRole = $project->users()
-    ->where('users.user_id', $user->user_id)
-    ->first()
-    ->pivot
-    ->user_role;
-    
+        // Resolve responsible/assignee via model helper
+        [$responsibleId, $assigneeId] = $this->resolveTaskUsers(
+            $project,
+            $request->responsibles,
+            $request->assignees
+        );
 
-    // Basic validation 
-    $data = $request->validate([
-        'name' => ['required', 'string', 'max:80'],
-        'description' => ['required', 'string', 'max:256'],
-        'priority' => ['required', 'in:Urgent,High,Medium,Low'],
-        'due_at' => ['required', 'date'],
-        'responsibles' => [$userRole === 'coordinator' ? 'required' : 'nullable', 'string'],
-        'assignees' => ['nullable', 'string'],
-    ], [
-        'responsibles.required' => 'O coordenador tem de atribuir um responsável à tarefa.',
-    ]);
+        // Create task
+        Task::create([
+            ...$data,
+            'status'   => 'Untouched',
+            'effort'   => 'Medium',
+            'nr_comment' => 0,
+            'created_at' => now(),
+            'completed_at' => null,
+            'project_id' => $project->project_id,
+            'task_responsible_id' => $responsibleId,
+            'assignee_id' => $assigneeId,
+        ]);
 
-    // Parse JSON arrays
-    $responsibleEmails = json_decode($request->responsibles ?? '[]', true);
-    $assigneeEmails = json_decode($request->assignees ?? '[]', true);
-
-    if (!is_array($responsibleEmails)) $responsibleEmails = [];
-    if (!is_array($assigneeEmails)) $assigneeEmails = [];
-
-    // Resolve responsible user (REQUIRED for coordinator)
-    $responsibleUserId = null;
-
-    if (!empty($responsibleEmails)) {
-        $email = $responsibleEmails[0];
-
-        $responsibleUser = DB::table('users')
-            ->join('related_to', 'related_to.user_id', '=', 'users.user_id')
-            ->where('users.email', $email)
-            ->where('related_to.project_id', $project->project_id)
-            ->first();
-
-        if (!$responsibleUser) {
-            return back()
-                ->withErrors(['responsibles' => 'Esse utilizador não pertence ao projeto.'])
-                ->withInput();
-        }
-
-        $responsibleUserId = $responsibleUser->user_id;
+        return redirect()->route('tasks.index', $project)
+                         ->with('success', 'Tarefa criada com sucesso.');
     }
 
-    // Resolve assignee user (optional)
-    $assigneeUserId = null;
+    // Helper moved from store()
+    private function resolveTaskUsers(Project $project, $responsibles, $assignees)
+    {
+        $responsibleEmails = json_decode($responsibles ?? '[]', true) ?: [];
+        $assigneeEmails    = json_decode($assignees ?? '[]', true) ?: [];
 
-    if (!empty($assigneeEmails)) {
-        $email = $assigneeEmails[0];
+        $responsibleId = $project->emailToProjectUserId($responsibleEmails[0] ?? null);
+        $assigneeId    = $project->emailToProjectUserId($assigneeEmails[0] ?? null);
 
-        $assigneeUser = DB::table('users')
-            ->join('related_to', 'related_to.user_id', '=', 'users.user_id')
-            ->where('users.email', $email)
-            ->where('related_to.project_id', $project->project_id)
-            ->first();
-
-        if ($assigneeUser) {
-            $assigneeUserId = $assigneeUser->user_id;
-        }
+        return [$responsibleId, $assigneeId];
     }
 
-    // Create the task
-    Task::create([
-        ...$data,
-        'status' => 'Untouched',
-        'effort' => 'Medium',
-        'nr_comment' => 0,
-        'created_at' => now(),
-        'completed_at' => now(),
-        'project_id' => $project->project_id,
-        'task_responsible_id' => $responsibleUserId,
-        'assignee_id' => $assigneeUserId,
-    ]);
+    // ============================================================
+    // UPDATE TASK
+    // ============================================================
+    public function update(Request $request, Task $task)
+    {
+        $user = $this->user();
+        $this->authorizeMembership($task->project_id, $user->user_id);
 
-    return redirect()
-        ->route('tasks.index', $project)
-        ->with('success', 'Tarefa criada com sucesso.');
-}
+        if (!$task->canBeEditedBy($user)) abort(403);
 
-    /**
-     * update a task.
-     */
-public function update(Request $request, Task $task)
-{
-    $user = $this->user();
-    $this->authorizeMembership($task->project_id, $user->user_id);
-
-    if (!$task->canBeEditedBy($user)) {
-        abort(403);
-    }
-
-    $userRole = $task->project->users()
-        ->where('users.user_id', $user->user_id)
-        ->first()
-        ->pivot
-        ->user_role;
-
-    // ⭐ 1. STATUS UPDATE ONLY
-    if ($request->has('status') && !$request->has('name')) {
-        $task->status = $request->status;
-
-        if ($task->status === 'Done') {
-            $task->completed_at = now();
+        // QUICK STATUS UPDATE
+        if ($request->has('status') && !$request->has('name')) {
+            $task->status = $request->status;
+            $task->completed_at = $request->status === 'Done' ? now() : null;
+            $task->save();
+            return back();
         }
 
+        // FULL TASK UPDATE
+        $data = $request->validate([
+            'name'        => ['required', 'string'],
+            'description' => ['required', 'string'],
+            'priority'    => ['required'],
+            'due_at'      => ['required', 'date'],
+            'responsibles' => ['nullable'],
+            'assignees'    => ['nullable'],
+        ]);
+
+        $task->fill($data);
+        if ($task->status === 'Done') $task->completed_at = now();
         $task->save();
-        return back();
+
+        return back()->with('success', 'Tarefa atualizada.');
     }
 
-    // ⭐ 2. FULL UPDATE
-    $data = $request->validate([
-        'name' => ['required', 'string', 'max:80'],
-        'description' => ['required', 'string', 'max:256'],
-        'priority' => ['required', 'in:Urgent,High,Medium,Low'],
-        'due_at' => ['required', 'date'],
-        'responsibles' => [$userRole === 'coordinator' ? 'required' : 'nullable', 'string'],
-        'assignees' => ['nullable', 'string'],
-    ]);
-
-    $task->fill($data);
-
-    if ($task->status === 'Done') {
-        $task->completed_at = now();
-    }
-
-    $task->save();
-
-    return back()->with('success', 'Tarefa atualizada.');
-}
-
-
-
-    /**
-     * delete a task
-     */
+    // ============================================================
+    // DELETE TASK
+    // ============================================================
     public function destroy(Task $task)
     {
         $user = $this->user();
         $this->authorizeMembership($task->project_id, $user->user_id);
-        
-        if (!$task->canBeEditedBy($user)) {
-            abort(403);
-        }
+
+        if (!$task->canBeEditedBy($user)) abort(403);
 
         $task->delete();
-
         return back()->with('success', 'Tarefa removida.');
     }
-public function show(Task $task)
-{
-    $user = $this->user();
-    $this->authorizeMembership($task->project_id, $user->user_id);
 
-    $task->load(['project', 'responsible', 'assignee']);
-    $task->project->load(['tasks']);
+    // ============================================================
+    // SHOW SINGLE TASK PAGE
+    // ============================================================
+    public function show(Task $task)
+    {
+        $user = $this->user();
+        $this->authorizeMembership($task->project_id, $user->user_id);
 
-    $projectRole = $task->project->users()
-        ->where('users.user_id', $user->user_id)
-        ->first()
-        ->pivot
-        ->user_role;
+        $task->load(['project', 'responsible', 'assignee']);
+        $task->project->load(['tasks']);
 
-    $summary = $task->project->computeSummary();
+        $role = $task->roleOf($user->user_id);
+        $summary = $task->project->computeSummary();
 
-    $data = [
-        'id' => $task->task_id,
-        'name' => $task->name,
-        'description' => $task->description,
-        'status' => $task->status,
-        'priority' => $task->priority,
-        'created_at' => $task->created_at?->format('d M Y'),
-        'due_at' => $task->due_at?->format('d M Y'),
-        'raw_due_at' => $task->due_at?->format('Y-m-d'),
-        'completed_at' => $task->completed_at?->format('d M Y'),
-        'project' => $task->project,
-        'responsible_name' => $task->responsible?->username,
-        'assignee_name' => $task->assignee?->username,
-        'is_responsible' => $task->task_responsible_id === $user->user_id,
-        'is_assignee' => $task->assignee_id === $user->user_id,
-        'is_coordinator' => $projectRole === 'coordinator',
-        'can_edit' =>
-            $projectRole === 'coordinator' ||
-            $task->task_responsible_id === $user->user_id,
-    ];
-
-    return view('pages.task', [
-        'user' => $user,
-        'task' => $data,
-        'summary' => $summary,
-    ]);
-}
+        return view('pages.task', [
+            'user'    => $user,
+            'task'    => $task->toArrayForProject($user),
+            'project' => $task->project,
+            'summary' => $summary,
+        ]);
+    }
 }

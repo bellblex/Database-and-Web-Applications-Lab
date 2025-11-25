@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class Project extends Model
 {
@@ -18,21 +20,44 @@ class Project extends Model
         'notification_id',
     ];
 
-    /** users in project */
+    // -------------------------------------------------------------
+    // RELATIONSHIPS
+    // -------------------------------------------------------------
+
+    /** Users belonging to the project */
     public function users()
     {
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
 
-    /** tasks in project */
+    /** Tasks of the project */
     public function tasks()
     {
         return $this->hasMany(Task::class, 'project_id', 'project_id');
     }
 
+    // -------------------------------------------------------------
+    // MODEL HELPERS — previously in controller
+    // -------------------------------------------------------------
 
-    /** Normalize and sort project members */
+    /** Returns the user role for a given user ID */
+    public function roleOf(int $userId): ?string
+    {
+        return $this->users()
+            ->where('users.user_id', $userId)
+            ->first()
+            ?->pivot
+            ?->user_role;
+    }
+
+    /** Whether a project has a specific member */
+    public function hasMember(int $userId): bool
+    {
+        return $this->users()->where('users.user_id', $userId)->exists();
+    }
+
+    /** Normalize and sort project members (coordinator first) */
     public function sortedMembers()
     {
         return $this->users()
@@ -44,41 +69,23 @@ class Project extends Model
                         : 'member';
                 return $member;
             })
-            ->sortBy(function ($member) {
-                return match ($member->role_normalized) {
-                    'coordinator' => 0,
-                    default        => 2,
-                };
-            })
+            ->sortBy(fn($m) => $m->role_normalized === 'coordinator' ? 0 : 2)
             ->values();
     }
 
-    /** Count members */
-    public function teamCount()
-    {
-        return $this->users()->count();
-    }
-
-    /** Get the first 3 members */
+    /** First N members (default = 3) */
     public function topMembers(int $limit = 3)
     {
         return $this->sortedMembers()->take($limit);
     }
 
-    /** check if a user belongs to project */
-    public function hasMember(int $userId): bool
+    /** Count team members */
+    public function teamCount()
     {
-        return $this->users()->where('users.user_id', $userId)->exists();
+        return $this->users()->count();
     }
 
-    /** progress of the project */
-    public function progress(): int
-    {
-        $total = $this->tasks()->count();
-        $done  = $this->tasks()->where('status', 'Done')->count();
-        return $total ? round(($done / $total) * 100) : 0;
-    }
-
+    /** Compute project summary (progress, ratio, dates) */
     public function computeSummary()
     {
         $tasks = $this->tasks()
@@ -87,12 +94,11 @@ class Project extends Model
 
         $total = $tasks->count();
         $done  = $tasks->where('status', 'Done')->count();
-        $active = $tasks->where('status', '!=', 'Done')->count();
 
         return [
             'tasks_total'   => $total,
             'tasks_done'    => $done,
-            'tasks_active'  => $active,
+            'tasks_active'  => $tasks->where('status', '!=', 'Done')->count(),
             'progress'      => $total ? round(($done / $total) * 100) : 0,
             'tasks_ratio'   => "$done/$total",
             'start_date'    => $tasks->min('created_at')?->format('M d, Y'),
