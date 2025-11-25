@@ -94,7 +94,7 @@ class DashboardController extends Controller
             $recentTasks = Task::with('project')
                 ->whereIn('project_id', $userProjectIds)
                 ->orderByDesc('created_at')
-                ->limit(5)
+                ->limit(4)
                 ->get()
                 ->map(function (Task $task) {
                     return [
