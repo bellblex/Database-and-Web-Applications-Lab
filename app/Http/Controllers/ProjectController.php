@@ -14,8 +14,7 @@ class ProjectController extends Controller
     // ============================================================
     public function index(Request $request)
     {
-        // We still need the user object for the view,
-        // but for IDs we use the helper userId()
+
         $user   = $this->user();
         $userId = $this->userId();
 
@@ -25,7 +24,7 @@ class ProjectController extends Controller
         $sort         = $request->input('sort', 'recent');
 
         // -----------------------
-        // Query: Task statistics
+        // Task statistics
         // -----------------------
         $taskStats = DB::table('task')
             ->select(
@@ -36,14 +35,14 @@ class ProjectController extends Controller
             ->groupBy('project_id');
 
         // -----------------------
-        // Query: Member statistics
+        // Member statistics
         // -----------------------
         $memberStats = DB::table('related_to')
             ->select('project_id', DB::raw('COUNT(*) as members'))
             ->groupBy('project_id');
 
         // -----------------------
-        // Query: User membership
+        // User membership -> base in controller 
         // -----------------------
         $membershipSub = DB::table('related_to')
             ->where('user_id', $userId)
@@ -89,7 +88,6 @@ class ProjectController extends Controller
             'progress' => [DB::raw('COALESCE(task_stats.completed_tasks::float / NULLIF(task_stats.total_tasks, 0), 0)'), 'desc'],
         ];
 
-        // (keeps same behavior: assumes $sort is one of the keys)
         $projects = $projectsQuery
             ->orderBy($sortMap[$sort][0], $sortMap[$sort][1])
             ->get()
@@ -147,10 +145,10 @@ class ProjectController extends Controller
         $user   = $this->user();
         $userId = $this->userId();
 
-        // Membership check via helper
+        // Membership check
         $this->ensureProjectMembership($project);
 
-        // User role inside project
+        // User role inside project -> coordinator?
         $userRole = $project->roleOf($userId);
 
         // Load all tasks
@@ -208,7 +206,7 @@ class ProjectController extends Controller
             'notification_id'  => null,
         ]);
 
-        // Ensure user exists in regular_user table
+        // Ensuring user exists in regular_user table
         DB::table('regular_user')->updateOrInsert(
             ['user_id' => $userId],
             ['profile_pic' => null, 'notification_id' => null]
@@ -222,7 +220,6 @@ class ProjectController extends Controller
             'is_favorite' => false,
         ]);
 
-        // Add extra members from JSON hidden field using jsonArray() helper
         $members = $this->jsonArray($validated['members'] ?? null);
 
         foreach ($members as $email) {

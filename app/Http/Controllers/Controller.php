@@ -16,7 +16,7 @@ abstract class Controller extends BaseLaravelController
         return Auth::user();
     }
 
-    /** Convenience: just the user_id */
+    /** User ID */
     protected function userId(): int
     {
         return $this->user()->user_id;
@@ -34,7 +34,7 @@ abstract class Controller extends BaseLaravelController
         );
     }
 
-    /** Same as above, but accepts Project or ID */
+    /** Same as above, but accepts Project or ID */ //why??
     protected function ensureProjectMembership($project)
     {
         $projectId = $project instanceof Project
@@ -44,17 +44,17 @@ abstract class Controller extends BaseLaravelController
         $this->authorizeMembership($projectId, $this->userId());
     }
 
-    /** Whether authenticated user is the project coordinator */
+    /**  is user project coordinator ? */
     protected function isCoordinator(Project $project): bool
     {
         return $project->roleOf($this->userId()) === 'coordinator';
     }
 
-    /** Abort with 403 unless user is coordinator */
+    /** abort unless user is coordinator
     protected function abortUnlessCoordinator(Project $project)
     {
         abort_unless($this->isCoordinator($project), 403);
-    }
+    }*/
 
     /** Safely decode JSON array inputs */
     protected function jsonArray($value): array

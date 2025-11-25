@@ -16,7 +16,7 @@ use Illuminate\Support\Str;
 class ProfileController extends Controller
 {
     /**
-     * Display the authenticated user's profile.
+     * Display the user's profile.
      */
     public function show()
     {
@@ -36,7 +36,7 @@ class ProfileController extends Controller
             $draftProfilePic = null;
         }
 
-        // Project IDs
+        // Project IDs -> BASE CONTROLLER ??
         $projectIds = DB::table('related_to')
             ->where('user_id', $userId)
             ->pluck('project_id');
@@ -146,7 +146,7 @@ class ProfileController extends Controller
         $user->email    = $validated['email'];
         $user->save();
 
-        // --- HANDLE PASSWORD CHANGE ---
+        // ---handle password change -> add same logic to sign in!!!! ---
         $wantsPasswordChange = $request->filled('password') ||
                                $request->filled('current_password') ||
                                $request->filled('password_confirmation');
@@ -196,7 +196,6 @@ class ProfileController extends Controller
 
         } elseif ($currentDraftPath && Storage::disk('public')->exists($currentDraftPath)) {
 
-            // Finalize draft picture
             $finalPath = $this->commitProfilePictureDraft($currentDraftPath);
             session()->forget($draftKey);
 

@@ -55,7 +55,7 @@ class AdminDashboardController extends Controller
     // ---------------------------------------------------------
     public function update(Request $request)
     {
-        $admin = $this->user(); // Just to enforce auth (only logged users)
+        $admin = $this->user(); 
 
         $user = User::findOrFail($request->id);
 

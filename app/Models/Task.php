@@ -2,13 +2,10 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
-
-class Task extends Model
+class Task extends BaseModel
 {
     protected $table = 'task';
     protected $primaryKey = 'task_id';
-    public $timestamps = false;
 
     protected $fillable = [
         'name',
@@ -32,9 +29,9 @@ class Task extends Model
         'nr_comment'   => 'integer',
     ];
 
-    // ============================================================
+    // -------------------------------------------------------------
     // RELATIONSHIPS
-    // ============================================================
+    // -------------------------------------------------------------
 
     public function project()
     {
@@ -51,17 +48,15 @@ class Task extends Model
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
 
-    // ============================================================
+    // -------------------------------------------------------------
     // AUTHORIZATION HELPERS
-    // ============================================================
+    // -------------------------------------------------------------
 
-    /** Get user role inside this task's project */
     public function roleOf($userId)
     {
         return $this->project->roleOf($userId);
     }
 
-    /** Can this user edit this task? */
     public function canBeEditedBy($user): bool
     {
         $role = $this->roleOf($user->user_id);
@@ -70,13 +65,10 @@ class Task extends Model
             || $this->task_responsible_id == $user->user_id;
     }
 
-    // ============================================================
-    // REUSABLE QUERY HELPERS
-    // ============================================================
+    // -------------------------------------------------------------
+    // QUERY HELPERS
+    // -------------------------------------------------------------
 
-    /**
-     * Base query for tasks visible to a user inside a project.
-     */
     public static function visibleTo($userId, $projectId)
     {
         return static::with(['responsible', 'assignee', 'project'])
@@ -86,9 +78,6 @@ class Task extends Model
             ->select('task.*');
     }
 
-    /**
-     * Apply name/description search filtering.
-     */
     public function scopeSearch($query, $needle)
     {
         if (!$needle) return $query;
@@ -101,11 +90,10 @@ class Task extends Model
         });
     }
 
-    // ============================================================
-    // DATA FORMATTING HELPERS
-    // ============================================================
+    // -------------------------------------------------------------
+    // DATA FORMATTING FOR UI
+    // -------------------------------------------------------------
 
-    /** Format task specifically for project pages */
     public function toArrayForProject($user): array
     {
         $role = $this->roleOf($user->user_id);
@@ -114,15 +102,19 @@ class Task extends Model
             'id'          => $this->task_id,
             'name'        => $this->name,
             'description' => $this->description,
+
             'status'      => $this->status,
             'priority'    => $this->priority,
 
-            'created_at'  => $this->created_at?->format('d M Y'),
-            'due_at'      => $this->due_at?->format('d M Y'),
-            'raw_due_at' => $this->due_at?->format('Y-m-d'),
-            'completed_at'=> $this->completed_at?->format('d M Y'),  
+            'created_at'  => $this->prettyDate($this->created_at),
+            'due_at'      => $this->prettyDate($this->due_at),
 
-            'project' => $this->project,   
+            // DATE FIX HERE
+            'raw_due_at'  => $this->htmlDate($this->due_at),
+
+            'completed_at'=> $this->prettyDate($this->completed_at),
+
+            'project' => $this->project,
 
             'responsible_name' => $this->responsible?->username,
             'assignee_name'    => $this->assignee?->username,
@@ -130,13 +122,14 @@ class Task extends Model
             'task_responsible_id' => $this->task_responsible_id,
             'assignee_id'         => $this->assignee_id,
 
-            'is_coordinator'      => $role === 'coordinator',
+            'is_coordinator' => $role === 'coordinator',
 
             'can_view' => (
                 $role === 'coordinator' ||
                 $this->task_responsible_id == $user->user_id ||
                 $this->assignee_id == $user->user_id
             ),
+
             'can_edit' => (
                 $role === 'coordinator' ||
                 $this->task_responsible_id == $user->user_id

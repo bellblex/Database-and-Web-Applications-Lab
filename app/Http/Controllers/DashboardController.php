@@ -21,7 +21,7 @@ class DashboardController extends Controller
             ->pluck('project_id');
 
         // ---------------------------------------------------------
-        // LATEST 4 PROJECTS + TASK STATS
+        // latest 4 projects & and task statistics
         // ---------------------------------------------------------
         $projectStats = DB::table('project')
             ->join('related_to', 'related_to.project_id', '=', 'project.project_id')
@@ -49,7 +49,7 @@ class DashboardController extends Controller
                     ? round(($project->tasks_done / $project->tasks_total) * 100)
                     : 0;
 
-                // Get user role inside the project
+                // Get user role inside the project -> this can be in BASECONTROLLER?
                 $role = DB::table('related_to')
                     ->where('project_id', $project->project_id)
                     ->where('user_id', $userId)
@@ -67,7 +67,7 @@ class DashboardController extends Controller
             });
 
         // ---------------------------------------------------------
-        // STATS + RECENT TASKS
+        // statistics & recent tasks
         // ---------------------------------------------------------
         if ($userProjectIds->isEmpty()) {
 
@@ -107,7 +107,7 @@ class DashboardController extends Controller
         }
 
         // ---------------------------------------------------------
-        // RETURN VIEW
+        // RETURN DASHBOARD VIEW
         // ---------------------------------------------------------
         return view('pages.dashboard', [
             'user'        => $user,
