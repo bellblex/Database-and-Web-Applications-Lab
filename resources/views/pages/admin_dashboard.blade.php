@@ -47,7 +47,11 @@
                     </thead>
                     <tbody>
                         @foreach($users as $user)
-                        <tr class="user-row cursor-pointer" data-id="{{ $user['id'] }}" data-username="{{ $user['username'] }}" data-email="{{ $user['email'] }}" data-is-admin="{{ $user['is_admin'] }}">
+                        <tr class="user-row cursor-pointer"
+                            data-id="{{ $user['id'] }}"
+                            data-username="{{ $user['username'] }}"
+                            data-email="{{ $user['email'] }}"
+                            data-is-admin="{{ $user['is_admin'] ? '1' : '0' }}">
                             <td class="px-6 py-4">{{ $user['username'] }}</td>
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">
@@ -80,7 +84,15 @@
                         <label class="block text-sm font-medium text-slate-700">Email</label>
                         <input type="email" id="modalEmail" class="mt-1 w-full rounded-xl border px-4 py-2 text-sm">
                     </div>
-                  
+                    <div class="flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">Administrador</p>
+                            <p class="text-xs text-slate-500">Pode gerir utilizadores e projetos</p>
+                        </div>
+                        <label class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600">
+                            <input type="checkbox" id="modalIsAdmin" class="h-4 w-4 rounded border-slate-300 text-atlas-500 focus:ring-atlas-500" >
+                        </label>
+                    </div>
                 </div>
                 <div class="mt-6 flex justify-end gap-3">
                     <button id="modalCancel" class="px-4 py-2 rounded-xl border text-slate-700 hover:bg-slate-50">Cancelar</button>

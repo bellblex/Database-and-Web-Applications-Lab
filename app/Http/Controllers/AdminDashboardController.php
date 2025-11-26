@@ -58,6 +58,7 @@ class AdminDashboardController extends Controller
         $admin = $this->user(); 
 
         $user = User::findOrFail($request->id);
+        $requestedAdmin = filter_var($request->input('is_admin'), FILTER_VALIDATE_BOOLEAN);
 
         // Update basic user fields
         $user->username = $request->username;
@@ -65,7 +66,7 @@ class AdminDashboardController extends Controller
         $user->save();
 
         // Update admin role
-        if ($request->boolean('is_admin')) {
+        if ($requestedAdmin) {
             DB::table('admins')->updateOrInsert(
                 ['user_id' => $user->user_id],
                 ['user_id' => $user->user_id]
@@ -74,6 +75,11 @@ class AdminDashboardController extends Controller
             DB::table('admins')->where('user_id', $user->user_id)->delete();
         }
 
-        return response()->json(['success' => true]);
+        $isAdmin = DB::table('admins')->where('user_id', $user->user_id)->exists();
+
+        return response()->json([
+            'success' => true,
+            'is_admin' => $isAdmin,
+        ]);
     }
 }

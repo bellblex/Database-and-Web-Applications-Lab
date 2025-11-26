@@ -206,11 +206,17 @@ class ProjectController extends Controller
             'notification_id'  => null,
         ]);
 
+        
+        // Check if the user already exists
+        $existing = DB::table('regular_user')->where('user_id', $userId)->first();
+
         // Ensuring user exists in regular_user table
-        DB::table('regular_user')->updateOrInsert(
-            ['user_id' => $userId],
-            ['profile_pic' => null, 'notification_id' => null]
-        );
+        if(!$existing){
+            DB::table('regular_user')->updateOrInsert(
+                ['user_id' => $userId],
+                ['profile_pic' => null, 'notification_id' => null]
+            );
+        }
 
         // Add project creator as coordinator
         DB::table('related_to')->insert([

@@ -18,10 +18,17 @@ class TaskController extends Controller
 
         $base = Task::visibleTo($this->userId(), $project->project_id);
 
+        $allowedSorts = ['name', 'status', 'priority', 'due_at', 'created_at', 'responsible', 'assignee'];
+        $sortField = $request->input('sort_all', 'due_at');
+        if (! in_array($sortField, $allowedSorts, true)) {
+            $sortField = 'due_at';
+        }
+        $sortDirection = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
         // -------- ALL TASKS --------
         $allTasks = (clone $base)
             ->search($request->search_all)
-            ->latest()
+            ->orderByField($sortField, $sortDirection)
             ->get()
             ->map(fn($t) => $t->toArrayForProject($user));
 
@@ -44,7 +51,7 @@ class TaskController extends Controller
                 ->get()
                 ->map(fn($t) => $t->toArrayForProject($user));
 
-        return view('pages.tasks', [
+        $viewData = [
             'user'              => $user,
             'project'           => $project,
             'allTasks'          => $allTasks,
@@ -53,7 +60,16 @@ class TaskController extends Controller
             'summary'           => $project->computeSummary(),
             'userRole'          => $userRole,
             'isCoordinator'     => $isCoordinator,
-        ]);
+            'taskSortField'     => $sortField,
+            'taskSortDirection' => $sortDirection,
+            'taskSortOptions'   => $allowedSorts,
+        ];
+
+        if ($request->ajax() && $request->boolean('only_all_tasks')) {
+            return response()->view('partials.tasks.all_tasks_list', $viewData);
+        }
+
+        return view('pages.tasks', $viewData);
     }
 
     // ============================================================

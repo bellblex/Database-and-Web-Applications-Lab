@@ -90,6 +90,28 @@ class Task extends BaseModel
         });
     }
 
+    public function scopeOrderByField($query, string $field, string $direction = 'asc')
+    {
+        $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+        return match ($field) {
+            'name'       => $query->orderBy('task.name', $direction),
+            'status'     => $query->orderBy('task.status', $direction),
+            'priority'   => $query->orderBy('task.priority', $direction),
+            'created_at' => $query->orderBy('task.created_at', $direction),
+            'due_at'     => $query->orderBy('task.due_at', $direction),
+            'responsible' => $query
+                ->leftJoin('users as resp_order', 'resp_order.user_id', '=', 'task.task_responsible_id')
+                ->orderByRaw('COALESCE(resp_order.username, \'\') ' . $direction)
+                ->select('task.*'),
+            'assignee' => $query
+                ->leftJoin('users as assign_order', 'assign_order.user_id', '=', 'task.assignee_id')
+                ->orderByRaw('COALESCE(assign_order.username, \'\') ' . $direction)
+                ->select('task.*'),
+            default => $query->orderBy('task.due_at', $direction),
+        };
+    }
+
     // -------------------------------------------------------------
     // DATA FORMATTING FOR UI
     // -------------------------------------------------------------
