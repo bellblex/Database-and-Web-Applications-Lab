@@ -19,7 +19,7 @@
     <body>
         <main>
             <header>
-                <h1><a href="{{ route('home') }}">Thingy!</a></h1>
+                <h1><a href="{{ route('home') }}">Atlas!</a></h1>
 
                 @auth
                     <nav class="user-nav">

@@ -27,14 +27,13 @@
                         Nova tarefa
                     </button>
 
-                    @include('partials.search')
+                    {{--@include('partials.search')--}}
                 </div>
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                     @forelse ($myTasks as $task)
                         @include('partials.task_card', [
                             'task' => $task,
-                            // 👇 use model logic: assignee can't edit unless also responsible/coordinator
                             'canEdit' => $task['can_edit']
                         ])
                     @empty
@@ -57,7 +56,7 @@
                     </h2>
                 </div>
 
-                @include('partials.search')
+                {{--@include('partials.search')--}}
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                     @foreach ($responsibleTasks as $task)
@@ -80,7 +79,7 @@
                 </h2>
             </div>
 
-            @include('partials.search')
+            {{--@include('partials.search')--}}
 
             <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                 @forelse ($allTasks as $task)
