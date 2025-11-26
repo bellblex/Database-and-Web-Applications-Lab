@@ -1,7 +1,7 @@
 export function addMembersProject() {
 console.log("hey");
-const openBtn = document.getElementById('open-project-btn');
-const modal = document.getElementById('create-project-modal');
+const openBtn = document.getElementById('open-modal-btn');
+const modal = document.getElementById('create-modal');
 
 
 if (!openBtn || !modal) return;

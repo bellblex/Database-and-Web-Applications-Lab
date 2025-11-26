@@ -47,7 +47,12 @@
                     </thead>
                     <tbody>
                         @foreach($users as $user)
-                        <tr class="user-row cursor-pointer" data-id="{{ $user['id'] }}" data-username="{{ $user['username'] }}" data-email="{{ $user['email'] }}" data-is-admin="{{ $user['is_admin'] }}">
+                      <tr class="user-row cursor-pointer"
+                            data-open-modal="admin_user_modal"
+                            data-id="{{ $user['id'] }}"
+                            data-username="{{ $user['username'] }}"
+                            data-email="{{ $user['email'] }}"
+                            data-is-admin="{{ $user['is_admin'] }}">
                             <td class="px-6 py-4">{{ $user['username'] }}</td>
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">

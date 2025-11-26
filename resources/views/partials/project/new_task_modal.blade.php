@@ -1,8 +1,7 @@
 <div id="task-modal"
-     data-task-modal
-     class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/70 backdrop-blur-sm px-4 sm:px-6">
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm px-4 sm:px-6">
 
-    <div data-task-modal-card class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
+    <div class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl">
 
         <div class="flex items-start justify-between">
             <div>
@@ -18,8 +17,8 @@
             <div>
                 <label class="text-sm font-medium text-slate-900">Título</label>
                 <input type="text"
-                       data-task-modal-title
                        name="name"
+                       data-focus
                        value="{{ old('name') }}"
                        required
                        maxlength="80"
@@ -44,12 +43,9 @@
                 <div>
                     <label class="text-sm font-medium text-slate-900">Prioridade</label>
                     <select name="priority"
-                            data-modal-priority
                             class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2 text-slate-900 focus:outline-none">
                         @foreach (['Urgent', 'High', 'Medium', 'Low'] as $priority)
-                            <option value="{{ $priority }}" @selected(old('priority', 'Medium') === $priority)>
-                                {{ $priority }}
-                            </option>
+                            <option value="{{ $priority }}" @selected(old('priority', 'Medium') === $priority)>{{ $priority }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -66,7 +62,7 @@
 
             </div>
 
-            {{-- COORDINATOR ONLY SECTION --}}
+            {{-- COORDINATOR SECTION --}}
             @if ($userRole === 'coordinator')
             <div class="mt-4 pt-4 border-t border-slate-200">
 
@@ -78,38 +74,34 @@
                     <p class="mt-1 text-xs text-slate-500">Insere o email do responsável principal.</p>
 
                     <div class="mt-2 flex gap-2">
-                        <input
-                            type="email"
-                            id="taskResponsibleInput"
-                            placeholder="up20231234@fe.up.pt"
-                            class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900
-                                   focus:outline-none focus:ring-2 focus:ring-atlas-500"
-                        >
+                        <input type="email"
+                               id="taskResponsibleInput"
+                               placeholder="up20231234@fe.up.pt"
+                               class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900
+                                      focus:outline-none focus:ring-2 focus:ring-atlas-500">
                         <button type="button" id="addResponsibleBtn"
-                            class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
+                                class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
                             Adicionar
                         </button>
                     </div>
 
-                    <input type="hidden" id="responsiblesField" name="responsibles" required >
+                    <input type="hidden" id="responsiblesField" name="responsibles" required>
                     <ul id="responsibleList" class="mt-3 space-y-2"></ul>
                 </div>
 
                 {{-- ATRIBUÍDOS --}}
                 <div class="mt-6">
                     <label class="text-sm font-medium text-slate-900">Atribuídos</label>
-                    <p class="mt-1 text-xs text-slate-500">Insere emails dos membros atribuídos à tarefa.</p>
+                    <p class="mt-1 text-xs text-slate-500">Insere emails de membros atribuídos.</p>
 
                     <div class="mt-2 flex gap-2">
-                        <input
-                            type="email"
-                            id="taskAssigneeInput"
-                            placeholder="up20239999@fe.up.pt"
-                            class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900
-                                   focus:outline-none focus:ring-2 focus:ring-atlas-500"
-                        >
+                        <input type="email"
+                               id="taskAssigneeInput"
+                               placeholder="up20239999@fe.up.pt"
+                               class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-900
+                                      focus:outline-none focus:ring-2 focus:ring-atlas-500">
                         <button type="button" id="addAssigneeBtn"
-                            class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
+                                class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
                             Adicionar
                         </button>
                     </div>
@@ -124,7 +116,7 @@
             {{-- BUTTONS --}}
             <div class="flex justify-end gap-2 pt-2">
                 <button type="button"
-                        data-close-task-modal
+                        data-close-modal
                         class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">
                     Cancelar
                 </button>

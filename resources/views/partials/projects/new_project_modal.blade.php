@@ -1,5 +1,5 @@
 <div
-    id="create-project-modal"
+    id="create-modal"
     class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm hidden"
 >
      <div class="mx-auto w-full max-w-3xl space-y-6">

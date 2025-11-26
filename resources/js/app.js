@@ -1,16 +1,42 @@
 import './bootstrap';
-import { setupProjectModal } from './modal.js';
-import { setupTaskStatusUpdater } from './task_status.js';
-import { addMembersProject } from './project_create.js';
-import { setupUsersPage } from './admin_modal.js';
-import { setupCoordinatorAssignment } from './task_create.js';
-import { setupTaskModal } from './task_create.js';
+import { setupModal } from './modal.js';
+import { addMembersProject } from './projects.js';
+import { setupUsersPage } from './admin_users.js';
+import { setupCoordinatorAssignment, setupTaskStatusUpdater } from './tasks.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-    setupProjectModal();
-    setupTaskStatusUpdater();
+    //Models
+    // Generic modals for project creation, any modal using the default IDs
+    setupModal({
+        modalId: 'create-modal',
+        openSelector: '[data-open-modal="create-modal"]',
+        closeSelector: '[data-close-modal]'
+    });
+
+    // admin modal
+    setupModal({
+        modalId: 'admin_user_modal',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '[data-focus]',
+        lockScroll: true
+    });
+
+    //model for task creation
+    setupModal({
+        modalId: 'task-modal',
+        openSelector: '[data-open-modal="task-modal"]',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '[data-focus]',
+        lockScroll: true
+    });
+
+    //adding members logic
     addMembersProject();
-    setupUsersPage();
-    setupTaskModal();
+    //adding members (responsible & assign) logic -> only coordinator
     setupCoordinatorAssignment();
+    //change status automatically
+    setupTaskStatusUpdater();
+    //editing users
+    setupUsersPage();
+   
 });

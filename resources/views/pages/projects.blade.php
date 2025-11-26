@@ -24,7 +24,7 @@
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                         <button
                             type="button"
-                            id="open-project-btn"
+                            data-open-modal="create-modal"
                             class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
                             Adicionar projeto
                         </button>

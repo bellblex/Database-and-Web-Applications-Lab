@@ -21,7 +21,7 @@
                     {{-- Nova tarefa button (opens modal) --}}
                     <button
                         type="button"
-                        data-open-task-modal
+                        data-open-modal="task-modal"
                         class="inline-flex items-center justify-center rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900"
                     >
                         Nova tarefa
