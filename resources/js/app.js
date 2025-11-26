@@ -3,6 +3,8 @@ import { setupModal } from './modal.js';
 import { addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupCoordinatorAssignment, setupTaskStatusUpdater } from './tasks.js';
+import { setupDashboardSearch } from './dashboard_search.js';
+
 
 document.addEventListener('DOMContentLoaded', () => {
     //Models
@@ -39,5 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupTaskStatusUpdater();
     //editing users
     setupUsersPage();
+    
+    setupDashboardSearch();
    
 });

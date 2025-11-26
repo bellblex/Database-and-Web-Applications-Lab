@@ -1,7 +1,13 @@
-document.addEventListener('DOMContentLoaded', function () {
+export function setupDashboardSearch() {
+
     const searchInput = document.getElementById('dashboardSearch');
     const resultsDiv = document.getElementById('searchResults');
     const dashboardContent = document.getElementById('dashboardContent');
+
+    if (!searchInput) {
+        console.warn("Dashboard search: element #dashboardSearch not found.");
+        return;
+    }
 
     let debounceId;
     searchInput.addEventListener('input', () => {
@@ -28,4 +34,4 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(console.error);
         }, 300);
     });
-});
+}

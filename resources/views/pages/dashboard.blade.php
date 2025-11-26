@@ -44,4 +44,3 @@
     </div>
 </div>
 @endsection
-@vite('resources/js/dashboard_search.js')

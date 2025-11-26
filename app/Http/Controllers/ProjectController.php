@@ -223,15 +223,23 @@ class ProjectController extends Controller
 
         foreach ($members as $email) {
             $userRow = DB::table('users')->where('email', $email)->first();
-            if ($userRow) {
-                DB::table('related_to')->updateOrInsert([
+            if (!$userRow) continue;
+
+            DB::table('regular_user')->updateOrInsert(
+                ['user_id' => $userRow->user_id],
+                ['profile_pic' => null] 
+            );
+
+            DB::table('related_to')->updateOrInsert(
+                [
                     'user_id'    => $userRow->user_id,
                     'project_id' => $project->project_id,
-                ], [
+                ],
+                [
                     'user_role'   => 'normal',
                     'is_favorite' => false,
-                ]);
-            }
+                ]
+            );
         }
 
 
