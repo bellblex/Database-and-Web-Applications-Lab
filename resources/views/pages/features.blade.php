@@ -1,15 +1,15 @@
 @extends('layouts.marketing')
 
-@section('title', 'Atlas | Main Features')
+@section('title', 'Atlas | Funcionalidades')
 
 @section('content')
     <header class="border-b border-slate-200 bg-gradient-to-r from-indigo-50 via-white to-rose-50">
         <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <a href="{{ route('home') }}" class="text-2xl font-semibold tracking-tight text-slate-900">Atlas</a>
             <div class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-                <a href="{{ route('about') }}" class="hover:text-slate-900">About</a>
-                <a href="{{ route('features') }}" class="text-slate-900">Main Features</a>
-                <a href="{{ route('contact') }}" class="hover:text-slate-900">Contact</a>
+                <a href="{{ route('about') }}" class="hover:text-slate-900">Sobre nós</a>
+                <a href="{{ route('features') }}" class="text-slate-900">Funcionalidades</a>
+                <a href="{{ route('contact') }}" class="hover:text-slate-900">Contactos</a>
             </div>
             <div class="flex items-center gap-3 text-sm font-semibold">
                 @auth
@@ -26,7 +26,7 @@
         <section class="rounded-3xl border border-indigo-100 bg-gradient-to-br from-indigo-50 via-white to-rose-50 p-8 shadow-sm">
             <p class="inline-flex items-center gap-2 rounded-full bg-white/70 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">
                 <span class="h-2 w-2 rounded-full bg-indigo-500"></span>
-                Main features
+                Funcionalidades
             </p>
             <h1 class="mt-4 text-3xl font-semibold text-slate-900 sm:text-4xl">O essencial do Atlas.</h1>
             <p class="mt-4 text-base text-slate-700">
@@ -53,7 +53,7 @@
             <div class="rounded-2xl border border-indigo-100 bg-indigo-50 p-6 shadow-sm">
                 <p class="text-xs font-semibold uppercase tracking-wide text-indigo-700">Comunicação</p>
                 <h3 class="mt-2 text-lg font-semibold text-slate-900">Notificações e resumos</h3>
-                <p class="mt-2 text-sm text-slate-700">Alertas simples e resumos semanais para manter stakeholders atualizados.</p>
+                <p class="mt-2 text-sm text-slate-700">Alertas simples e resumos semanais para manter a equipa atualizada.</p>
             </div>
         </section>
 
@@ -62,7 +62,7 @@
             <ul class="mt-3 space-y-2 text-sm text-slate-700">
                 <li>• Menos tempo a pedir atualizações; mais tempo a entregar.</li>
                 <li>• Equipa alinhada com prioridades e responsáveis claros.</li>
-                <li>• Onboarding simples para novos membros e stakeholders.</li>
+                <li>• Onboarding simples para novos membros.</li>
             </ul>
         </section>
 

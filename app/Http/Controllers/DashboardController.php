@@ -5,9 +5,44 @@ namespace App\Http\Controllers;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use App\Models\Task;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+public function search(Request $request)
+{
+    $userId = $this->userId(); 
+    $search = $request->query('search', '');
+
+    if (empty($search)) return ''; 
+
+    $tsQuery = implode(' & ', array_map(fn($word) => $word . ':*', explode(' ', $search)));
+    //this uses our db ffs ,however it also uses :* to partial matching
+    $projects = DB::table('project')
+        ->join('related_to', 'project.project_id', '=', 'related_to.project_id')
+        ->where('related_to.user_id', $userId)
+        ->whereRaw("project.tsvectors @@ to_tsquery('english', ?)", [$tsQuery])
+        ->select('project.project_id', 'project.name', 'project.description')
+        ->get();
+
+$tasks = DB::table('task')
+    ->join('project', 'task.project_id', '=', 'project.project_id')
+    ->join('related_to', 'project.project_id', '=', 'related_to.project_id')
+    ->where('related_to.user_id', $userId)
+    ->whereRaw("task.tsvectors @@ plainto_tsquery('english', ?)", [$search])
+    ->select(
+        'task.task_id', 
+        'task.name', 
+        'task.description', 
+        'task.project_id', 
+        'project.name as project_name' 
+    )
+    ->get();
+
+
+    return view('partials.dashboard.search_results', compact('projects', 'tasks'));
+}
+
     public function __invoke()
     {
         $user   = $this->user();
@@ -19,6 +54,7 @@ class DashboardController extends Controller
         $userProjectIds = DB::table('related_to')
             ->where('user_id', $userId)
             ->pluck('project_id');
+
 
         // ---------------------------------------------------------
         // latest 4 projects & and task statistics
