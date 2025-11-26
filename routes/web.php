@@ -63,7 +63,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
 
     // Profile
-    Route::get('/profile', [\App\Http\Controllers\ProfileController::class, 'show'])->name('profile');
-    Route::match(['patch', 'post'], '/profile', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
 
 });
