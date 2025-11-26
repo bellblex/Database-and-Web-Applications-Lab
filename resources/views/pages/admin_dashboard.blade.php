@@ -48,7 +48,7 @@
                     <tbody>
                         @foreach($users as $user)
                       <tr class="user-row cursor-pointer"
-                            data-open-modal="admin_user_modal"
+                            data-open-modal="admin-modal"
                             data-id="{{ $user['id'] }}"
                             data-username="{{ $user['username'] }}"
                             data-email="{{ $user['email'] }}"

@@ -11,7 +11,7 @@ class BaseModel extends Model
     public $timestamps = false;
 
     /**
-     * Format a Carbon date into YYYY-MM-DD for <input type="date">
+     * Format a Carbon date into YYYY-MM-DD 
      */
     protected function htmlDate(?Carbon $value): ?string
     {
@@ -19,7 +19,7 @@ class BaseModel extends Model
     }
 
     /**
-     * Format a date for UI display (example: "12 Mar 2025")
+     * Format a date for UI display 
      */
     protected function prettyDate(?Carbon $value): ?string
     {
