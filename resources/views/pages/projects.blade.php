@@ -25,6 +25,7 @@
                         <button
                             type="button"
                             data-open-modal="create-modal"
+                            id="addMemberBtn"
                             class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
                             Adicionar projeto
                         </button>
@@ -56,6 +57,7 @@
                                     Filtrar
                                 </button>
                             </div>
+
                         </form>
                     </div>
                 </div>

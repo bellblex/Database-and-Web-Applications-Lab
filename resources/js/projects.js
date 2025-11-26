@@ -1,52 +1,63 @@
-export function addMembersProject() {
-console.log("hey");
-const openBtn = document.getElementById('open-modal-btn');
-const modal = document.getElementById('create-modal');
+export function addMembersProject({
+    modalId = 'create-modal',
+    addBtnId = 'addMemberBtn'
+} = {}) {
+    const modal = document.getElementById(modalId);
+    const addBtn = document.getElementById(addBtnId);
 
+    if (!modal || !addBtn) return;
 
-if (!openBtn || !modal) return;
+    const memberInput = modal.querySelector('#memberEmailInput');
+    const memberList = modal.querySelector('#memberList');
+    const hiddenMembers = modal.querySelector('#members');
 
-let members = [];
+    if (!memberInput || !memberList || !hiddenMembers) return;
 
-const memberInput = modal.querySelector('#memberEmailInput');
-const memberList = modal.querySelector('#memberList');
-const hiddenMembers = modal.querySelector('#members');
+    let members = [];
 
-if (!memberInput || !memberList || !hiddenMembers) return;
+    // Update hidden input whenever members change
+    function updateHiddenInput() {
+        hiddenMembers.value = JSON.stringify(members);
+    }
 
-function updateHiddenInput() {
-    hiddenMembers.value = JSON.stringify(members);
-}
-
-function renderMembers() {
-    memberList.innerHTML = '';
-    members.forEach((email, index) => {
-        const li = document.createElement('li');
-        li.className = "flex justify-between items-center rounded-xl border px-4 py-2";
-        li.innerHTML = `
-            <span>${email}</span>
-            <button type="button" class="text-rose-500 hover:text-rose-700">Remover</button>
-        `;
-        li.querySelector('button').addEventListener('click', () => {
-            members.splice(index, 1);
-            renderMembers();
-            updateHiddenInput();
+    // Render members in the list
+    function renderMembers() {
+        memberList.innerHTML = '';
+        members.forEach((email, index) => {
+            const li = document.createElement('li');
+            li.className = "flex justify-between items-center rounded-xl border px-4 py-2";
+            li.innerHTML = `
+                <span>${email}</span>
+                <button type="button" class="text-rose-500 hover:text-rose-700">Remover</button>
+            `;
+            li.querySelector('button').addEventListener('click', () => {
+                members.splice(index, 1);
+                renderMembers();
+                updateHiddenInput();
+            });
+            memberList.appendChild(li);
         });
-        memberList.appendChild(li);
-    });
-}
+    }
 
-modal.addEventListener('click', (e) => {
-    if (e.target && e.target.id === 'addMemberBtn') {
+    // Add email to members array when "Adicionar" button is clicked
+    addBtn.addEventListener('click', () => {
         const email = memberInput.value.trim();
-        if (email && !members.includes(email)) {
+        if (!email) return;
+
+        // Avoid duplicates
+        if (!members.includes(email)) {
             members.push(email);
             renderMembers();
             updateHiddenInput();
             memberInput.value = '';
         }
-    }
-});
+    });
 
-
+    // Optional: pressing Enter inside input also adds member
+    memberInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            addBtn.click();
+        }
+    });
 }
