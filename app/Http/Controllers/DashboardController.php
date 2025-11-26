@@ -17,7 +17,7 @@ public function search(Request $request)
     if (empty($search)) return ''; 
 
     $tsQuery = implode(' & ', array_map(fn($word) => $word . ':*', explode(' ', $search)));
-
+    //this uses our db ffs ,however it also uses :* to partial matching
     $projects = DB::table('project')
         ->join('related_to', 'project.project_id', '=', 'related_to.project_id')
         ->where('related_to.user_id', $userId)
@@ -56,11 +56,6 @@ $tasks = DB::table('task')
             ->pluck('project_id');
 
 
-
-
-
-
-            
         // ---------------------------------------------------------
         // latest 4 projects & and task statistics
         // ---------------------------------------------------------
