@@ -7,8 +7,9 @@ export function setupUsersPage() {
     const modalEmail = document.getElementById('modalEmail');
     const modalSave = document.getElementById('modalSave');
     const modalCancel = document.getElementById('modalCancel');
+    const modalIsAdmin = document.getElementById('modalIsAdmin');
 
-    if (!searchInput || tableRows.length === 0) return;
+    if (!searchInput || !modal || tableRows.length === 0 || !modalIsAdmin) return;
 
     let selectedUserId = null;
 
@@ -36,6 +37,7 @@ export function setupUsersPage() {
 
             modalUsername.value = row.dataset.username;
             modalEmail.value = row.dataset.email;
+            modalIsAdmin.checked = row.dataset.isAdmin === '1';
 
             // use the generic modal system
             if (window.open_admin_user_modal) {
@@ -61,6 +63,7 @@ export function setupUsersPage() {
             id: selectedUserId,
             username: modalUsername.value,
             email: modalEmail.value,
+            is_admin: modalIsAdmin.checked ? 1 : 0,
         };
 
         fetch(window.updateUserRoute, {
@@ -84,19 +87,19 @@ export function setupUsersPage() {
 
             row.dataset.username = data.username;
             row.dataset.email = data.email;
+            row.dataset.isAdmin = res.is_admin ? '1' : '0';
 
             row.cells[0].textContent = data.username;
             row.cells[1].textContent = data.email;
 
             // admin badge update
-            row.cells[2].querySelector('span').textContent =
-                res.is_admin ? 'Yes' : 'No';
-
-            row.cells[2].querySelector('span').className =
-                res.is_admin
+            const badge = row.cells[2].querySelector('span');
+            if (badge) {
+                badge.textContent = res.is_admin ? 'Yes' : 'No';
+                badge.className = res.is_admin
                     ? 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold'
                     : 'bg-amber-50 text-amber-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
-
+            }
             // Close modal using generic modal system
             if (window.close_admin_user_modal) {
                 window.close_admin_user_modal();
