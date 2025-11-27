@@ -7,9 +7,9 @@
         <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
             <a href="{{ route('home') }}" class="text-2xl font-semibold tracking-tight text-slate-900">Atlas</a>
             <div class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
-                <a href="{{ route('about') }}" class="hover:text-slate-900">About</a>
-                <a href="{{ route('features') }}" class="hover:text-slate-900">Main Features</a>
-                <a href="{{ route('contact') }}" class="text-slate-900">Contact</a>
+                <a href="{{ route('about') }}" class="hover:text-slate-900">Sobre nós</a>
+                <a href="{{ route('features') }}" class="hover:text-slate-900">Funcionalidades</a>
+                <a href="{{ route('contact') }}" class="text-slate-900">Contactos</a>
             </div>
             <div class="flex items-center gap-3 text-sm font-semibold">
                 @auth
@@ -52,14 +52,7 @@
             </div>
         </section>
 
-        <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-            <p class="text-xs font-semibold uppercase tracking-wide text-slate-600">Dúvidas rápidas</p>
-            <ul class="mt-3 space-y-2 text-sm text-slate-700">
-                <li>• Precisas de uma demo? Envia um email com os teus objetivos.</li>
-                <li>• Perguntas sobre preços? Responderemos com o plano mais adequado.</li>
-                <li>• Problemas de acesso? Inclui o teu email de conta para acelerar.</li>
-            </ul>
-        </section>
+     
 
         @guest
             <section class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

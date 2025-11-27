@@ -21,20 +21,19 @@
                     {{-- Nova tarefa button (opens modal) --}}
                     <button
                         type="button"
-                        data-open-task-modal
+                        data-open-modal="task-modal"
                         class="inline-flex items-center justify-center rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900"
                     >
                         Nova tarefa
                     </button>
 
-                    @include('partials.search')
+                    {{--@include('partials.search')--}}
                 </div>
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                     @forelse ($myTasks as $task)
                         @include('partials.task_card', [
                             'task' => $task,
-                            // 👇 use model logic: assignee can't edit unless also responsible/coordinator
                             'canEdit' => $task['can_edit']
                         ])
                     @empty
@@ -57,7 +56,7 @@
                     </h2>
                 </div>
 
-                @include('partials.search')
+                {{--@include('partials.search')--}}
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                     @foreach ($responsibleTasks as $task)
@@ -80,46 +79,7 @@
                 </h2>
             </div>
 
-            @php
-                $sortLabels = [
-                    'name' => 'Nome',
-                    'status' => 'Estado',
-                    'priority' => 'Prioridade',
-                    'due_at' => 'Data limite',
-                    'created_at' => 'Data de criação',
-                    'responsible' => 'Responsável',
-                    'assignee' => 'Executante',
-                ];
-            @endphp
-            <form method="GET" data-task-sort-form class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
-                    <input
-                        type="text"
-                        name="search_all"
-                        value="{{ request('search_all') }}"
-                        placeholder="Pesquisar..."
-                        class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700
-                               placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-atlas-500 sm:w-64"
-                    >
-                    <select
-                        name="sort_all"
-                        class="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-atlas-500"
-                    >
-                        @foreach ($taskSortOptions as $option)
-                            <option value="{{ $option }}" @selected(($taskSortField ?? 'due_at') === $option)>
-                                {{ $sortLabels[$option] ?? ucfirst($option) }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <select
-                        name="sort_dir"
-                        class="h-12 rounded-2xl border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-atlas-500"
-                    >
-                        <option value="asc" @selected(($taskSortDirection ?? 'asc') === 'asc')>Asc</option>
-                        <option value="desc" @selected(($taskSortDirection ?? 'asc') === 'desc')>Desc</option>
-                    </select>
-                </div>
-            </form>
+            {{--@include('partials.search')--}}
 
             <div id="allTasksList">
                 @include('partials.tasks.all_tasks_list')

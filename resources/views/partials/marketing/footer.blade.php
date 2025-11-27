@@ -17,9 +17,9 @@
             <div class="space-y-2 text-sm">
                 <p class="font-semibold text-slate-900">Navegação</p>
                 <a href="{{ route('home') }}" class="block text-slate-600 hover:text-slate-900">Home</a>
-                <a href="{{ route('about') }}" class="block text-slate-600 hover:text-slate-900">About</a>
-                <a href="{{ route('features') }}" class="block text-slate-600 hover:text-slate-900">Main Features</a>
-                <a href="{{ route('contact') }}" class="block text-slate-600 hover:text-slate-900">Contact</a>
+                <a href="{{ route('about') }}" class="block text-slate-600 hover:text-slate-900">Sobre nós</a>
+                <a href="{{ route('features') }}" class="block text-slate-600 hover:text-slate-900">Funcionalidades</a>
+                <a href="{{ route('contact') }}" class="block text-slate-600 hover:text-slate-900">Contactos</a>
             </div>
             <div class="space-y-2 text-sm">
                 <p class="font-semibold text-slate-900">Conta</p>

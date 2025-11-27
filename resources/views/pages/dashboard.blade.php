@@ -4,13 +4,14 @@
 
 @section('content')
 <div class="flex min-h-screen">
-
+  
     @include('partials.sidebar', ['user' => $user])
 
-    <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
+    {{-- Dashboard + Search Wrapper --}}
+    <div class="flex-1">
 
         {{-- Header --}}
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between px-4 py-6 sm:px-8 lg:px-12">
             <div>
                 <p class="text-sm text-slate-500">Bem-vindo de volta, {{ $user->username }}!</p>
                 <h1 class="mt-1 text-3xl font-semibold text-slate-900">
@@ -24,21 +25,22 @@
                           d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" />
                 </svg>
                 <input type="text"
-                       placeholder="Pesquisar projetos, tarefas ou membros..."
+                       id="dashboardSearch"
+                       placeholder="Pesquisar projetos ou tarefas"
                        class="w-full border-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
             </div>
         </div>
 
-        @include('partials.dashboard.detail_cards', ['stats' => $stats])
+        {{-- Search Results --}}
+        <div id="searchResults" class="px-4 py-6 sm:px-8 lg:px-12 hidden"></div>
 
-        @include('partials.dashboard.active_projects_card', [
-            'projects' => $projects
-        ])
+        {{-- Dashboard Content --}}
+        <main id="dashboardContent" class="px-4 py-6 sm:px-8 lg:px-12">
+            @include('partials.dashboard.detail_cards', ['stats' => $stats])
+            @include('partials.dashboard.active_projects_card', ['projects' => $projects])
+            @include('partials.dashboard.recent_tasks', ['recentTasks' => $recentTasks])
+        </main>
 
-        @include('partials.dashboard.recent_tasks', [
-            'recentTasks' => $recentTasks
-        ])
-
-    </main>
+    </div>
 </div>
 @endsection

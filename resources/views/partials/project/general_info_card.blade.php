@@ -11,7 +11,7 @@
                         Partilhar
                     </button>
         @endif
-            <button type="button" data-open-task-modal class="rounded-2xl bg-atlas-500 px-4 py-2 text-white">
+            <button type="button" data-open-modal="task-modal" class="rounded-2xl bg-atlas-500 px-4 py-2 text-white">
                 Nova tarefa
             </button>
         </div>

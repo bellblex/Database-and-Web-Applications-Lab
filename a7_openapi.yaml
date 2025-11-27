@@ -122,8 +122,8 @@ paths:
                   value: "/login"
   /register:
     get:
-      operationId: R204
-      summary: "R204: Register Page"
+      operationId: R203
+      summary: "R203: Register Page"
       description: "Show user registration page with provided form. Access: PUB"
       tags:
         - "M02: Authentication & Account Management"
@@ -132,8 +132,8 @@ paths:
           description: "Ok. Show registration UI"
 
     post:
-      operationId: R205
-      summary: "R205: Register Action"
+      operationId: R204
+      summary: "R204: Register Action"
       description: "Process registration. Access: PUB"
       tags:
         - "M02: Authentication & Account Management"
@@ -172,8 +172,8 @@ paths:
                   value: "/register"
   /logout:
     get:
-      operationId: R203
-      summary: "R203: Logout Action"
+      operationId: R205
+      summary: "R205: Logout Action"
       description: "Logout current user. Access: USR"
       tags:
         - "M02: Authentication & Account Management"
@@ -410,7 +410,7 @@ paths:
     patch:
       operationId: R604
       summary: "R604: Edit Task"
-      description: "Edit task details. Access: RES AND COO"
+      description: "Edit task details. Access: RES OR COO"
       tags:
         - "M06: Task Management"
       requestBody:

@@ -148,7 +148,6 @@ class ProjectController extends Controller
         // Membership check
         $this->ensureProjectMembership($project);
 
-        // User role inside project -> coordinator?
         $userRole = $project->roleOf($userId);
 
         // Load all tasks
@@ -203,7 +202,7 @@ class ProjectController extends Controller
             'description'      => $validated['description'],
             'is_archived'      => false,
             'created_at'       => now()->toDateString(),
-            'notification_id'  => null,
+
         ]);
 
         
@@ -230,20 +229,25 @@ class ProjectController extends Controller
 
         foreach ($members as $email) {
             $userRow = DB::table('users')->where('email', $email)->first();
+            if (!$userRow) continue;
 
-            if ($userRow) {
-                DB::table('related_to')->updateOrInsert(
-                    [
-                        'user_id'    => $userRow->user_id,
-                        'project_id' => $project->project_id,
-                    ],
-                    [
-                        'user_role'  => 'normal',
-                        'is_favorite'=> false,
-                    ]
-                );
-            }
+            DB::table('regular_user')->updateOrInsert(
+                ['user_id' => $userRow->user_id],
+                ['profile_pic' => null] 
+            );
+
+            DB::table('related_to')->updateOrInsert(
+                [
+                    'user_id'    => $userRow->user_id,
+                    'project_id' => $project->project_id,
+                ],
+                [
+                    'user_role'   => 'normal',
+                    'is_favorite' => false,
+                ]
+            );
         }
+
 
         return redirect()
             ->route('projects.show', $project)

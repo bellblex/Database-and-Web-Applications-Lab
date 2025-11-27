@@ -190,7 +190,6 @@ class ProfileController extends Controller
                 ['user_id' => $userId],
                 [
                     'profile_pic'     => null,
-                    'notification_id' => optional($profileRecord)->notification_id,
                 ]
             );
 
@@ -203,7 +202,6 @@ class ProfileController extends Controller
                 ['user_id' => $userId],
                 [
                     'profile_pic'     => $finalPath,
-                    'notification_id' => optional($profileRecord)->notification_id,
                 ]
             );
 
@@ -217,7 +215,6 @@ class ProfileController extends Controller
             DB::table('regular_user')->insert([
                 'user_id'         => $userId,
                 'profile_pic'     => null,
-                'notification_id' => null,
             ]);
         }
 

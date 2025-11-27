@@ -153,7 +153,6 @@
             </div>
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-4">
                 @csrf
-                @method('PATCH')
                 <div>
                     <span class="text-sm font-medium text-slate-900">Foto de perfil</span>
                     <div class="mt-3 flex flex-wrap items-center gap-4">

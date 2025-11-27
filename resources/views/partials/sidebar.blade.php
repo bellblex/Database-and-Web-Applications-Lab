@@ -148,13 +148,13 @@
                 ➤ Homepage
             </a>
             <a href="{{ route('about') }}" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ About us
+                ➤ Sobre nós
             </a>
             <a href="{{ route('features') }}" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Main Features
+                ➤ Funcionalidades
             </a>
             <a href="{{ route('contact') }}" class="block text-slate-500 hover:text-slate-900 transition">
-                ➤ Contacto
+                ➤ Contactos
             </a>
         </div>
     </div>

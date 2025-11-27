@@ -14,7 +14,6 @@ class Project extends BaseModel
         'description',
         'is_archived',
         'created_at',
-        'notification_id',
     ];
 
     // -------------------------------------------------------------
