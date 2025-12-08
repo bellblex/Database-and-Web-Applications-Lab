@@ -4,6 +4,8 @@ import { addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupCoordinatorAssignment, setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
+import { setupProfileModal } from './profile_modal.js';
+
 
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -43,5 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setupUsersPage();
     
     setupDashboardSearch();
+    setupProfileModal();
    
 });

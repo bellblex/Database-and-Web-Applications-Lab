@@ -23,6 +23,10 @@ class ProfileController extends Controller
             'completed_tasks' => $user->completedTaskCount(),
             'active_tasks'    => $user->activeTaskCount(),
         ];
+        $joinedAt = $user->created_at
+            ? $user->created_at->format('d M Y')
+            : null;
+
 
         return view('pages.profile', [
             'user'                => $user,
@@ -32,6 +36,8 @@ class ProfileController extends Controller
             'canRemoveProfilePic' => (bool)$profile?->profile_pic,
             'defaultProfilePicUrl'  => asset('images/default-profile.svg'),
             'hasPendingProfilePic'  => false,
+            'joinedAt' => $joinedAt,
+            'showPasswordFields' => false,
         ]);
     }
 
