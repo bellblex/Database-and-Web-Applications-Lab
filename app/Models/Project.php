@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Illuminate\Support\Facades\DB;
+use Illuminate\Database\Eloquent\Model;
 
 class Project extends BaseModel
 {
@@ -15,26 +15,59 @@ class Project extends BaseModel
         'is_archived',
         'created_at',
     ];
+    protected $casts = [
+        'created_at' => 'date', 
+    ];
 
     // -------------------------------------------------------------
     // RELATIONSHIPS
     // -------------------------------------------------------------
 
+    /** All users belonging to this project */
     public function users()
     {
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
 
+    /** All tasks for this project */
     public function tasks()
     {
         return $this->hasMany(Task::class, 'project_id', 'project_id');
     }
 
     // -------------------------------------------------------------
-    // HELPERS — MOVED FROM CONTROLLER
+    // SCOPES (for listing, statistics, filtering)
     // -------------------------------------------------------------
 
+    /** Add task counts and completed counts using Eloquent */
+    public function scopeWithTaskStats($query)
+    {
+        return $query->withCount([
+            'tasks as total_tasks',
+            'tasks as completed_tasks' => fn($q) => $q->where('status', 'Done')
+        ]);
+    }
+
+    /** Add member count */
+    public function scopeWithMemberCount($query)
+    {
+        return $query->withCount('users as members');
+    }
+
+    /** Restrict projects to those where the user belongs */
+    public function scopeForUser($query, int $userId)
+    {
+        return $query->whereHas('users', fn($q) =>
+            $q->where('users.user_id', $userId)
+        );
+    }
+
+    // -------------------------------------------------------------
+    // HELPERS (same as before but using Eloquent clean)
+    // -------------------------------------------------------------
+
+    /** Return the user_role for this project’s member */
     public function roleOf(int $userId): ?string
     {
         return $this->users()
@@ -44,36 +77,39 @@ class Project extends BaseModel
             ?->user_role;
     }
 
+    /** Check if a user belongs to this project */
     public function hasMember(int $userId): bool
     {
         return $this->users()->where('users.user_id', $userId)->exists();
     }
 
+    /** Sorted members (coordinators first) */
     public function sortedMembers()
     {
         return $this->users()
             ->get()
-            ->map(function ($member) {
-                $member->role_normalized =
-                    $member->pivot->user_role === 'coordinator'
+            ->map(fn($member) => tap($member, function ($m) {
+                $m->role_normalized = $m->pivot->user_role === 'coordinator'
                     ? 'coordinator'
                     : 'member';
-                return $member;
-            })
-            ->sortBy(fn($m) => $m->role_normalized === 'coordinator' ? 0 : 2)
+            }))
+            ->sortBy(fn($m) => $m->role_normalized === 'coordinator' ? 0 : 1)
             ->values();
     }
 
+    /** Top N members */
     public function topMembers(int $limit = 3)
     {
         return $this->sortedMembers()->take($limit);
     }
 
+    /** Count team size */
     public function teamCount()
     {
         return $this->users()->count();
     }
 
+    /** Summary of tasks (progress bar, ratios) */
     public function computeSummary()
     {
         $tasks = $this->tasks()
@@ -94,14 +130,46 @@ class Project extends BaseModel
         ];
     }
 
+    /**
+     * Convert email → user_id *for THIS project only*
+     */
     public function emailToProjectUserId(?string $email): ?int
     {
         if (!$email) return null;
 
-        return DB::table('users')
-            ->join('related_to', 'related_to.user_id', '=', 'users.user_id')
-            ->where('users.email', $email)
-            ->where('related_to.project_id', $this->project_id)
-            ->value('users.user_id');
+        return $this->users()
+            ->where('email', $email)
+            ->value('user_id');
+    }
+
+    public function getProgressAttribute()
+    {
+        if ($this->total_tasks == 0) return 0;
+        return round(($this->completed_tasks / $this->total_tasks) * 100);
+    }
+
+    public function getStatusLabelAttribute()
+    {
+        if ($this->is_archived || $this->progress === 100) {
+            return 'Completed';
+        }
+
+        return $this->completed_tasks > 0 ? 'In Progress' : 'Planning';
+    }
+    public function getFormattedDateAttribute()
+    {
+        return $this->created_at?->format('M d, Y');
+    }
+
+    public function isCoordinatorFor(int $userId)
+    {
+        return $this->roleOf($userId) === 'coordinator';
+    }
+    public function scopeWithUserPivotFor($query, int $userId)
+    {
+        return $query->with(['users' => fn($q) =>
+            $q->where('users.user_id', $userId)
+        ]);
     }
 }
+

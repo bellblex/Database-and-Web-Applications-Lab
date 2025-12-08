@@ -66,49 +66,73 @@ class Task extends BaseModel
     }
 
     // -------------------------------------------------------------
-    // QUERY HELPERS
+    // ORM-FRIENDLY SCOPES
     // -------------------------------------------------------------
 
-    public static function visibleTo($userId, $projectId)
+    /**
+     * Return tasks **only visible to a given user** inside a project.
+     * Pure Eloquent version — NO JOIN!
+     */
+    public function scopeVisibleTo($query, int $userId, int $projectId)
     {
-        return static::with(['responsible', 'assignee', 'project'])
-            ->join('related_to', 'related_to.project_id', '=', 'task.project_id')
-            ->where('related_to.user_id', $userId)
-            ->where('task.project_id', $projectId)
-            ->select('task.*');
+        return $query
+            ->where('project_id', $projectId)
+            ->whereHas('project.users', fn($q) =>
+                $q->where('users.user_id', $userId)
+            )
+            ->with(['responsible', 'assignee', 'project']);
     }
 
-    public function scopeSearch($query, $needle)
+
+    /**
+     * Search tasks by keyword — clean Eloquent version.
+     */
+    public function scopeSearch($query, ?string $needle)
     {
         if (!$needle) return $query;
 
-        $needle = strtolower($needle);
-
         return $query->where(function ($q) use ($needle) {
-            $q->whereRaw('LOWER(task.name) LIKE ?', ["%$needle%"])
-              ->orWhereRaw('LOWER(task.description) LIKE ?', ["%$needle%"]);
+            $q->where('name', 'ILIKE', "%$needle%")
+              ->orWhere('description', 'ILIKE', "%$needle%");
         });
     }
 
+    /**
+     * Ordering without SQL raw/joins
+     */
     public function scopeOrderByField($query, string $field, string $direction = 'asc')
     {
         $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
 
         return match ($field) {
-            'name'       => $query->orderBy('task.name', $direction),
-            'status'     => $query->orderBy('task.status', $direction),
-            'priority'   => $query->orderBy('task.priority', $direction),
-            'created_at' => $query->orderBy('task.created_at', $direction),
-            'due_at'     => $query->orderBy('task.due_at', $direction),
-            'responsible' => $query
-                ->leftJoin('users as resp_order', 'resp_order.user_id', '=', 'task.task_responsible_id')
-                ->orderByRaw('COALESCE(resp_order.username, \'\') ' . $direction)
-                ->select('task.*'),
-            'assignee' => $query
-                ->leftJoin('users as assign_order', 'assign_order.user_id', '=', 'task.assignee_id')
-                ->orderByRaw('COALESCE(assign_order.username, \'\') ' . $direction)
-                ->select('task.*'),
-            default => $query->orderBy('task.due_at', $direction),
+
+            'name',
+            'status',
+            'priority',
+            'created_at',
+            'due_at' =>
+                $query->orderBy($field, $direction),
+
+            'responsible' =>
+                $query->whereHas('responsible')
+                      ->with('responsible')
+                      ->orderBy(
+                          User::select('username')
+                              ->whereColumn('users.user_id', 'task.task_responsible_id'),
+                          $direction
+                      ),
+
+            'assignee' =>
+                $query->whereHas('assignee')
+                      ->with('assignee')
+                      ->orderBy(
+                          User::select('username')
+                              ->whereColumn('users.user_id', 'task.assignee_id'),
+                          $direction
+                      ),
+
+            default =>
+                $query->orderBy('due_at', $direction),
         };
     }
 
@@ -130,10 +154,7 @@ class Task extends BaseModel
 
             'created_at'  => $this->prettyDate($this->created_at),
             'due_at'      => $this->prettyDate($this->due_at),
-
-            // DATE FIX HERE
             'raw_due_at'  => $this->htmlDate($this->due_at),
-
             'completed_at'=> $this->prettyDate($this->completed_at),
 
             'project' => $this->project,
@@ -159,3 +180,4 @@ class Task extends BaseModel
         ];
     }
 }
+

@@ -33,7 +33,7 @@
                         <form id="project-filter-form" method="GET"
                               class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
 
-                            <input type="hidden" name="status" value="{{ $filters['status'] }}" data-status-field>
+                            <input type="hidden" name="status" value="{{ $filters['statusFilter'] }}" data-status-field>
 
                             <input
                                 type="text"
