@@ -185,14 +185,15 @@
                         </div>
                     </div>
                     <input type="hidden" name="remove_profile_pic" value="{{ old('remove_profile_pic', '0') }}" data-remove-profile-picture-input>
+
                     <p class="mt-2 text-xs text-slate-500">Formatos permitidos: JPG, PNG, SVG ou WebP até 2MB.</p>
-                    @if ($hasPendingProfilePic)
-                        <p class="mt-1 text-xs font-semibold text-amber-600">Guardar alterações vai aplicar esta nova foto.</p>
-                    @endif
+
                     @error('profile_pic')
                         <p class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
                     @enderror
                 </div>
+
+                
                 <div>
                     <label class="text-sm font-medium text-slate-900" for="profile-username">Nome de utilizador</label>
                     <input

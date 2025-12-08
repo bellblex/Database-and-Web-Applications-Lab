@@ -37,7 +37,7 @@ class Project extends BaseModel
     }
 
     // -------------------------------------------------------------
-    // SCOPES (for listing, statistics, filtering)
+    // listing, statistics, filtering
     // -------------------------------------------------------------
 
     /** Add task counts and completed counts using Eloquent */
@@ -64,7 +64,7 @@ class Project extends BaseModel
     }
 
     // -------------------------------------------------------------
-    // HELPERS (same as before but using Eloquent clean)
+    // HELPERS
     // -------------------------------------------------------------
 
     /** Return the user_role for this project’s member */
@@ -131,7 +131,7 @@ class Project extends BaseModel
     }
 
     /**
-     * Convert email → user_id *for THIS project only*
+     * Convert email
      */
     public function emailToProjectUserId(?string $email): ?int
     {

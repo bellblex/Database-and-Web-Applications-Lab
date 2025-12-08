@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Illuminate\Routing\Controller as BaseLaravelController;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 abstract class Controller extends BaseLaravelController
 {
@@ -16,47 +15,30 @@ abstract class Controller extends BaseLaravelController
         return Auth::user();
     }
 
-    /** User ID */
+    /** Return authenticated user's ID */
     protected function userId(): int
     {
         return $this->user()->user_id;
     }
 
-    /** Check if user belongs to project */
-    protected function authorizeMembership(int $projectId, int $userId)
+    /**
+     * Ensure user is a member of the given project.
+     * This now REQUIRES a Project model, not an ID.
+     */
+    protected function ensureProjectMembership(Project $project)
     {
-        abort_unless(
-            DB::table('related_to')
-                ->where('project_id', $projectId)
-                ->where('user_id', $userId)
-                ->exists(),
-            403
-        );
+        if (! $project->hasMember($this->userId())) {
+            abort(403, 'You do not belong to this project.');
+        }
     }
 
-    /** Same as above, but accepts Project or ID */ //why??
-    protected function ensureProjectMembership($project)
-    {
-        $projectId = $project instanceof Project
-            ? $project->project_id
-            : $project;
-
-        $this->authorizeMembership($projectId, $this->userId());
-    }
-
-    /**  is user project coordinator ? */
+    /** Check if authenticated user is the coordinator of this project */
     protected function isCoordinator(Project $project): bool
     {
         return $project->roleOf($this->userId()) === 'coordinator';
     }
 
-    /** abort unless user is coordinator
-    protected function abortUnlessCoordinator(Project $project)
-    {
-        abort_unless($this->isCoordinator($project), 403);
-    }*/
-
-    /** Safely decode JSON array inputs */
+    /** Decode JSON safely */
     protected function jsonArray($value): array
     {
         $decoded = json_decode($value ?? '[]', true);

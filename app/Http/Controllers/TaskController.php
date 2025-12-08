@@ -86,22 +86,30 @@ class TaskController extends Controller
             'description' => ['required', 'string', 'max:256'],
             'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
             'due_at'      => ['required', 'date'],
-            'responsibles' => [$role === 'coordinator' ? 'required' : 'nullable'],
+            'responsibles' => $role === 'coordinator'
+                                ? ['required']
+                                : ['nullable'],
             'assignees'    => ['nullable'],
         ]);
 
-        // Parse JSON arrays correctly
+        // Parse emails into arrays
         $responsibleEmails = $this->jsonArray($request->responsibles);
         $assigneeEmails    = $this->jsonArray($request->assignees);
 
-        // Resolve IDs via model helper
+        // Convert to user_id (only first email)
         $responsibleId = $project->emailToProjectUserId($responsibleEmails[0] ?? null);
         $assigneeId    = $project->emailToProjectUserId($assigneeEmails[0] ?? null);
 
-        if ($role !== 'coordinator' && !$responsibleId) {
+        // If normal user → they become responsible automatically
+        if ($role !== 'coordinator') {
             $responsibleId = $this->userId();
         }
-        
+
+        // If coordinator forgot to choose → hard fail
+        if ($role === 'coordinator' && !$responsibleId) {
+            return back()->withErrors(['responsibles' => 'Deve escolher um responsável válido.']);
+        }
+
         Task::create([
             ...$data,
             'status'   => 'Untouched',
@@ -123,14 +131,16 @@ class TaskController extends Controller
     // ============================================================
     public function update(Request $request, Task $task)
     {
-        $this->ensureProjectMembership($task->project_id);
+        // FIX: ensureProjectMembership expects a Project model
+        $this->ensureProjectMembership($task->project);
+
         $user = $this->user();
 
         if (!$task->canBeEditedBy($user)) {
             abort(403);
         }
 
-        // Quick status update only
+        // Quick status update
         if ($request->has('status') && !$request->has('name')) {
             $task->status = $request->status;
             if ($request->status === 'Done') {
@@ -147,8 +157,6 @@ class TaskController extends Controller
             'status'      => ['required', 'in:Untouched,InProgress,Done'],
             'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
             'due_at'      => ['required', 'date'],
-            'responsibles' => ['nullable'],
-            'assignees'    => ['nullable'],
         ]);
 
         $task->fill($data);
@@ -167,7 +175,7 @@ class TaskController extends Controller
     // ============================================================
     public function destroy(Task $task)
     {
-        $this->ensureProjectMembership($task->project_id);
+        $this->ensureProjectMembership($task->project);
 
         if (!$task->canBeEditedBy($this->user())) {
             abort(403);
@@ -179,11 +187,11 @@ class TaskController extends Controller
     }
 
     // ============================================================
-    // SHOW SINGLE TASK PAGE
+    // SHOW TASK PAGE
     // ============================================================
     public function show(Task $task)
     {
-        $this->ensureProjectMembership($task->project_id);
+        $this->ensureProjectMembership($task->project);
 
         $user = $this->user();
 

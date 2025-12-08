@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Models\User;
+
 class Task extends BaseModel
 {
     protected $table = 'task';
@@ -54,7 +56,8 @@ class Task extends BaseModel
 
     public function roleOf($userId)
     {
-        return $this->project->roleOf($userId);
+        $project = $this->getRelationValue('project') ?? $this->project()->first();
+        return $project?->roleOf($userId);
     }
 
     public function canBeEditedBy($user): bool
@@ -66,13 +69,9 @@ class Task extends BaseModel
     }
 
     // -------------------------------------------------------------
-    // ORM-FRIENDLY SCOPES
+    // SCOPES
     // -------------------------------------------------------------
 
-    /**
-     * Return tasks **only visible to a given user** inside a project.
-     * Pure Eloquent version — NO JOIN!
-     */
     public function scopeVisibleTo($query, int $userId, int $projectId)
     {
         return $query
@@ -83,10 +82,6 @@ class Task extends BaseModel
             ->with(['responsible', 'assignee', 'project']);
     }
 
-
-    /**
-     * Search tasks by keyword — clean Eloquent version.
-     */
     public function scopeSearch($query, ?string $needle)
     {
         if (!$needle) return $query;
@@ -97,9 +92,6 @@ class Task extends BaseModel
         });
     }
 
-    /**
-     * Ordering without SQL raw/joins
-     */
     public function scopeOrderByField($query, string $field, string $direction = 'asc')
     {
         $direction = strtolower($direction) === 'desc' ? 'desc' : 'asc';
@@ -137,7 +129,7 @@ class Task extends BaseModel
     }
 
     // -------------------------------------------------------------
-    // DATA FORMATTING FOR UI
+    // DATA FOR UI
     // -------------------------------------------------------------
 
     public function toArrayForProject($user): array
@@ -152,10 +144,10 @@ class Task extends BaseModel
             'status'      => $this->status,
             'priority'    => $this->priority,
 
-            'created_at'  => $this->prettyDate($this->created_at),
-            'due_at'      => $this->prettyDate($this->due_at),
-            'raw_due_at'  => $this->htmlDate($this->due_at),
-            'completed_at'=> $this->prettyDate($this->completed_at),
+            'created_at'   => $this->prettyDate($this->created_at),
+            'due_at'       => $this->prettyDate($this->due_at),
+            'raw_due_at'   => $this->htmlDate($this->due_at),
+            'completed_at' => $this->prettyDate($this->completed_at),
 
             'project' => $this->project,
 
@@ -180,4 +172,3 @@ class Task extends BaseModel
         ];
     }
 }
-

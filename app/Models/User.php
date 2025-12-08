@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class User extends Authenticatable
@@ -16,7 +15,6 @@ class User extends Authenticatable
     public $timestamps  = false;
 
     protected $fillable = ['username', 'email', 'password'];
-
     protected $hidden = ['password'];
 
     protected function casts(): array
@@ -26,46 +24,93 @@ class User extends Authenticatable
         ];
     }
 
-    /** Check if this is an admin */
-    public function isAdmin(): bool
+    // --------------------------
+    // ADMIN RELATION
+    // --------------------------
+    public function adminEntry()
     {
-        return DB::table('admins')->where('user_id', $this->user_id)->exists();
+        return $this->hasOne(Admin::class, 'user_id', 'user_id');
     }
 
-    /** The projects this user belongs to */
+    public function isAdmin(): bool
+    {
+        return $this->adminEntry()->exists();
+    }
+
+    // --------------------------
+    // PROFILE RELATION
+    // --------------------------
+    public function regularProfile()
+    {
+        return $this->hasOne(RegularUser::class, 'user_id', 'user_id');
+    }
+
+    public function profilePictureUrl(): string
+    {
+        $path = $this->regularProfile?->profile_pic;
+
+        if (!$path) {
+            return asset('images/default-profile.svg');
+        }
+
+        if (filter_var($path, FILTER_VALIDATE_URL)) {
+            return $path;
+        }
+
+        if (Storage::disk('public')->exists($path)) {
+            return Storage::url($path);
+        }
+
+        return asset('images/' . ltrim($path, '/'));
+    }
+
+    // --------------------------
+    // PROJECTS RELATION
+    // --------------------------
     public function projects()
     {
         return $this->belongsToMany(Project::class, 'related_to', 'user_id', 'project_id')
             ->withPivot('user_role', 'is_favorite');
     }
 
-    /** Resolve user's profile picture */
-    public function profilePictureUrl(): string
+    public function projectIds()
     {
-        $path = DB::table('regular_user')
-            ->where('user_id', $this->user_id)
-            ->value('profile_pic');
+        return $this->projects()->pluck('project.project_id');
 
-        if ($path && filter_var($path, FILTER_VALIDATE_URL)) {
-            return $path;
-        }
-
-        if ($path && Storage::disk('public')->exists($path)) {
-            return Storage::url($path);
-        }
-
-        if ($path && file_exists(public_path($path))) {
-            return asset($path);
-        }
-
-        if ($path) {
-            $imagesPath = 'images/' . ltrim($path, '/');
-            if (file_exists(public_path($imagesPath))) {
-                return asset($imagesPath);
-            }
-        }
-
-        return asset('images/default-profile.svg');
     }
-}
 
+    public function completedTaskCount()
+    {
+        return Task::whereIn('project_id', $this->projectIds())
+            ->where('status', 'Done')
+            ->count();
+    }
+
+    public function activeTaskCount()
+    {
+        return Task::whereIn('project_id', $this->projectIds())
+            ->where('status', '!=', 'Done')
+            ->count();
+    }
+
+    public function recentProjects($limit = 3)
+    {
+        return $this->projects()
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get()
+            ->map(fn($p) => [
+                'name'        => $p->name,
+                'description' => $p->description,
+                'created_at'  => $p->created_at?->format('d M Y'),
+            ]);
+    }
+    public function updateBasicInfo(array $data)
+    {
+        $this->update([
+            'username' => $data['username'],
+            'email'    => $data['email'],
+        ]);
+    }
+
+}
