@@ -77,8 +77,11 @@
                 <h2 class="text-2xl font-semibold text-slate-900">
                     Todas as tarefas do projeto
                 </h2>
+                <button type="button" data-open-modal="task-modal" class="rounded-2xl bg-atlas-500 px-4 py-2 text-white">
+                    Nova tarefa
+                </button>
             </div>
-
+           
             {{--@include('partials.search')--}}
 
             <div id="allTasksList">
