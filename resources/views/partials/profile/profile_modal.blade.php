@@ -15,6 +15,7 @@
 
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-4">
                 @csrf
+                @method('PATCH')
 
                 {{-- FOTO --}}
                 <div>
@@ -110,6 +111,7 @@
         <input type="hidden" name="username" value="{{ $user->username }}">
         <input type="hidden" name="email" value="{{ $user->email }}">
         @csrf
+        @method('PATCH')
 
         {{-- CURRENT PASSWORD --}}
         <div class="space-y-2">

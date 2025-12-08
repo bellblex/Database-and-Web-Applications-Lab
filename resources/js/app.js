@@ -2,7 +2,7 @@ import './bootstrap';
 import { setupModal } from './modal.js';
 import { addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
-import { setupCoordinatorAssignment, setupTaskStatusUpdater } from './tasks.js';
+import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 
@@ -45,15 +45,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //adding members logic
     addMembersProject();
-    //adding members (responsible & assign) logic -> only coordinator
-    setupCoordinatorAssignment();
+
     //change status automatically
     setupTaskStatusUpdater();
     //editing users
     setupUsersPage();
     
     setupDashboardSearch();
-    
+
     //logic for modal
     setupProfileModal();
    

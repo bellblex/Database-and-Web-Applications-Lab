@@ -138,8 +138,8 @@ class Project extends BaseModel
         if (!$email) return null;
 
         return $this->users()
-            ->where('email', $email)
-            ->value('user_id');
+        ->where('users.email', $email)
+        ->value('users.user_id');
     }
 
     public function getProgressAttribute()

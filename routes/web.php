@@ -50,7 +50,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Projects
-Route::get('/dashboard/search', [DashboardController::class, 'search'])->name('dashboard.search');
+    Route::get('/dashboard/search', [DashboardController::class, 'search'])->name('dashboard.search');
 
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
@@ -62,11 +62,10 @@ Route::get('/dashboard/search', [DashboardController::class, 'search'])->name('d
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->name('tasks.index');
     Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
     Route::post('/projects/{project}/tasks', [TaskController::class, 'store'])->name('projects.tasks.store');
+    
     Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
-    Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
-
-
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 });

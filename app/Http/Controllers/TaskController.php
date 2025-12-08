@@ -75,50 +75,60 @@ class TaskController extends Controller
     // ============================================================
     // CREATE TASK
     // ============================================================
-    public function store(Request $request, Project $project)
+   public function store(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
 
         $role = $project->roleOf($this->userId());
 
+        // ------------------------------
+        // VALIDATION
+        // ------------------------------
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
             'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
             'due_at'      => ['required', 'date'],
-            'responsibles' => $role === 'coordinator'
-                                ? ['required']
+
+            // Only coordinator chooses responsible & assignee
+            'responsible' => $role === 'coordinator'
+                                ? ['required', 'email']
                                 : ['nullable'],
-            'assignees'    => ['nullable'],
+
+            'assignee'    => ['nullable', 'email'],
         ]);
 
-        // Parse emails into arrays
-        $responsibleEmails = $this->jsonArray($request->responsibles);
-        $assigneeEmails    = $this->jsonArray($request->assignees);
+        // ------------------------------
+        // RESOLVE USER IDS
+        // ------------------------------
 
-        // Convert to user_id (only first email)
-        $responsibleId = $project->emailToProjectUserId($responsibleEmails[0] ?? null);
-        $assigneeId    = $project->emailToProjectUserId($assigneeEmails[0] ?? null);
+        if ($role === 'coordinator') {
+            $responsibleId = $project->emailToProjectUserId($data['responsible']);
+            $assigneeId    = $project->emailToProjectUserId($data['assignee'] ?? null);
 
-        // If normal user → they become responsible automatically
-        if ($role !== 'coordinator') {
+            if (!$responsibleId) {
+                return back()->withErrors([
+                    'responsible' => 'O responsável indicado não pertence ao projeto.'
+                ]);
+            }
+        } else {
+            // Normal users become the responsible automatically
             $responsibleId = $this->userId();
+            $assigneeId = null;
         }
 
-        // If coordinator forgot to choose → hard fail
-        if ($role === 'coordinator' && !$responsibleId) {
-            return back()->withErrors(['responsibles' => 'Deve escolher um responsável válido.']);
-        }
-
+        // ------------------------------
+        // CREATE TASK
+        // ------------------------------
         Task::create([
             ...$data,
-            'status'   => 'Untouched',
-            'effort'   => 'Medium',
-            'nr_comment' => 0,
-            'created_at' => now(),
-            'project_id' => $project->project_id,
-            'task_responsible_id' => $responsibleId,
-            'assignee_id'         => $assigneeId,
+            'status'               => 'Untouched',
+            'effort'               => 'Medium',
+            'nr_comment'           => 0,
+            'created_at'           => now(),
+            'project_id'           => $project->project_id,
+            'task_responsible_id'  => $responsibleId,
+            'assignee_id'          => $assigneeId,
         ]);
 
         return redirect()
