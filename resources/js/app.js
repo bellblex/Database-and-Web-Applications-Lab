@@ -5,7 +5,7 @@ import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
-import { setupMemberManagement } from './project_members.js';
+import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
 
 
 
@@ -44,8 +44,38 @@ document.addEventListener('DOMContentLoaded', () => {
         focusSelector: "#profile-username",
     });
 
+    //models for members page
+    //add member
+    setupModal({
+        modalId: 'add-member-modal',
+        openSelector: '[data-open-modal="add-member-modal"]',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '#addMemberEmailInput'
+    });
+    //remove member
+    setupModal({
+        modalId: 'remove-member-modal',
+        openSelector: '[data-open-modal="remove-member-modal"]',
+        closeSelector: '[data-close-modal]'
+    });
+
     //adding members logic
-    addMembersProject();
+    addMembersProject({
+    modalId: "create-modal",
+    inputId: "memberEmailInput",
+    listId: "memberList",
+    hiddenId: "members",
+    addBtnId: "addMemberBtn"
+});
+
+    // Add members after project is created
+    addMembersProject({
+        modalId: "add-member-modal",
+        inputId: "addMemberEmailInput",
+        listId: "addMemberList",
+        hiddenId: "addMembersHidden",
+        addBtnId: "addMemberToListBtn"
+    });
 
     //change status automatically
     setupTaskStatusUpdater();
@@ -56,7 +86,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //logic for modal
     setupProfileModal();
-    
     setupMemberManagement();
-   
+    setupRemoveMemberPopup();
 });

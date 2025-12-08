@@ -61,7 +61,10 @@ Route::middleware('auth')->group(function () {
     //members page
     Route::get('/projects/{project}/members', [ProjectController::class, 'members'])
     ->name('projects.members');
-
+    Route::delete('/projects/{project}/members/{user}', 
+    [ProjectController::class, 'removeMember'])->name('projects.members.remove');
+    Route::post('/projects/{project}/members/add', [ProjectController::class, 'addMembers'])
+    ->name('projects.members.add');
 
     // Tasks
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->name('tasks.index');

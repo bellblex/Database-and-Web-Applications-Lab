@@ -57,8 +57,10 @@
                 <div class="flex items-center gap-2">
 
                     {{-- Hidden by default, only shows in management mode --}}
-                    <button id="addMemberBtn"
-                            class="hidden inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-full hover:bg-purple-200">
+                   <button
+                        id="addMemberBtn"
+                        data-open-modal="add-member-modal"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-full hover:bg-purple-200 hidden">
                         <i class="bi bi-plus-lg text-purple-700"></i>
                         Adicionar novo membro
                     </button>
@@ -100,11 +102,15 @@
                         {{ $member->pivot->user_role }}
                     </span>
 
-                    {{-- Hidden remove button (only visible in management mode) --}}
-                    <button class="removeMemberBtn hidden text-xs font-semibold text-red-600 hover:text-red-800">
+                    {{-- Hidden remove button --}}
+                    <button 
+                        class="removeMemberBtn hidden text-xs font-semibold text-red-600 hover:text-red-800"
+                        data-member-id="{{ $member->user_id }}"
+                        data-member-name="{{ $member->username }}"
+                        data-open-modal="remove-member-modal"
+                    >
                         Remover do projeto
                     </button>
-
                 </li>
             @endforeach
         </ul>
@@ -114,4 +120,108 @@
 
     </main>
 </div>
+
+{--confirmation modal--}
+<div
+    id="remove-member-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm"
+>
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+
+        <h2 class="text-lg font-semibold text-slate-900">
+            Remover membro
+        </h2>
+
+        <p class="text-sm text-slate-600">
+            Tens a certeza que queres remover 
+            <span id="removeMemberName" class="font-semibold"></span>
+            deste projeto?
+        </p>
+
+        <form 
+            id="removeMemberForm"
+            method="POST"
+            data-project-id="{{ $project->project_id }}"
+        >
+            @csrf
+            @method('DELETE')
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button
+                    type="button"
+                    data-close-modal
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-sm"
+                >Cancelar</button>
+
+                <button
+                    type="submit"
+                    class="px-4 py-2 rounded-xl bg-red-600 text-white text-sm"
+                >Remover</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+<!-- ================================================================== -->
+<!-- ADD MEMBER MODAL -->
+<!-- ================================================================== -->
+<div
+    id="add-member-modal"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 backdrop-blur-sm hidden"
+>
+    <div class="mx-auto w-full max-w-xl space-y-6">
+
+        <form method="POST"
+              action="{{ route('projects.members.add', $project) }}"
+              class="space-y-6 rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
+
+            @csrf
+
+            <div>
+                <p class="text-sm text-slate-500">Novo membro</p>
+                <h1 class="text-3xl font-semibold text-slate-900">Adicionar membro</h1>
+                <p class="mt-2 text-sm text-slate-500">Insere os emails dos utilizadores que queres adicionar ao projeto.</p>
+            </div>
+
+            <!-- Email input -->
+            <div>
+                <label class="text-sm font-medium text-slate-900">Emails</label>
+
+                <div class="mt-2 flex gap-2">
+                    <input
+                        type="email"
+                        id="addMemberEmailInput"
+                        placeholder="up20231234@fe.up.pt"
+                        class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm"
+                    >
+                    <button type="button"
+                            id="addMemberToListBtn"
+                            class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
+                        Adicionar
+                    </button>
+                </div>
+
+                <input type="hidden" id="addMembersHidden" name="members">
+
+                <ul id="addMemberList" class="mt-3 space-y-2"></ul>
+            </div>
+
+            <div class="flex justify-end gap-2">
+                <button type="button"
+                    data-close-modal
+                    class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600">
+                    Cancelar
+                </button>
+
+                <button type="submit"
+                    class="rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900">
+                    Adicionar ao projeto
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @endsection

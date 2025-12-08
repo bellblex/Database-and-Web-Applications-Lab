@@ -126,6 +126,65 @@ class ProjectController extends Controller
         ]);
     }
 
+    public function removeMember(Project $project, User $user)
+    {
+        $this->ensureProjectMembership($project);
+
+        if ($project->roleOf($this->userId()) !== 'coordinator') {
+            abort(403);
+        }
+
+        // -----------------------------------------------------
+        // UNASSIGN tasks onde a pessoa era responsável / assignee
+        // -----------------------------------------------------
+        $project->tasks()
+            ->where(function ($q) use ($user) {
+                $q->where('task_responsible_id', $user->user_id)
+                ->orWhere('assignee_id', $user->user_id);
+            })
+            ->get()
+            ->each(function ($task) {
+                $task->task_responsible_id = null;
+                $task->assignee_id = null;
+                $task->save();
+            });
+
+        // -----------------------------------------------------
+        // REMOVER membro do projeto
+        // -----------------------------------------------------
+        $project->users()->detach($user->user_id);
+
+        return redirect()
+            ->route('projects.members', $project)
+            ->with('success', 'Membro removido e tarefas foram desatribuídas.');
+    }
+
+    public function addMembers(Request $request, Project $project)
+    {
+        $this->ensureProjectMembership($project);
+
+        if ($project->roleOf($this->userId()) !== 'coordinator') {
+            abort(403);
+        }
+
+        $emails = json_decode($request->members, true) ?? [];
+
+        foreach ($emails as $email) {
+            $user = User::where('email', $email)->first();
+            if (!$user) continue;
+
+            $project->users()->syncWithoutDetaching([
+                $user->user_id => [
+                    'user_role' => 'normal',
+                    'is_favorite' => false,
+                ]
+            ]);
+        }
+
+        return back()->with('success', 'Membros adicionados ao projeto.');
+    }
+
+
     // ============================================================
     // CREATE PROJECT
     // ============================================================
