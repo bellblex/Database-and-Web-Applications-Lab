@@ -35,6 +35,14 @@ document.addEventListener('DOMContentLoaded', () => {
         lockScroll: true
     });
 
+    //model for profile edit
+    setupModal({
+        modalId: "profile-modal",
+        openSelector: '[data-open-modal="profile-modal"]',
+        closeSelector: "[data-close-modal]",
+        focusSelector: "#profile-username",
+    });
+
     //adding members logic
     addMembersProject();
     //adding members (responsible & assign) logic -> only coordinator
@@ -45,6 +53,8 @@ document.addEventListener('DOMContentLoaded', () => {
     setupUsersPage();
     
     setupDashboardSearch();
+    
+    //logic for modal
     setupProfileModal();
    
 });

@@ -1,4 +1,4 @@
-<div data-profile-modal class="fixed inset-0 z-50 hidden flex items-start justify-center overflow-y-auto bg-slate-900/70 px-4 py-6 sm:px-6 md:items-center">
+<div id="profile-modal" data-profile-modal class="fixed inset-0 z-50 hidden flex items-start justify-center overflow-y-auto bg-slate-900/70 backdrop-blur-sm px-4 py-6 sm:px-6 md:items-center">
     <div data-profile-modal-card class="w-full max-w-lg rounded-3xl bg-white p-6 shadow-xl sm:my-8 max-h-[90vh] overflow-y-auto">
 
         {{-- ============= SECÇÃO DE EDITAR PERFIL ============= --}}
@@ -9,11 +9,8 @@
                     <p class="text-sm text-slate-500">Editar perfil</p>
                     <h2 class="text-xl font-semibold text-slate-900">Atualiza os teus dados</h2>
                 </div>
-                <button type="button"
-                        data-close-profile-modal
-                        class="rounded-full bg-slate-100 px-3 py-1 text-slate-600 hover:bg-slate-200">
-                    Fechar
-                </button>
+                <button data-close-modal class="rounded-full bg-slate-100 px-3 py-1 text-slate-600 hover:bg-slate-200">Fechar</button>
+
             </div>
 
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-4">

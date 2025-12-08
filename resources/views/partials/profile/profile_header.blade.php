@@ -13,7 +13,7 @@
     </div>
 
     <button type="button"
-            data-open-profile-modal
+            data-open-modal="profile-modal"
             class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white hover:bg-atlas-900">
         Editar perfil
     </button>
