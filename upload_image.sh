@@ -22,13 +22,15 @@
 set -euo pipefail
 
 # Replace with your group's image name
-IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbawYYYY/lbawYYXX
+IMAGE_NAME=gitlab.up.pt:5050/lbaw/lbaw2526/lbaw25136
 
 # Ensure that dependencies are available
 composer install
 php artisan config:clear
 php artisan clear-compiled
 php artisan optimize
+npm install
+npm run build
 
 # Build & push image
 docker buildx build \

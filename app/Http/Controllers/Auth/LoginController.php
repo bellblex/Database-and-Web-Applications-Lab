@@ -35,28 +35,25 @@ class LoginController extends Controller
      * credentials, and logs the user in if successful.
      * The session is regenerated to protect against session fixation.
      */
-    public function authenticate(Request $request): RedirectResponse
+   public function authenticate(Request $request): RedirectResponse
     {
-        // Validate the request data.
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
- 
-        // Attempt to authenticate and log in the user.
-        if (Auth::attempt($credentials, $request->filled('remember'))) {
-            // Regenerate the session ID to prevent session fixation attacks.
-            $request->session()->regenerate();
- 
-            $destination = Auth::user()->isAdmin()
-                ? route('admin.dashboard')
-                : route('dashboard');
 
-            // Redirect the user to their intended destination (default depends on role).
-            return redirect()->intended($destination);
+        if (Auth::attempt($credentials, $request->filled('remember'))) {
+            $request->session()->regenerate();
+
+            // Decide destination by role
+            $destinationRoute = Auth::user()->isAdmin()
+                ? 'admin.dashboard'
+                : 'dashboard';
+
+            // Always go to the dashboard (no intended)
+            return redirect()->route($destinationRoute);
         }
- 
-        // Authentication failed: return back with an error message.
+
         return back()->withErrors([
             'email' => 'The provided credentials do not match our records.',
         ])->onlyInput('email');
