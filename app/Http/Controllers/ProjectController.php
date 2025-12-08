@@ -105,6 +105,27 @@ class ProjectController extends Controller
         ]);
     }
 
+
+    public function members(Project $project)
+    {
+        $this->ensureProjectMembership($project);
+
+        $user = $this->user();
+        $summary = $project->computeSummary();
+
+        $members = $project->sortedMembers();
+
+        $userRole = $project->roleOf($this->userId());
+
+        return view('pages.project_members', [
+            'user'      => $user,
+            'project'   => $project,
+            'members'   => $members,
+            'summary'   => $summary,
+            'userRole'  => $userRole
+        ]);
+    }
+
     // ============================================================
     // CREATE PROJECT
     // ============================================================

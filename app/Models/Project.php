@@ -98,7 +98,7 @@ class Project extends BaseModel
     }
 
     /** Top N members */
-    public function topMembers(int $limit = 3)
+    public function topMembers(int $limit = 2)
     {
         return $this->sortedMembers()->take($limit);
     }

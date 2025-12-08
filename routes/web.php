@@ -57,6 +57,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    
+    //members page
+    Route::get('/projects/{project}/members', [ProjectController::class, 'members'])
+    ->name('projects.members');
+
 
     // Tasks
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->name('tasks.index');

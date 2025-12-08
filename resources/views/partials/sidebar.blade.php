@@ -1,10 +1,12 @@
 {{-- resources/views/partials/sidebar.blade.php --}}
 
 @php
-    // Detect if we are inside a project-specific page
-    $isProjectPage = request()->routeIs('projects.show') || request()->routeIs('tasks.index');
+    $isProjectPage = request()->routeIs('projects.show')
+        || request()->routeIs('tasks.index')
+        || request()->routeIs('tasks.show')
+        || request()->routeIs('projects.members');
 
-    // Extract project ID safely for both contexts (show + tasks)
+    // Get current project id safely
     $currentProjectId = $project->project_id
         ?? request()->route('project')
         ?? null;
@@ -26,7 +28,7 @@
         <nav class="flex flex-1 flex-col justify-center gap-1 text-sm font-medium text-slate-500">
 
             {{-- ============================
-                PROJECT CONTEXT (inside a project)
+                PROJECT CONTEXT
             ============================= --}}
             @if ($isProjectPage && $currentProjectId)
 
@@ -50,9 +52,13 @@
                     Tarefas
                 </a>
 
-                {{-- Team --}}
-                <a href="#"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
+                {{-- Team / Equipa --}}
+                <a href="{{ route('projects.members', $currentProjectId) }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                          {{ request()->routeIs('projects.members') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('projects.members'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
                     Equipa
                 </a>
 
@@ -70,7 +76,7 @@
                 </a>
 
             {{-- ============================
-                GENERAL CONTEXT (outside project)
+                GENERAL CONTEXT
             ============================= --}}
             @else
 

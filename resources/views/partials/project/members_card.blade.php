@@ -1,7 +1,3 @@
-@php
-    $isCoordinator = ($userRole === 'coordinator');
-@endphp
-
 <div class="rounded-2xl border border-slate-200 bg-white p-5">
     <div class="flex items-center justify-between">
         <div>
@@ -37,17 +33,9 @@
 
     <div class="mt-4 flex items-center justify-between">
 
-        <a href="{{ route('projects') }}"
+        <a href="{{ route('projects.members', $project) }}"
            class="inline-flex items-center rounded-full border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:border-atlas-500 hover:text-atlas-500">
             Ver mais
         </a>
-
-        @if ($isCoordinator)
-            <button
-                class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-100 border border-amber-300 px-3 py-2 rounded-full hover:bg-amber-200">
-                <i class="bi bi-gear-fill text-amber-600"></i> Gerir membros
-            </button>
-        @endif
-
     </div>
 </div>
