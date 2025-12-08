@@ -27,7 +27,8 @@
         </div>
 
     {{-- Members List Card --}}
-    <div class="rounded-3xl bg-white shadow-sm border border-slate-200 p-6 space-y-6">
+    <div id="membersCard"
+        class="rounded-3xl bg-white shadow-sm border border-slate-200 p-6 space-y-6">
 
         {{-- Header row --}}
         <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between md:gap-4">
@@ -43,30 +44,28 @@
             {{-- Search --}}
             <div class="w-full md:max-w-md">
                 <div class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                            d="m21 21-4.35-4.35M11 19a8 8 0 1 1 0-16 8 8 0 0 1 0 16z" />
-                    </svg>
-                    <input
-                        type="text"
+                    <i class="bi bi-search text-slate-400"></i>
+                    <input type="text"
                         id="membersSearch"
                         placeholder="Procurar membros por nome ou email"
-                        class="w-full border-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0"
-                    >
+                        class="w-full border-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                 </div>
             </div>
 
-            {{-- Actions (only for coordinator) --}}
+            {{-- Buttons --}}
             @if ($isCoordinator)
                 <div class="flex items-center gap-2">
-                    <button
-                        class="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-full hover:bg-purple-200">
+
+                    {{-- Hidden by default, only shows in management mode --}}
+                    <button id="addMemberBtn"
+                            class="hidden inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-full hover:bg-purple-200">
                         <i class="bi bi-plus-lg text-purple-700"></i>
-                        Adicionar membros
+                        Adicionar novo membro
                     </button>
 
-                    <button
-                        class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-100 border border-amber-300 px-3 py-2 rounded-full hover:bg-amber-200">
+                    {{-- Toggle management mode --}}
+                    <button id="manageMembersBtn"
+                            class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 bg-amber-100 border border-amber-300 px-3 py-2 rounded-full hover:bg-amber-200">
                         <i class="bi bi-gear-fill text-amber-600"></i>
                         Gerir membros
                     </button>
@@ -75,38 +74,43 @@
 
         </div>
 
-        {{-- Members list (you can keep your existing loop here) --}}
-        <ul class="space-y-3">
+        {{-- Members list --}}
+        <ul id="membersList" class="space-y-3">
             @foreach ($members as $member)
-                <li class="flex items-center justify-between border border-slate-100 rounded-xl px-4 py-2">
+                <li class="member-row flex items-center justify-between border border-slate-100 rounded-xl px-4 py-2">
 
                     <div class="flex items-center gap-3">
-                        <img
-                            src="{{ $member->profilePictureUrl() }}"
+                        <img src="{{ $member->profilePictureUrl() }}"
                             class="h-10 w-10 rounded-full object-cover"
-                            alt="Foto de {{ $member->username }}"
-                        >
+                            alt="Foto de {{ $member->username }}">
                         <div>
                             <p class="font-medium text-slate-900">{{ $member->username }}</p>
                             <p class="text-xs text-slate-500">{{ $member->email }}</p>
                         </div>
                     </div>
 
-                    <span class="
+                    {{-- Normal view badge --}}
+                    <span class="role-badge
                         text-xs font-semibold px-2 py-1 rounded-full uppercase
                         @if ($member->pivot->user_role === 'coordinator')
                             bg-purple-100 text-purple-700
                         @else
                             bg-slate-100 text-slate-600
-                        @endif
-                    ">
+                        @endif">
                         {{ $member->pivot->user_role }}
                     </span>
+
+                    {{-- Hidden remove button (only visible in management mode) --}}
+                    <button class="removeMemberBtn hidden text-xs font-semibold text-red-600 hover:text-red-800">
+                        Remover do projeto
+                    </button>
+
                 </li>
             @endforeach
         </ul>
 
     </div>
+
 
     </main>
 </div>

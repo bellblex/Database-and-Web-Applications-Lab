@@ -5,6 +5,7 @@ import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
+import { setupMemberManagement } from './project_members.js';
 
 
 
@@ -55,5 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //logic for modal
     setupProfileModal();
+    
+    setupMemberManagement();
    
 });
