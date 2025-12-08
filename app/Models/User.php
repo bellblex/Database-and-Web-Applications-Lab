@@ -113,4 +113,14 @@ class User extends Authenticatable
         ]);
     }
 
+    public function makeAdmin()
+    {
+        return Admin::firstOrCreate(['user_id' => $this->user_id]);
+    }
+
+    public function removeAdmin()
+    {
+        return Admin::where('user_id', $this->user_id)->delete();
+    }
+
 }

@@ -2,9 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\Admin;
+use App\Models\Project;
 
 class AdminDashboardController extends Controller
 {
@@ -12,35 +13,26 @@ class AdminDashboardController extends Controller
     {
         $user = $this->user();
 
-        // ---------------------------------------------------------
-        // STATISTICS
-        // ---------------------------------------------------------
+        // -----------------------------
+        // STATISTICS USING ELOQUENT
+        // -----------------------------
         $stats = [
-            'total_projects' => DB::table('project')->count(),
-            'total_users'    => DB::table('users')->count(),
+            'total_projects' => Project::count(),
+            'total_users'    => User::count(),
         ];
 
-        // ---------------------------------------------------------
-        // USER LIST + ADMIN FLAG
-        // ---------------------------------------------------------
-        $users = DB::table('users')
-            ->leftJoin('admins', 'admins.user_id', '=', 'users.user_id')
-            ->select(
-                'users.user_id',
-                'users.username',
-                'users.email',
-                DB::raw('CASE WHEN admins.user_id IS NOT NULL THEN 1 ELSE 0 END AS is_admin')
-            )
-            ->orderBy('users.username')
+        // -----------------------------
+        // USER LIST WITH ADMIN FLAG
+        // -----------------------------
+        $users = User::with('adminEntry')
+            ->orderBy('username')
             ->get()
-            ->map(function ($u) {
-                return [
-                    'id'       => $u->user_id,
-                    'username' => $u->username,
-                    'email'    => $u->email,
-                    'is_admin' => (bool) $u->is_admin,
-                ];
-            })
+            ->map(fn($u) => [
+                'id'       => $u->user_id,
+                'username' => $u->username,
+                'email'    => $u->email,
+                'is_admin' => $u->isAdmin(),
+            ])
             ->toArray();
 
         return view('pages.admin_dashboard', [
@@ -50,36 +42,37 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    // ---------------------------------------------------------
-    // UPDATE USER 
-    // ---------------------------------------------------------
+    // ============================================================
+    // UPDATE USER (USERNAME, EMAIL, ADMIN ROLE)
+    // ============================================================
     public function update(Request $request)
     {
-        $admin = $this->user(); 
+        $admin = $this->user();
 
         $user = User::findOrFail($request->id);
-        $requestedAdmin = filter_var($request->input('is_admin'), FILTER_VALIDATE_BOOLEAN);
 
-        // Update basic user fields
-        $user->username = $request->username;
-        $user->email    = $request->email;
-        $user->save();
+        // -----------------------------
+        // UPDATE BASIC USER FIELDS
+        // -----------------------------
+        $user->update([
+            'username' => $request->username,
+            'email'    => $request->email,
+        ]);
 
-        // Update admin role
+        // -----------------------------
+        // UPDATE ADMIN ROLE USING ELOQUENT
+        // -----------------------------
+        $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
+
         if ($requestedAdmin) {
-            DB::table('admins')->updateOrInsert(
-                ['user_id' => $user->user_id],
-                ['user_id' => $user->user_id]
-            );
+            $user->makeAdmin();
         } else {
-            DB::table('admins')->where('user_id', $user->user_id)->delete();
+            $user->removeAdmin();
         }
-
-        $isAdmin = DB::table('admins')->where('user_id', $user->user_id)->exists();
-
+        
         return response()->json([
-            'success' => true,
-            'is_admin' => $isAdmin,
+            'success'  => true,
+            'is_admin' => $user->isAdmin(),
         ]);
     }
 }
