@@ -82,6 +82,13 @@ document.addEventListener('DOMContentLoaded', () => {
         hiddenId: "addMembersHidden",
         addBtnId: "addMemberToListBtn"
     });
+    
+    //delete task modal
+    setupModal({
+        modalId: 'delete-task-modal',
+        openSelector: '[data-open-modal="delete-task-modal"]',
+        closeSelector: '[data-close-modal]'
+    });
 
     //change status automatically
     setupTaskStatusUpdater();

@@ -104,6 +104,16 @@
         >
             Guardar alterações
         </button>
+       @if ($task['is_coordinator'])
+        <button
+            type="button"
+            data-open-modal="delete-task-modal"
+            class="mt-2 w-full flex justify-center items-center gap-2 rounded-full bg-rose-600 px-6 py-2 text-white text-sm font-semibold hover:bg-rose-700"
+        >
+            <i class="bi bi-trash-fill"></i> Eliminar tarefa
+        </button>
+        @endif
+
     </form>
 
 </div>

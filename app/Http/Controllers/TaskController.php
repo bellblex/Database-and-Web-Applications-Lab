@@ -211,14 +211,19 @@ class TaskController extends Controller
     {
         $this->ensureProjectMembership($task->project);
 
-        if (!$task->canBeEditedBy($this->user())) {
-            abort(403);
+        if (!$task->canBeDeletedBy($this->user())) {
+            abort(403, 'Só coordenadores podem eliminar tarefas.');
         }
+
+        $project = $task->project;
 
         $task->delete();
 
-        return back()->with('success', 'Tarefa removida.');
+        return redirect()
+            ->route('tasks.index', $project)
+            ->with('success', 'Tarefa removida.');
     }
+
 
     // ============================================================
     // SHOW TASK PAGE

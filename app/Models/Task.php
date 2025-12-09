@@ -68,6 +68,10 @@ class Task extends BaseModel
             || $this->task_responsible_id == $user->user_id;
     }
 
+    public function canBeDeletedBy($user)
+    {
+        return $this->roleOf($user->user_id) === 'coordinator';
+    }
     // -------------------------------------------------------------
     // SCOPES
     // -------------------------------------------------------------

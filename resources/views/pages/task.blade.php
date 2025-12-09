@@ -21,4 +21,7 @@
     @include('partials.task.edit_form', ['task' => $task, 'project' => $project])
 
 </div>
+
 @endsection
+
+@include('partials.task.task_delete_modal', ['task' => $task])
