@@ -67,12 +67,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //adding members logic
     addMembersProject({
-    modalId: "create-modal",
-    inputId: "memberEmailInput",
-    listId: "memberList",
-    hiddenId: "members",
-    addBtnId: "addMemberBtn"
-});
+        modalId: "create-modal",
+        inputId: "memberEmailInput",
+        listId: "memberList",
+        hiddenId: "members",
+        addBtnId: "addMemberBtn"
+    });
 
     // Add members after project is created
     addMembersProject({
