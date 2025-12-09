@@ -7,6 +7,16 @@
     @include('partials.sidebar', ['user' => $user, 'project' => $project])
 
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12 space-y-12">
+     <div class="flex items-center justify-between">
+                    <h1 class="text-2xl font-semibold text-slate-900">Tarefas do Projeto: {{ $project->name }}</h1>
+                     <button
+                type="button"
+                data-open-modal="task-modal"
+                class="inline-flex items-center justify-center rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900"
+            >
+                Nova tarefa
+            </button>
+    </div>    
 
         {{-- ======================================
             MY TASKS (NON-coordinators only)
@@ -15,14 +25,6 @@
             <section class="space-y-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-2xl font-semibold text-slate-900">As minhas tarefas</h2>
-
-                    <button
-                        type="button"
-                        data-open-modal="task-modal"
-                        class="inline-flex items-center justify-center rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900"
-                    >
-                        Nova tarefa
-                    </button>
                 </div>
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
@@ -73,17 +75,9 @@
                             href="{{ route('projects.settings', $project) }}"
                             class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
                         >
-                            Definições das tarefas
+                            Definições das tarefas 
                         </a>
                     @endif
-
-                    <button
-                        type="button"
-                        data-open-modal="task-modal"
-                        class="rounded-2xl bg-atlas-500 px-4 py-2 text-white"
-                    >
-                        Nova tarefa
-                    </button>
                 </div>
             </div>
 
