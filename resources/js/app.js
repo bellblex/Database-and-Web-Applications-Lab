@@ -59,6 +59,12 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSelector: '[data-close-modal]'
     });
 
+    setupModal({
+        modalId: 'make-coordinator-modal',
+        openSelector: '[data-open-modal="make-coordinator-modal"]',
+        closeSelector: '[data-close-modal]'
+    });
+
     //adding members logic
     addMembersProject({
     modalId: "create-modal",

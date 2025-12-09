@@ -62,7 +62,7 @@
                         data-open-modal="add-member-modal"
                         class="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-full hover:bg-purple-200 hidden">
                         <i class="bi bi-plus-lg text-purple-700"></i>
-                        Adicionar novo membro
+                        Adicionar membros
                     </button>
 
                     {{-- Toggle management mode --}}
@@ -79,7 +79,9 @@
         {{-- Members list --}}
         <ul id="membersList" class="space-y-3">
             @foreach ($members as $member)
-                <li class="member-row flex items-center justify-between border border-slate-100 rounded-xl px-4 py-2">
+                <li class="member-row flex items-center justify-between border border-slate-100 rounded-xl px-4 py-2"
+                    data-member-id="{{ $member->user_id }}">
+
 
                     <div class="flex items-center gap-3">
                         <img src="{{ $member->profilePictureUrl() }}"
@@ -90,7 +92,7 @@
                             <p class="text-xs text-slate-500">{{ $member->email }}</p>
                         </div>
                     </div>
-<div>
+                    <div>
                     {{-- Normal view badge --}}
                     <span class="role-badge
                         text-xs font-semibold px-2 py-1 rounded-full uppercase
@@ -101,16 +103,18 @@
                         @endif">
                         {{ $member->pivot->user_role }}
                     </span>
-                    
-                    {{-- Hidden promote button --}}
-                    <div>
+                     <div>
+
                     <button
-                        class="promoteBtn hidden text-xs font-semibold text-blue-600 hover:text-blue-800 px-4"
+                        class="promoteMemberBtn hidden text-xs font-semibold text-blue-600 hover:text-blue-800 px-4"
                         data-member-id="{{ $member->user_id }}"
                         data-member-name="{{ $member->username }}"
+                        data-open-modal= "make-coordinator-modal"
+                        
                     >
                         Tornar coordenador
                     </button>
+
                     {{-- Hidden remove button --}}
                     
                     <button 
@@ -133,7 +137,9 @@
     </main>
 </div>
 
-{--confirmation modal--}
+<!-- ================================================================== -->
+<!-- REMOVE MEMBER MODAL -->
+<!-- ================================================================== -->
 <div
     id="remove-member-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm"
@@ -233,6 +239,51 @@
                 </button>
             </div>
         </form>
+    </div>
+</div>
+
+
+<!-- ================================================================== -->
+<!-- MAKE COORDINATOR -->
+<!-- ================================================================== -->
+<div
+    id="make-coordinator-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm"
+>
+    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-xl space-y-4">
+
+        <h2 class="text-lg font-semibold text-slate-900">
+            Promover membro a coordenador
+        </h2>
+
+        <p class="text-sm text-slate-600">
+            Tens a certeza que queres promover o membro  
+            <span id="promoteMemberName" class="font-semibold"></span>
+            a coordenador deste projeto?
+        </p>
+
+       <form 
+            id="promoteMemberForm"
+            method="POST"
+            data-project-id="{{ $project->project_id }}"
+        >
+            @csrf
+            @method('PATCH')
+
+            <div class="flex justify-end gap-2 pt-2">
+                <button
+                    type="button"
+                    data-close-modal
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-sm"
+                >Cancelar</button>
+
+                <button
+                    type="submit"
+                    class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm"
+                >Promover</button>
+            </div>
+        </form>
+
     </div>
 </div>
 

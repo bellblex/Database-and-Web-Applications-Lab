@@ -3,13 +3,8 @@ export function setupMemberManagement() {
     const addBtn = document.getElementById("addMemberBtn");
     const rows = document.querySelectorAll(".member-row");
 
-    const currentUserId = document
-        .querySelector('meta[name="user-id"]')
-        .content;
-
-    const projectId = document
-        .querySelector('#removeMemberForm')
-        .dataset.projectId;
+    const currentUserId = document.querySelector('meta[name="user-id"]').content;
+    const projectId = document.querySelector('#removeMemberForm').dataset.projectId;
 
     let managementMode = false;
 
@@ -19,7 +14,7 @@ export function setupMemberManagement() {
         managementMode = !managementMode;
 
         manageBtn.innerHTML = managementMode
-            ? '<i class="bi bi-x-lg text-amber-600"></i> Sair da gestão'
+            ? '<i class="bi bi-x-lg text-amber-600"></i> Sair de gestão'
             : '<i class="bi bi-gear-fill text-amber-600"></i> Gerir membros';
 
         addBtn.classList.toggle("hidden", !managementMode);
@@ -27,11 +22,10 @@ export function setupMemberManagement() {
         rows.forEach(row => {
             const badge = row.querySelector(".role-badge");
             const removeBtn = row.querySelector(".removeMemberBtn");
-            const promoteBtn = row.querySelector(".promoteBtn");
+            const promoteBtn = row.querySelector(".promoteMemberBtn");
 
-            const memberId = removeBtn.dataset.memberId;
+            const memberId = row.dataset.memberId;
 
-            // Cannot remove or promote yourself
             if (memberId === currentUserId) {
                 removeBtn.classList.add("hidden");
                 promoteBtn.classList.add("hidden");
@@ -42,24 +36,17 @@ export function setupMemberManagement() {
             removeBtn.classList.toggle("hidden", !managementMode);
             promoteBtn.classList.toggle("hidden", !managementMode);
 
-            // PROMOTION LOGIC
-            promoteBtn.onclick = () => {
-                const form = document.createElement("form");
-                form.method = "POST";
-                form.action = `/projects/${projectId}/members/${memberId}/promote`;
+            promoteBtn.addEventListener("click", () => {
+                const modal = document.getElementById("make-coordinator-modal");
+                const nameSpan = modal.querySelector("#promoteMemberName");
+                const form = modal.querySelector("#promoteMemberForm");
 
-                const csrf = document.querySelector('meta[name="csrf-token"]').content;
-                form.innerHTML = `
-                    <input type="hidden" name="_token" value="${csrf}">
-                `;
-
-                document.body.appendChild(form);
-                form.submit();
-            };
+                nameSpan.textContent = promoteBtn.dataset.memberName;
+                form.action = `/projects/${projectId}/members/${promoteBtn.dataset.memberId}/promote`;
+            });
         });
     });
 }
-
 
 
 export function setupRemoveMemberPopup() {
