@@ -1,0 +1,70 @@
+@extends('layouts.dashboard')
+
+@section('title', 'Atlas · Configurações · ' . $project->name)
+
+@section('content')
+<div class="flex min-h-screen">
+
+    {{-- Sidebar --}}
+    @include('partials.sidebar', ['user' => $user, 'project' => $project])
+
+    {{-- MAIN CONTENT --}}
+    <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12 space-y-10">
+
+        <div>
+            <h1 class="text-2xl font-semibold text-slate-900">Configurações do Projeto</h1>
+            <p class="text-slate-500">
+                Edita o nome, a descrição do projeto
+            </p>
+        </div>
+
+        <div class="rounded-3xl bg-white shadow-sm border border-slate-200 p-6 space-y-6 w-full max-w-3xl">
+
+            @if (session('success'))
+                <p class="text-green-600 text-sm font-semibold">{{ session('success') }}</p>
+            @endif
+
+            <form method="POST" action="{{ route('projects.settings.update', $project) }}" class="space-y-6">
+                @csrf
+                @method('PATCH')
+
+                <!-- Project Name -->
+                <div>
+                    <label class="text-sm font-medium text-slate-900">Nome do projeto</label>
+                    <input
+                        type="text"
+                        name="name"
+                        value="{{ old('name', $project->name) }}"
+                        class="mt-1 w-full rounded-2xl border border-slate-300 px-4 py-2 text-sm"
+                        required
+                    >
+                    @error('name')
+                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <!-- Description -->
+                <div>
+                    <label class="text-sm font-medium text-slate-900">Descrição</label>
+                    <textarea
+                        name="description"
+                        rows="4"
+                        class="mt-1 w-full rounded-2xl border border-slate-300 px-4 py-2 text-sm"
+                        required
+                    >{{ old('description', $project->description) }}</textarea>
+                    @error('description')
+                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex justify-end">
+                    <button type="submit"
+                        class="px-6 py-2 rounded-2xl bg-atlas-500 text-white text-sm font-semibold hover:bg-atlas-900">
+                        Guardar alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+@endsection

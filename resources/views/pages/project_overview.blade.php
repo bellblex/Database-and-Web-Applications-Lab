@@ -84,6 +84,4 @@
         </section>
     </main>
 </div>
-
-@include('partials.project.new_task_modal', ['project' => $project])
 @endsection

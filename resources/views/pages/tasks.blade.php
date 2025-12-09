@@ -19,6 +19,14 @@
 
                 <div class="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     {{-- Nova tarefa button (opens modal) --}}
+                    @if ($userRole === 'coordinator')
+                                <a
+                                    href="{{ route('projects.settings', $project) }}"
+                                    class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                                >
+                                    Definições
+                                </a>
+                    @endif
                     <button
                         type="button"
                         data-open-modal="task-modal"

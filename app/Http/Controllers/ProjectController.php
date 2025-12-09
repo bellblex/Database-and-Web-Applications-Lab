@@ -266,4 +266,42 @@ class ProjectController extends Controller
             ->route('projects.show', $project)
             ->with('success', 'Projeto criado com sucesso.');
     }
+
+    public function settings(Project $project)
+    {
+        $this->ensureProjectMembership($project);
+
+        $user = $this->user();
+        $userRole = $project->roleOf($this->userId());
+
+        if ($userRole !== 'coordinator') {
+            abort(403);
+        }
+
+        return view('pages.edit_project', [
+            'user' => $user,
+            'project' => $project,
+        ]);
+    }
+    public function updateSettings(Request $request, Project $project)
+    {
+        $this->ensureProjectMembership($project);
+
+        if ($project->roleOf($this->userId()) !== 'coordinator') {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'description' => ['required', 'string', 'max:256'],
+        ]);
+
+        $project->update($validated);
+
+        return redirect()
+            ->route('projects.settings', $project)
+            ->with('success', 'Configurações do projeto atualizadas com sucesso!');
+    }
+
+
 }

@@ -7,16 +7,16 @@
 
         <div class="flex gap-2">
         @if ($userRole === 'coordinator')
-                    <button class="rounded-2xl border border-slate-200 px-4 py-2 text-slate-700">
+                    <a
+                        href="{{ route('projects.settings', $project) }}"
+                        class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
+                    >
                         Definições
-                    </button>
+                    </a>
                     <button class="rounded-2xl border border-slate-200 px-4 py-2 text-slate-700">
                         Partilhar
                     </button>
         @endif
-            <button type="button" data-open-modal="task-modal" class="rounded-2xl bg-atlas-500 px-4 py-2 text-white">
-                Nova tarefa
-            </button>
         </div>
     </div>
 

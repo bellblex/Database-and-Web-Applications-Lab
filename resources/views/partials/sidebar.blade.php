@@ -4,7 +4,8 @@
     $isProjectPage = request()->routeIs('projects.show')
         || request()->routeIs('tasks.index')
         || request()->routeIs('tasks.show')
-        || request()->routeIs('projects.members');
+        || request()->routeIs('projects.members')
+        || request()->routeIs('projects.settings');
 
     // Get current project id safely
     $currentProjectId = $project->project_id

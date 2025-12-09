@@ -57,6 +57,17 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+
+    // Project Settings Page
+    Route::get('/projects/{project}/settings',
+        [ProjectController::class, 'settings']
+    )->name('projects.settings');
+
+    // Save settings
+    Route::patch('/projects/{project}/settings',
+        [ProjectController::class, 'updateSettings']
+    )->name('projects.settings.update');
+
     
     //members page
     Route::get('/projects/{project}/members', [ProjectController::class, 'members'])
