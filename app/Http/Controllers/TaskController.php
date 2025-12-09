@@ -160,20 +160,45 @@ class TaskController extends Controller
         }
 
         // Full update
-        $data = $request->validate([
+       $data = $request->validate([
             'name'        => ['required', 'string'],
             'description' => ['required', 'string'],
             'status'      => ['required', 'in:Untouched,InProgress,Done'],
             'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
             'due_at'      => ['required', 'date'],
+            'responsible' => ['nullable', 'integer'],
+            'assignee'    => ['nullable', 'integer'],
         ]);
 
-        $task->fill($data);
+        $project = $task->project;
 
-        if ($task->status === 'Done') {
-            $task->completed_at = now();
+        if ($task->roleOf($this->userId()) !== 'coordinator') {
+            // Normal users cannot change these
+            unset($data['responsible'], $data['assignee']);
+        } else {
+            // Validate they belong to project
+            if (! $project->users
+                    ->where('pivot.user_role', '!=', 'coordinator')
+                    ->contains('user_id', $data['responsible'])) {
+
+                return back()->withErrors(['responsible' => 'O responsável não pode ser coordenador.']);
+            }
+
+            if ($data['assignee'] &&
+                !$project->users
+                    ->where('pivot.user_role', '!=', 'coordinator')
+                    ->contains('user_id', $data['assignee'])) {
+
+                return back()->withErrors(['assignee' => 'O assignee não pode ser coordenador.']);
+            }
+
+
+            // Apply changes
+            $task->task_responsible_id = $data['responsible'];
+            $task->assignee_id = $data['assignee'] ?: null;
         }
 
+        $task->fill($data);
         $task->save();
 
         return back()->with('success', 'Tarefa atualizada.');
@@ -198,19 +223,20 @@ class TaskController extends Controller
     // ============================================================
     // SHOW TASK PAGE
     // ============================================================
-    public function show(Task $task)
+  public function show(Task $task)
     {
         $this->ensureProjectMembership($task->project);
 
         $user = $this->user();
 
         $task->load(['project', 'responsible', 'assignee']);
-        $task->project->load(['tasks']);
+        $task->project->load(['tasks', 'users']);
 
         return view('pages.task', [
             'user'    => $user,
             'task'    => $task->toArrayForProject($user),
             'project' => $task->project,
+            'members' => $task->project->users, 
             'summary' => $task->project->computeSummary(),
         ]);
     }

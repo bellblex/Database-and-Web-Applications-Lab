@@ -45,7 +45,7 @@
         {{-- Priority --}}
         <div>
             <label class="text-sm text-slate-700">Prioridade</label>
-            <select name="priority" class="mt-1 w-full border-slate-300 rounded-lg">
+            <select name="priority" class="mt-1 w-full  rounded-lg">
                 @foreach(['Urgent','High','Medium','Low'] as $p)
                     <option value="{{ $p }}" @selected($task['priority'] === $p)>
                         {{ $p }}
@@ -63,17 +63,47 @@
                 value="{{ old('due_at', $task['raw_due_at'] ?? '') }}"
                 required
                 min="{{ now()->toDateString() }}"
-                class="mt-1 w-full rounded-lg border border-slate-300"
+                class="mt-1 w-full rounded-lg "
             >
         </div>
+        @if ($task['is_coordinator'])
+                    {{-- Responsible user --}}
+                    <div>
+                        <label class="text-sm font-medium text-slate-700">Responsável</label>
+                        <select name="responsible"
+                            class="mt-1 w-full rounded-lgpx-3 py-2 text-sm">
 
+                            @foreach ($project->users->where('pivot.user_role', '!=', 'coordinator') as $member)
+                                <option value="{{ $member->user_id }}" @selected($task['task_responsible_id'] == $member->user_id)>
+                                    {{ $member->username }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    {{-- Assignee --}}
+                    <div>
+                        <label class="text-sm font-medium text-slate-700">Atribuído a</label>
+                        <select name="assignee"
+                            class="mt-1 w-full rounded-lg px-3 py-2 text-sm">
+
+                            <option value="">— Nenhum —</option>
+
+                            @foreach ($project->users->where('pivot.user_role', '!=', 'coordinator') as $member)
+
+                                <option value="{{ $member->user_id }}" @selected($task['assignee_id'] == $member->user_id)>
+                                    {{ $member->username }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                @endif
         <button
             type="submit"
             class="mt-4 inline-flex items-center justify-center rounded-full bg-atlas-500 px-6 py-2 text-white text-sm font-semibold hover:bg-atlas-600"
         >
             Guardar alterações
         </button>
-
     </form>
 
 </div>
