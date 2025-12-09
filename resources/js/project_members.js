@@ -1,9 +1,16 @@
-import { addMembersProject } from "./projects.js";
-
 export function setupMemberManagement() {
     const manageBtn = document.getElementById("manageMembersBtn");
     const addBtn = document.getElementById("addMemberBtn");
     const rows = document.querySelectorAll(".member-row");
+
+    const currentUserId = document
+        .querySelector('meta[name="user-id"]')
+        .content;
+
+    const projectId = document
+        .querySelector('#removeMemberForm')
+        .dataset.projectId;
+
     let managementMode = false;
 
     if (!manageBtn) return;
@@ -20,12 +27,40 @@ export function setupMemberManagement() {
         rows.forEach(row => {
             const badge = row.querySelector(".role-badge");
             const removeBtn = row.querySelector(".removeMemberBtn");
+            const promoteBtn = row.querySelector(".promoteBtn");
+
+            const memberId = removeBtn.dataset.memberId;
+
+            // Cannot remove or promote yourself
+            if (memberId === currentUserId) {
+                removeBtn.classList.add("hidden");
+                promoteBtn.classList.add("hidden");
+                return;
+            }
 
             badge.classList.toggle("hidden", managementMode);
             removeBtn.classList.toggle("hidden", !managementMode);
+            promoteBtn.classList.toggle("hidden", !managementMode);
+
+            // PROMOTION LOGIC
+            promoteBtn.onclick = () => {
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = `/projects/${projectId}/members/${memberId}/promote`;
+
+                const csrf = document.querySelector('meta[name="csrf-token"]').content;
+                form.innerHTML = `
+                    <input type="hidden" name="_token" value="${csrf}">
+                `;
+
+                document.body.appendChild(form);
+                form.submit();
+            };
         });
     });
 }
+
+
 
 export function setupRemoveMemberPopup() {
     const nameSpan = document.getElementById("removeMemberName");

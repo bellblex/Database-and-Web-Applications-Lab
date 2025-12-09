@@ -90,7 +90,7 @@
                             <p class="text-xs text-slate-500">{{ $member->email }}</p>
                         </div>
                     </div>
-
+<div>
                     {{-- Normal view badge --}}
                     <span class="role-badge
                         text-xs font-semibold px-2 py-1 rounded-full uppercase
@@ -101,8 +101,18 @@
                         @endif">
                         {{ $member->pivot->user_role }}
                     </span>
-
+                    
+                    {{-- Hidden promote button --}}
+                    <div>
+                    <button
+                        class="promoteBtn hidden text-xs font-semibold text-blue-600 hover:text-blue-800 px-4"
+                        data-member-id="{{ $member->user_id }}"
+                        data-member-name="{{ $member->username }}"
+                    >
+                        Tornar coordenador
+                    </button>
                     {{-- Hidden remove button --}}
+                    
                     <button 
                         class="removeMemberBtn hidden text-xs font-semibold text-red-600 hover:text-red-800"
                         data-member-id="{{ $member->user_id }}"
@@ -111,6 +121,8 @@
                     >
                         Remover do projeto
                     </button>
+                </div>
+                </div>
                 </li>
             @endforeach
         </ul>

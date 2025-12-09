@@ -130,9 +130,15 @@ class ProjectController extends Controller
     {
         $this->ensureProjectMembership($project);
 
+        $currentUserId = $this->userId();
+        if ($user->user_id == $currentUserId) {
+            return back()->with('error', 'Não podes remover-te do projeto.');
+        }
+
         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
         }
+         
 
         // -----------------------------------------------------
         // UNASSIGN tasks onde a pessoa era responsável / assignee
@@ -184,6 +190,36 @@ class ProjectController extends Controller
         return back()->with('success', 'Membros adicionados ao projeto.');
     }
 
+    public function promoteMember(Project $project, User $user)
+    {
+        $this->ensureProjectMembership($project);
+
+        $currentUserId = $this->userId();
+
+        // Only coordinators can promote
+        if ($project->roleOf($currentUserId) !== 'coordinator') {
+            abort(403);
+        }
+
+        // Cannot promote yourself
+        if ($user->user_id == $currentUserId) {
+            return back()->with('error', 'Não podes promover-te.');
+        }
+
+        // Demote current coordinator to normal
+        $project->users()->updateExistingPivot($currentUserId, [
+            'user_role' => 'normal'
+        ]);
+
+        // Promote target user
+        $project->users()->updateExistingPivot($user->user_id, [
+            'user_role' => 'coordinator'
+        ]);
+
+        return redirect()
+            ->route('projects.members', $project)
+            ->with('success', "{$user->username} agora é o coordenador do projeto.");
+    }
 
     // ============================================================
     // CREATE PROJECT
