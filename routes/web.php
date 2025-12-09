@@ -62,11 +62,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}/settings',
         [ProjectController::class, 'settings']
     )->name('projects.settings');
+    
 
     // Save settings
     Route::patch('/projects/{project}/settings',
         [ProjectController::class, 'updateSettings']
     )->name('projects.settings.update');
+
+    //mark as favorite
+    Route::post('/projects/{project}/favorite', [ProjectController::class, 'toggleFavorite'])
+    ->name('projects.favorite');
 
     
     //members page

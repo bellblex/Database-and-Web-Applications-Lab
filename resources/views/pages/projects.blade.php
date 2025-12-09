@@ -126,5 +126,29 @@
                 });
             });
         }
-    </script>
+    document.addEventListener('click', async function (e) {
+        if (!e.target.closest('.favorite-btn')) return;
+
+        const btn = e.target.closest('.favorite-btn');
+        const projectId = btn.dataset.projectId;
+
+        const res = await fetch(`/projects/${projectId}/favorite`, {
+            method: "POST",
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
+            }
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+            if (data.is_favorite) {
+                btn.innerHTML = `<i class="bi bi-heart-fill text-pink-500 text-xl"></i>`;
+            } else {
+                btn.innerHTML = `<i class="bi bi-heart text-slate-400 text-xl"></i>`;
+            }
+        }
+    });
+</script>
 @endpush

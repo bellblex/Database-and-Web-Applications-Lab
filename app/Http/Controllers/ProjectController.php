@@ -55,6 +55,8 @@ class ProjectController extends Controller
             'date'           => $p->formatted_date,
             'members'        => $p->members,
             'is_coordinator' => $p->isCoordinatorFor($userId),
+            'is_favorite'    => $p->users->first()?->pivot?->is_favorite ?? false,
+
         ]);
 
         // === STATUS FILTER (now applied correctly) ===
@@ -303,5 +305,25 @@ class ProjectController extends Controller
             ->with('success', 'Configurações do projeto atualizadas com sucesso!');
     }
 
+    public function toggleFavorite(Project $project)
+    {
+        $userId = $this->userId();
+
+        $relation = $project->users()->where('users.user_id', $userId)->first();
+        if (!$relation) {
+            return response()->json(['error' => 'Not in project'], 403);
+        }
+
+        $current = $relation->pivot->is_favorite;
+
+        $project->users()->updateExistingPivot($userId, [
+            'is_favorite' => !$current
+        ]);
+
+        return response()->json([
+            'success' => true,
+            'is_favorite' => !$current
+        ]);
+    }
 
 }
