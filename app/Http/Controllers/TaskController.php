@@ -141,7 +141,6 @@ class TaskController extends Controller
     // ============================================================
     public function update(Request $request, Task $task)
     {
-        // FIX: ensureProjectMembership expects a Project model
         $this->ensureProjectMembership($task->project);
 
         $user = $this->user();
