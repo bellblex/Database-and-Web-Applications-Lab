@@ -212,7 +212,7 @@ class TaskController extends Controller
         $this->ensureProjectMembership($task->project);
 
         if (!$task->canBeDeletedBy($this->user())) {
-            abort(403, 'Só coordenadores podem eliminar tarefas.');
+            abort(403, 'Acess denied. No permission');
         }
 
         $project = $task->project;

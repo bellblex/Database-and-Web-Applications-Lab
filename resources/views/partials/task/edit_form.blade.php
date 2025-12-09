@@ -104,7 +104,7 @@
         >
             Guardar alterações
         </button>
-       @if ($task['is_coordinator'])
+       @if ($task['can_edit'])
         <button
             type="button"
             data-open-modal="delete-task-modal"

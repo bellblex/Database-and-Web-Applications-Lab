@@ -1,4 +1,4 @@
-@if ($task['is_coordinator'])
+@if ($task['can_edit'])
 <div
     id="delete-task-modal"
     class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm"
