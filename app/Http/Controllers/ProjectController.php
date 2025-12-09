@@ -28,6 +28,7 @@ class ProjectController extends Controller
             ->withUserPivotFor($userId);   // Clean way to fetch user's role
 
         // === SEARCH ===
+        //TODO: replace with FFS 
         if ($search) {
             $projectsQuery->where(function ($q) use ($search) {
                 $q->where('name', 'ILIKE', "%$search%")

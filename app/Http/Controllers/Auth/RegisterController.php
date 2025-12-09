@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 use App\Models\User;
-
+use App\Models\RegularUser;
 class RegisterController extends Controller
 {
     /**
@@ -37,18 +37,21 @@ class RegisterController extends Controller
     {
         // Validate registration input.
         $request->validate([
-            'username' => 'required|string|max:250|unique:users,username',
+            'username' => 'required|string|max:250|unique:users,username',//change
             'email' => 'required|email|max:250|unique:users,email',
             'password' => 'required|min:8|confirmed'
         ]);
 
         // Create the new user.
-        User::create([
+        $user=User::create([
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password)
         ]);
-
+        RegularUser::create([
+        'user_id' => $user->user_id,
+        'profile_pic' => null, 
+        ]);
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');
         Auth::attempt($credentials);

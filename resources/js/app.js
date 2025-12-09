@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lockScroll: true
     });
 
+
     //model for task creation
     setupModal({
         modalId: 'task-modal',
@@ -43,7 +44,13 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSelector: "[data-close-modal]",
         focusSelector: "#profile-username",
     });
-
+    //modal for delete profile
+    setupModal({
+        modalId:'profile_delete_confirmation_modal',
+        openSelector: '[data-open-modal="profile_delete_confirmation"]',
+        closeSelector: "[data-close-modal]",
+        lockScroll:true
+    });
     //models for members page
     //add member
     setupModal({

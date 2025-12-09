@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
 {
@@ -77,6 +78,7 @@ class ProfileController extends Controller
                 'password'         => ['required', 'confirmed', 'min:8'],
             ]);
 
+       
             $user->password = Hash::make($request->password);
             $user->save();
         }
@@ -105,4 +107,25 @@ class ProfileController extends Controller
 
         return redirect()->route('profile')->with('status', 'Perfil atualizado com sucesso.');
     }
+public function delete(Request $request)
+{
+    $user = $request->user();
+
+    // Optional: anonymize data instead of deleting
+    $user->update([
+        'email' => 'deleted_'.$user->id.'@example.com',
+        'username' => 'deleted_user_'.$user->id,
+        'password' => bcrypt(Str::random(16))
+    ]);
+
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect('/')->with('success', 'Conta eliminada com sucesso.');
+}
+
+
+
 }
