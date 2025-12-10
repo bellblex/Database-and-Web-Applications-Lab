@@ -4,41 +4,36 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\Task;
+use App\Services\SearchService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function search(Request $request)
+    protected SearchService $searchService;
+
+    public function __construct(SearchService $searchService)
     {
-        $userId = $this->userId();
+        $this->searchService = $searchService;
+    }
+
+   public function search(Request $request)
+    {
         $search = trim($request->query('search', ''));
+        $userId = $this->userId();
 
-        if ($search === '') return '';
-
-        $tsQuery = implode(' & ', array_map(fn($w) => "$w:*", explode(' ', $search)));
-
-        // PROJECTS
-        $projects = Project::query()
-            ->select('project_id', 'name', 'description')
-            ->forUser($userId)
-            ->whereRaw("project.tsvectors @@ to_tsquery('english', ?)", [$tsQuery])
-            ->get();
-
-        // TASKS
-        $tasks = Task::query()
-            ->with('project:id,name')
-            ->whereHas('project.users', fn($q) => $q->where('users.user_id', $userId))
-            ->whereRaw("task.tsvectors @@ plainto_tsquery('english', ?)", [$search])
-            ->get()
-            ->map(fn($t) => [
-                'task_id'      => $t->task_id,
-                'name'         => $t->name,
-                'description'  => $t->description,
-                'project_id'   => $t->project_id,
-                'project_name' => $t->project?->name,
+        if ($search === '') {
+            return view('partials.dashboard.search_results', [
+                'projects' => [],
+                'tasks' => []
             ]);
+        }
 
-        return view('partials.dashboard.search_results', compact('projects', 'tasks'));
+        $results = $this->searchService->searchAll($userId, $search);
+
+        return view('partials.dashboard.search_results', [
+            'projects' => $results['projects'],
+            'tasks'    => $results['tasks'],
+        ]);
     }
 
    public function __invoke()

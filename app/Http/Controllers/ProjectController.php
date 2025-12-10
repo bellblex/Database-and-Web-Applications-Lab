@@ -20,12 +20,11 @@ class ProjectController extends Controller
         $statusFilter = $request->input('status', 'all');
         $sort         = $request->input('sort', 'recent');
 
-        // === BASE QUERY using MODEL SCOPES ===
         $projectsQuery = Project::query()
             ->forUser($userId)
             ->withTaskStats()
             ->withMemberCount()
-            ->withUserPivotFor($userId);   // Clean way to fetch user's role
+            ->withUserPivotFor($userId);  
 
         // === SEARCH ===
         if ($search) {
@@ -45,7 +44,6 @@ class ProjectController extends Controller
         [$column, $direction] = $sortMap[$sort];
         $projectsQuery->orderBy($column, $direction);
 
-        // === FETCH + MAP USING MODEL ACCESSORS ===
         $projects = $projectsQuery->get()->map(fn($p) => [
             'id'             => $p->project_id,
             'name'           => $p->name,
@@ -59,7 +57,7 @@ class ProjectController extends Controller
 
         ]);
 
-        // === STATUS FILTER (now applied correctly) ===
+        // === STATUS FILTER ===
         if ($statusFilter !== 'all') {
             $projects = $projects->filter(fn($p) =>
                 strtolower($p['status']) === strtolower($statusFilter)
@@ -243,7 +241,6 @@ class ProjectController extends Controller
             'is_archived' => false,
         ]);
 
-        // Creator = coordinator
         $project->users()->attach($userId, [
             'user_role'   => 'coordinator',
             'is_favorite' => false,
@@ -326,4 +323,5 @@ class ProjectController extends Controller
         ]);
     }
 
+    
 }

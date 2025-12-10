@@ -22,7 +22,7 @@ export function setupDashboardSearch() {
                 return;
             }
 
-            fetch(`/dashboard/search?search=${encodeURIComponent(query)}`, {
+            fetch(`/search?search=${encodeURIComponent(query)}`, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
             .then(res => res.text())
