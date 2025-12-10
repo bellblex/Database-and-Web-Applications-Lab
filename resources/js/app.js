@@ -72,6 +72,12 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSelector: '[data-close-modal]'
     });
 
+    setupModal({
+        modalId: 'admin_new_account_modal',
+        openSelector: '[data-open-modal="addNewAccount"]',
+        closeSelector: '[data-close-modal]'
+    });
+
     //adding members logic
     addMembersProject({
         modalId: "create-modal",
@@ -96,6 +102,16 @@ document.addEventListener('DOMContentLoaded', () => {
         openSelector: '[data-open-modal="delete-task-modal"]',
         closeSelector: '[data-close-modal]'
     });
+
+
+
+    setupModal({
+        modalId:'profile_delete_confirmation_modal',
+        openSelector: '[data-open-modal="profile_delete_confirmation"]',
+        closeSelector: "[data-close-modal]",
+        lockScroll:true
+    });
+
 
     //change status automatically
     setupTaskStatusUpdater();

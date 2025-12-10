@@ -4,8 +4,10 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\RegularUser;
 use App\Models\Admin;
 use App\Models\Project;
+use Illuminate\Support\Facades\Hash;
 
 class AdminDashboardController extends Controller
 {
@@ -60,7 +62,7 @@ class AdminDashboardController extends Controller
         ]);
 
         // -----------------------------
-        // UPDATE ADMIN ROLE USING ELOQUENT
+        // UPDATE ADMIN ROLE USING ELOQUENT this will break 
         // -----------------------------
         $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
 
@@ -75,4 +77,40 @@ class AdminDashboardController extends Controller
             'is_admin' => $user->isAdmin(),
         ]);
     }
+
+
+
+    public function createNewUser(Request $request)
+{
+    $info = $request->validate([
+        'username' => 'required|string|max:250|unique:users,username',
+        'email'    => 'required|email|max:250|unique:users,email',
+        'password' => 'required|min:8',
+        'isAdmin'  => 'nullable'
+    ]);
+
+    // 1. Create the user and save it to generate user_id
+    $user = new User([
+        'username' => $info['username'],
+        'email'    => $info['email'],
+        'password' => Hash::make($info['password']),
+    ]);
+    $user->save(); // ensures user_id exists
+
+    // 2. Assign admin or regular profile
+    if ($request->boolean('isAdmin')) {
+        // Make sure makeAdmin uses existing user_id
+        $user->makeAdmin();
+    } else {
+        RegularUser::create([
+            'user_id'     => $user->user_id,
+            'profile_pic' => null,
+        ]);
+    }
+
+    return redirect()->back()->with('success', 'Conta criada.');
+}
+
+
+
 }

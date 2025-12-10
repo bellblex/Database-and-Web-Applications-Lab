@@ -8,9 +8,7 @@
     <form method="POST" action="{{ route('profile.delete') }}">
       @csrf
       <div class="mt-6 flex justify-end gap-2">
-        <!-- Cancel just closes the modal -->
         <button type="button" data-close-modal class="px-4 py-2 rounded-lg border border-gray-300 text-sm">Cancelar</button>
-        <!-- Submit triggers Laravel route -->
         <button type="submit" class="px-4 py-2 rounded-lg bg-atlas-500 text-white text-sm">Confirmar</button>
       </div>
     </form>

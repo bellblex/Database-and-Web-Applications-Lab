@@ -8,5 +8,7 @@ class Admin extends Model
 {
     protected $table = 'admins';
     public $timestamps = false;
+    public $incrementing = false;
     protected $primaryKey = 'user_id';
+    protected $fillable = ['user_id'];
 }
