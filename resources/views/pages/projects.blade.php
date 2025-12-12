@@ -62,17 +62,12 @@
                     </div>
                 </div>
 
-                {{-- Success Message --}}
                 @if (session('success'))
                     <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         {{ session('success') }}
                     </div>
                 @endif
 
-
-                {{-- ------------------------------------
-                    PROJECT GRID OR EMPTY STATE
-                ------------------------------------- --}}
                 <div id="projectsGrid" class="{{ $projects->isEmpty() ? 'hidden' : '' }}">
                     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         @foreach ($projects as $project)
@@ -104,14 +99,17 @@
 @endsection
 
 @push('scripts')
-    <script>document.addEventListener("DOMContentLoaded", () => {
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
 
     const input = document.querySelector("[data-project-search]");
     const gridContainer = document.querySelector("#projectsGrid");
     const gridInner = document.querySelector("#projectsGrid .grid");
     const emptyState = document.querySelector("#emptyState");
 
-    if (!input) return;
+    if (!input || !gridInner) return;
+
+    const originalHTML = gridInner.innerHTML;
 
     let debounceId;
 
@@ -122,7 +120,7 @@
             const query = input.value.trim();
 
             if (!query) {
-                // Reset view
+                gridInner.innerHTML = originalHTML;
                 emptyState.classList.add("hidden");
                 gridContainer.classList.remove("hidden");
                 return;
@@ -134,19 +132,17 @@
             .then(res => res.text())
             .then(html => {
                 if (html.trim() === "") {
-                    // No results
                     gridContainer.classList.add("hidden");
                     emptyState.classList.remove("hidden");
                 } else {
+                    gridInner.innerHTML = html;
                     emptyState.classList.add("hidden");
                     gridContainer.classList.remove("hidden");
-                    gridInner.innerHTML = html;
                 }
             });
         }, 300);
     });
 });
-
 
     document.addEventListener('click', async function (e) {
         if (!e.target.closest('.favorite-btn')) return;

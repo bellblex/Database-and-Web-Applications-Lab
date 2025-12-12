@@ -59,18 +59,19 @@ public function projects(Request $request)
     $search = trim($request->query('search', ''));
 
     if ($search === '') {
-        return view('partials.projects.search_results', [
-            'projects' => collect()
-        ]);
+        return response(''); // empty html => your JS shows empty state / resets
     }
 
     $projects = $this->search
         ->searchProjects($userId, $search)
         ->map(fn ($project) => $this->toProjectCard($project));
 
-    return view('partials.projects.search_results', [
-        'projects' => $projects
-    ]);
+    // Build ONLY the card HTML (no grid, no wrappers)
+    $html = $projects->map(function ($project) {
+        return view('partials.projects.projectCard', ['project' => $project])->render();
+    })->implode('');
+
+    return response($html);
 }
 
 private function toProjectCard($project): array
@@ -80,12 +81,13 @@ private function toProjectCard($project): array
         'name'           => $project->name,
         'description'    => $project->description,
         'progress'       => $project->progress ?? 0,
-        'date'           => $project->created_at->format('d/m/Y'),
+        'date'           => optional($project->created_at)->format('d/m/Y') ?? '',
         'members'        => $project->members_count ?? 0,
         'is_favorite'    => $project->is_favorite ?? false,
         'is_coordinator' => $project->is_coordinator ?? false,
     ];
 }
+
 
 
 }
