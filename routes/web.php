@@ -58,6 +58,8 @@ Route::middleware('auth')->group(function () {
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 
+
+
     // Project Settings Page
     Route::get('/projects/{project}/settings',
         [ProjectController::class, 'settings']
@@ -98,7 +100,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
 
-    //search
+    //searches
     Route::get('/search', SearchController::class)->name('search');
+    Route::get('/search/projects', [SearchController::class, 'projects']);
 
 });

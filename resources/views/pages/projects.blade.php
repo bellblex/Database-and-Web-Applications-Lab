@@ -73,7 +73,15 @@
                 {{-- ------------------------------------
                     PROJECT GRID OR EMPTY STATE
                 ------------------------------------- --}}
-                @if ($projects->isEmpty())
+                <div id="projectsGrid" class="{{ $projects->isEmpty() ? 'hidden' : '' }}">
+                    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+                        @foreach ($projects as $project)
+                            @include('partials.projects.projectCard', ['project' => $project])
+                        @endforeach
+                    </div>
+                </div>
+
+                <div id="emptyState" class="{{ $projects->isEmpty() ? '' : 'hidden' }}">
                     <div class="mt-12 flex flex-col items-center justify-center rounded-3xl border border-slate-200 bg-white py-16 text-center">
                         <h2 class="text-xl font-semibold text-slate-800">Ainda não há projetos</h2>
 
@@ -88,14 +96,7 @@
                             </p>
                         @endif
                     </div>
-
-                @else
-                    <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-                        @foreach ($projects as $project)
-                            @include('partials.projects.projectCard', ['project' => $project])
-                        @endforeach
-                    </div>
-                @endif
+                </div>
 
             </div>
         </main>
@@ -103,30 +104,50 @@
 @endsection
 
 @push('scripts')
-    <script>
-        const form = document.getElementById('project-filter-form');
-        const searchInput = form?.querySelector('[data-project-search]');
-        const statusField = form?.querySelector('[data-status-field]');
+    <script>document.addEventListener("DOMContentLoaded", () => {
 
-        if (form && searchInput) {
-            let debounceId;
-            searchInput.addEventListener('input', () => {
-                clearTimeout(debounceId);
-                debounceId = setTimeout(() => {
-                    form.requestSubmit();
-                }, 350);
-            });
-        }
+    const input = document.querySelector("[data-project-search]");
+    const gridContainer = document.querySelector("#projectsGrid");
+    const gridInner = document.querySelector("#projectsGrid .grid");
+    const emptyState = document.querySelector("#emptyState");
 
-        if (form && statusField) {
-            document.querySelectorAll('[data-status-filter]').forEach(button => {
-                button.addEventListener('click', () => {
-                    statusField.value = button.getAttribute('data-status-filter');
-                    form.requestSubmit();
-                });
+    if (!input) return;
+
+    let debounceId;
+
+    input.addEventListener("input", () => {
+        clearTimeout(debounceId);
+
+        debounceId = setTimeout(() => {
+            const query = input.value.trim();
+
+            if (!query) {
+                // Reset view
+                emptyState.classList.add("hidden");
+                gridContainer.classList.remove("hidden");
+                return;
+            }
+
+            fetch(`/search/projects?search=${encodeURIComponent(query)}`, {
+                headers: { "X-Requested-With": "XMLHttpRequest" }
+            })
+            .then(res => res.text())
+            .then(html => {
+                if (html.trim() === "") {
+                    // No results
+                    gridContainer.classList.add("hidden");
+                    emptyState.classList.remove("hidden");
+                } else {
+                    emptyState.classList.add("hidden");
+                    gridContainer.classList.remove("hidden");
+                    gridInner.innerHTML = html;
+                }
             });
-        }
-        
+        }, 300);
+    });
+});
+
+
     document.addEventListener('click', async function (e) {
         if (!e.target.closest('.favorite-btn')) return;
 
