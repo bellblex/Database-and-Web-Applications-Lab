@@ -28,7 +28,7 @@ public function searchProjects(int $userId, string $search): Collection
 
     return Project::query()
         ->forUser($userId)
-        ->select('project_id', 'name', 'description')
+        ->select('project_id', 'name', 'description', 'created_at')
         ->where(function ($q) use ($tsQuery, $search) {
             $q->whereRaw("project.tsvectors @@ to_tsquery('english', ?)", [$tsQuery])
               ->orWhere('name', 'ILIKE', "%$search%");

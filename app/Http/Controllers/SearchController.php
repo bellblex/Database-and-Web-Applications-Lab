@@ -53,22 +53,39 @@ class SearchController extends Controller
         return response()->json($results);
     }
 
-    public function projects(Request $request)
-    {
-        $userId = $this->userId();
-        $search = trim($request->query('search', ''));
+public function projects(Request $request)
+{
+    $userId = $this->userId();
+    $search = trim($request->query('search', ''));
 
-        if ($search === '') {
-            return view('partials.projects.search_results', [
-                'projects' => collect()
-            ]);
-        }
-
-        $projects = $this->search->searchProjects($userId, $search);
-
+    if ($search === '') {
         return view('partials.projects.search_results', [
-            'projects' => $projects
+            'projects' => collect()
         ]);
     }
+
+    $projects = $this->search
+        ->searchProjects($userId, $search)
+        ->map(fn ($project) => $this->toProjectCard($project));
+
+    return view('partials.projects.search_results', [
+        'projects' => $projects
+    ]);
+}
+
+private function toProjectCard($project): array
+{
+    return [
+        'id'             => $project->project_id,
+        'name'           => $project->name,
+        'description'    => $project->description,
+        'progress'       => $project->progress ?? 0,
+        'date'           => $project->created_at->format('d/m/Y'),
+        'members'        => $project->members_count ?? 0,
+        'is_favorite'    => $project->is_favorite ?? false,
+        'is_coordinator' => $project->is_coordinator ?? false,
+    ];
+}
+
 
 }
