@@ -21,7 +21,7 @@
                 @if ($isCoordinator)
                     <span class="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 
                                  text-[10px] font-semibold text-amber-700 border border-amber-300">
-                        <i class="bi bi-award-fill text-amber-600"></i> Coord.
+                        <i class="bi bi-award-fill text-amber-600"></i> Cord.
                     </span>
                 @endif
 
