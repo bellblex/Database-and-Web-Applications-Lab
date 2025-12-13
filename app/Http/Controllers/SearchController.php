@@ -68,7 +68,7 @@ public function projects(Request $request)
 
     // Build ONLY the card HTML (no grid, no wrappers)
     $html = $projects->map(function ($project) {
-        return view('partials.projects.projectCard', ['project' => $project])->render();
+        return view('partials.projects.project_card', ['project' => $project])->render();
     })->implode('');
 
     return response($html);

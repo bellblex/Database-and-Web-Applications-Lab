@@ -64,7 +64,7 @@ class ProjectController extends Controller
             );
         }
 
-        return view('pages.projects', [
+        return view('pages.projects_list', [
             'user'     => $user,
             'projects' => $projects,
             'filters'  => compact('search', 'statusFilter', 'sort'),
@@ -89,7 +89,7 @@ class ProjectController extends Controller
             ->get()
             ->map(fn($t) => $t->toArrayForProject($user));
 
-        return view('pages.project_overview', [
+        return view('pages.individual_project', [
             'user'             => $user,
             'project'          => $project,
             'allTasks'         => $allTasks,

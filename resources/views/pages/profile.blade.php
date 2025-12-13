@@ -25,7 +25,7 @@
         ])
 
         {{-- PROFILE MODAL --}}
-        @include('partials.profile.profile_modal', [
+        @include('partials.modals.profile_modal', [
             'user' => $user,
             'profilePicUrl' => $profilePicUrl,
             'defaultProfilePicUrl' => $defaultProfilePicUrl,

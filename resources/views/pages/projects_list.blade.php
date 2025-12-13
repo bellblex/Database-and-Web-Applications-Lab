@@ -7,7 +7,7 @@
         @include('partials.sidebar', ['user' => $user])
 
         <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
-            @include('partials.projects.new_project_modal')
+            @include('partials.modals.new_project_modal')
 
             <div class="flex flex-col gap-6">
 
@@ -71,7 +71,7 @@
                 <div id="projectsGrid" class="{{ $projects->isEmpty() ? 'hidden' : '' }}">
                     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         @foreach ($projects as $project)
-                            @include('partials.projects.projectCard', ['project' => $project])
+                            @include('partials.projects.project_card', ['project' => $project])
                         @endforeach
                     </div>
                 </div>

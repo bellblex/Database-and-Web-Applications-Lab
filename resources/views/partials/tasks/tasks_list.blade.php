@@ -1,6 +1,6 @@
 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
     @forelse ($allTasks as $task)
-        @include('partials.task_card', [
+        @include('partials.tasks.task_card', [
             'task' => $task,
             'canEdit' => $task['can_edit']
         ])

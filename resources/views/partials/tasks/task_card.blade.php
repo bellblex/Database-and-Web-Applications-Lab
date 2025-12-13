@@ -38,7 +38,6 @@
         </div>
     </a>
 
-    {{-- RIGHT: Depends if editable --}}
     <div class="flex items-center gap-3">
 
         @if ($task['can_edit'])
@@ -63,7 +62,6 @@
             </div>
 
         @else
-            {{-- READ ONLY --}}
             <span class="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-400">
                 {{ $task['status'] }}
             </span>

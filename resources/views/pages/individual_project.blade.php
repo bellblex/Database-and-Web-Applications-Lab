@@ -9,7 +9,7 @@
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12 space-y-8">
 
         {{-- General Project Info --}}
-        @include('partials.project.general_info_card', [
+        @include('partials.projects.project_info_card', [
             'project' => $project,
             'summary' => $summary
         ])
@@ -56,7 +56,7 @@
 
                     @else
                         @foreach ($visibleTasks as $task)
-                            @include('partials.task_card', [
+                            @include('partials.tasks.task_card', [
                                 'task' => $task,
                                 'canEdit' => $task['can_edit']
                             ])
@@ -66,14 +66,13 @@
                 </div>
             </div>
 
-            {{-- ---- RIGHT : CRONOGRAM + MEMBERS ---- --}}
             <div class="space-y-6">
 
-                @include('partials.project.cronogram_card', [
+                @include('partials.projects.project_cronogram_card', [
                     'summary' => $summary
                 ])
 
-                @include('partials.project.members_card', [
+                @include('partials.projects.members_card', [
                     'members' => $members,
                     'project' => $project,
                     'userRole' => $userRole

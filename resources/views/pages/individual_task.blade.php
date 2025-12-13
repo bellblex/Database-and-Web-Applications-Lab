@@ -15,13 +15,13 @@
     </h1>
 
     {{-- DETAILS CARD --}}
-    @include('partials.task.details', ['task' => $task])
+    @include('partials.tasks.task_details', ['task' => $task])
 
     {{-- EDIT FORM --}}
-    @include('partials.task.edit_form', ['task' => $task, 'project' => $project])
+    @include('partials.tasks.edit_form', ['task' => $task, 'project' => $project])
 
 </div>
 
 @endsection
 
-@include('partials.task.task_delete_modal', ['task' => $task])
+@include('partials.modals.task_delete_modal', ['task' => $task])

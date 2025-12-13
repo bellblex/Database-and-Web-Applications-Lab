@@ -65,11 +65,11 @@ class TaskController extends Controller
             'taskSortOptions'   => $allowedSorts,
         ];
 
-        if ($request->ajax() && $request->boolean('only_all_tasks')) {
-            return response()->view('partials.tasks.all_tasks_list', $viewData);
+        if ($request->ajax() && $request->boolean('only_tasks')) {
+            return response()->view('partials.tasks.tasks_list', $viewData);
         }
 
-        return view('pages.tasks', $viewData);
+        return view('pages.tasks_list', $viewData);
     }
 
     // ============================================================
@@ -237,7 +237,7 @@ class TaskController extends Controller
         $task->load(['project', 'responsible', 'assignee']);
         $task->project->load(['tasks', 'users']);
 
-        return view('pages.task', [
+        return view('pages.individual_task', [
             'user'    => $user,
             'task'    => $task->toArrayForProject($user),
             'project' => $task->project,

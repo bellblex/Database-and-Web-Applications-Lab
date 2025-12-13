@@ -29,7 +29,7 @@
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                     @forelse ($myTasks as $task)
-                        @include('partials.task_card', [
+                        @include('partials.tasks.task_card', [
                             'task' => $task,
                             'canEdit' => $task['can_edit']
                         ])
@@ -52,7 +52,7 @@
 
                 <div class="mt-3 divide-y divide-slate-200 rounded-3xl border border-slate-100 bg-white">
                     @foreach ($responsibleTasks as $task)
-                        @include('partials.task_card', [
+                        @include('partials.tasks.task_card', [
                             'task' => $task,
                             'canEdit' => $task['can_edit']
                         ])
@@ -82,12 +82,12 @@
             </div>
 
             <div id="allTasksList">
-                @include('partials.tasks.all_tasks_list')
+                @include('partials.tasks.tasks_list')
             </div>
         </section>
 
     </main>
 </div>
 
-@include('partials.project.new_task_modal', ['project' => $project])
+@include('partials.modals.new_task_modal', ['project' => $project])
 @endsection

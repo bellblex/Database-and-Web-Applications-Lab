@@ -137,8 +137,8 @@
     </main>
 </div>
 
-@include('partials.members.delete_member_modal')
-@include('partials.members.add_members_modal')
-@include('partials.members.make_coordinator_modal')
+@include('partials.modals.delete_member_modal')
+@include('partials.modals.add_members_modal')
+@include('partials.modals.make_coordinator_modal')
 
 @endsection

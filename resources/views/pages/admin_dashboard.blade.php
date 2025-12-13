@@ -73,7 +73,7 @@
         </section>
 
         {{-- "form"  para editar users --}}
-       @include('partials.admin.admin_user_modal')
+       @include('partials.modals.admin_user_modal')
 
     </main>
 </div>
