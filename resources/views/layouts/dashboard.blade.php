@@ -34,7 +34,9 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
     </head>
+    
     <body class="bg-atlas-50 text-slate-900 antialiased">
+        @include('partials.notification_toast')
         <div class="min-h-screen">   {{-- Global flash message --}}
         @if (session('success'))
             <div class="px-4 pt-4 sm:px-8 lg:px-12">
