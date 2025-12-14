@@ -216,7 +216,8 @@ class ProjectController extends Controller
             'user_role' => 'coordinator'
         ]);
         
-        $project->notifyCoordinationChange($currentUserId);
+        
+        $project->notifyCoordinatorChange();
 
         return redirect()
             ->route('projects.members', $project)

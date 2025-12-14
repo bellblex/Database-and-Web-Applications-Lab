@@ -22,7 +22,10 @@
         @else
            <ul class="space-y-3">
                 @foreach ($notifications as $notification)
-                    @include('partials.notification_card', ['notification' => $notification])
+                    @include('partials.notification_card', [
+                        'notification' => $notification,
+                        'user' => $user
+                    ])                
                 @endforeach
             </ul>
         @endif

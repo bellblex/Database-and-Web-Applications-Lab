@@ -124,4 +124,17 @@ class User extends Authenticatable
         return Admin::where('user_id', $this->user_id)->delete();
     }
 
+    public function notifications()
+    {
+        return Notification::where('receiver_id', $this->user_id);
+    }
+
+    public function normalNotifications()
+    {
+        return $this->notifications()
+            ->orderByDesc('created_at')
+            ->get();
+    }
+
+
 }

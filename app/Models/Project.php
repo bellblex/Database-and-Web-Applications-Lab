@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use App\Models\Notification;
 use Illuminate\Database\Eloquent\Model;
 
 class Project extends BaseModel
@@ -173,20 +172,16 @@ class Project extends BaseModel
         ]);
     }
 
-    
-    public function notifyCoordinationChange(int $actorUserId): void
-{
-    $members = $this->users()
-        ->where('users.user_id', '!=', $actorUserId)
-        ->get();
 
-    foreach ($members as $member) {
-        if (!$member->regularProfile) {
-            continue;
+    public function notifyCoordinatorChange(): void
+    {
+        foreach ($this->users as $member) {
+            $this->getConnection()->statement(
+                'CALL proc_tran01(?, ?)',
+                [$this->project_id, $member->user_id]
+            );
         }
-
-        Notification::createCoordinationChange($this, $member->user_id);
     }
-}
+
 }
 
