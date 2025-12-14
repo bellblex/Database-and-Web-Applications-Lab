@@ -8,6 +8,8 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
+use App\Http\Controllers\NotificationController;
+
 
 
 use App\Http\Controllers\Auth\LoginController;
@@ -103,5 +105,9 @@ Route::middleware('auth')->group(function () {
     //searches
     Route::get('/search', SearchController::class)->name('search');
     Route::get('/search/projects', [SearchController::class, 'projects']);
-
+    
+    
+    //notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications');
 });

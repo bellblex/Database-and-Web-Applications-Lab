@@ -215,6 +215,8 @@ class ProjectController extends Controller
         $project->users()->updateExistingPivot($user->user_id, [
             'user_role' => 'coordinator'
         ]);
+        
+        $project->notifyCoordinationChange($currentUserId);
 
         return redirect()
             ->route('projects.members', $project)
