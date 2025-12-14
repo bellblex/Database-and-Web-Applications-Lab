@@ -5,10 +5,8 @@
 @section('content')
 <div class="flex min-h-screen">
 
-    {{-- Sidebar --}}
     @include('partials.sidebar', ['user' => $user])
 
-    {{-- Main --}}
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
 
         <h1 class="text-2xl font-semibold text-slate-900 mb-6">
@@ -20,12 +18,9 @@
                 You have no notifications.
             </div>
         @else
-           <ul class="space-y-3">
+           <ul id="notifications-list" class="space-y-3">
                 @foreach ($notifications as $notification)
-                    @include('partials.notification_card', [
-                        'notification' => $notification,
-                        'user' => $user
-                    ])                
+                    @include('partials.notification_card', ['notification' => $notification])
                 @endforeach
             </ul>
         @endif

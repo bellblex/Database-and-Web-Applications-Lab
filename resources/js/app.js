@@ -1,4 +1,6 @@
 import './bootstrap';
+import './echo'; 
+import { setupRealtimeNotifications } from './notifications.js';
 import { setupModal } from './modal.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
@@ -7,12 +9,13 @@ import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
 
-
 console.log('VITE LOADED');
 
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
+    //notifications
+    setupRealtimeNotifications();
 
     //Models
     // Generic modals for project creation, any modal using the default IDs
@@ -111,7 +114,5 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMemberManagement();
     
     setupRemoveMemberPopup();
-
-
 
 });

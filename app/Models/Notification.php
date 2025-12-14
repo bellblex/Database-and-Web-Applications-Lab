@@ -17,4 +17,8 @@ class Notification extends Model
         'receiver_id',
         'is_read',
     ];
+
+    protected $casts = [
+    'created_at' => 'datetime',
+];
 }

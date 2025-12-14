@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Events\NotificationEvent;
+use App\Models\Notification;
 use Illuminate\Database\Eloquent\Model;
 
 class Project extends BaseModel
@@ -176,12 +178,24 @@ class Project extends BaseModel
     public function notifyCoordinatorChange(): void
     {
         foreach ($this->users as $member) {
+
+            // DB-level insert
             $this->getConnection()->statement(
                 'CALL proc_tran01(?, ?)',
                 [$this->project_id, $member->user_id]
             );
+
+            // Fetch last notification
+            $notification = Notification::where('receiver_id', $member->user_id)
+                ->latest('notification_id')
+                ->first();
+
+            if ($notification) {
+                event(new NotificationEvent($notification));
+            }
         }
     }
+
 
 }
 

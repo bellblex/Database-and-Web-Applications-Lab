@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Broadcast;
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
@@ -16,6 +17,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminDashboardController;
+
+Broadcast::routes(['middleware' => ['web', 'auth']]);
 
 // ---------------------------------------------
 // Public Marketing Pages
