@@ -6,10 +6,16 @@ import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupProjectsPage } from './projects_page.js';
 
+
+console.log('VITE LOADED');
 
 
 document.addEventListener('DOMContentLoaded', () => {
+    console.log('Initializing DOM...');
+    setupProjectsPage();
+
     //Models
     // Generic modals for project creation, any modal using the default IDs
     setupModal({
@@ -101,4 +107,6 @@ document.addEventListener('DOMContentLoaded', () => {
     setupProfileModal();
     setupMemberManagement();
     setupRemoveMemberPopup();
+
+
 });
