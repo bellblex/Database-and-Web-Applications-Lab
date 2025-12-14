@@ -1,12 +1,11 @@
 import './bootstrap';
 import { setupModal } from './modal.js';
-import { addMembersProject } from './projects.js';
+import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
-import { setupProjectsPage } from './projects_page.js';
 
 
 console.log('VITE LOADED');
@@ -14,7 +13,6 @@ console.log('VITE LOADED');
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
-    setupProjectsPage();
 
     //Models
     // Generic modals for project creation, any modal using the default IDs
@@ -105,8 +103,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     //logic for modal
     setupProfileModal();
+
+    //these need to come first than
+    setupProjectSearch();
+    setupFavoriteToggle();
+    //this
     setupMemberManagement();
+    
     setupRemoveMemberPopup();
+
 
 
 });
