@@ -1,8 +1,6 @@
 export function setupRealtimeNotifications() {
     const meta = document.querySelector('meta[name="user-id"]');
 
-    console.log('user-id meta:', meta?.content);
-
     if (!meta?.content) {
         console.warn('No valid user id');
         return;
@@ -15,21 +13,29 @@ export function setupRealtimeNotifications() {
         return;
     }
 
-    console.log('Subscribing to user channel', userId);
+    const subscribe = () => {
+        console.log('Subscribing to user channel', userId);
 
         window.Echo
-    .private(`user.${userId}`)
-    .listen('.notification-created', (e) => {
-        console.log('Notification received', e);
+            .private(`user.${userId}`)
+            .listen('.notification-created', (e) => {
+                console.log('Notification received', e);
 
-        const list = document.querySelector('#notifications-list');
+                const list = document.querySelector('#notifications-list');
 
-        if (list) {
-            list.insertAdjacentHTML('afterbegin', e.notification_card);
-        } else {
-            console.log('Notifications page not open, skipping DOM insert');
-        }
-    });
+                if (list) {
+                    list.insertAdjacentHTML('afterbegin', e.notification_card);
+                } else {
+                    console.log('ℹNotifications page not open');
+                }
+            });
+    };
 
+    if (window.Echo.connector.pusher.connection.state === 'connected') {
+        subscribe();
+        return;
+    }
 
+    console.log('Waiting for Pusher connection...');
+    window.Echo.connector.pusher.connection.bind('connected', subscribe);
 }
