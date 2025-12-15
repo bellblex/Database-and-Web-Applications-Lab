@@ -22,6 +22,7 @@ class ProjectController extends Controller
 
         $projectsQuery = Project::query()
             ->forUser($userId)
+            ->active()
             ->withTaskStats()
             ->withMemberCount()
             ->withUserPivotFor($userId);  
@@ -54,7 +55,7 @@ class ProjectController extends Controller
             'members'        => $p->members,
             'is_coordinator' => $p->isCoordinatorFor($userId),
             'is_favorite'    => $p->users->first()?->pivot?->is_favorite ?? false,
-
+            'is_archived'    => (bool) $p->is_archived,
         ]);
 
         // === STATUS FILTER ===
@@ -68,6 +69,65 @@ class ProjectController extends Controller
             'user'     => $user,
             'projects' => $projects,
             'filters'  => compact('search', 'statusFilter', 'sort'),
+            'archivedView' => false,
+        ]);
+    }
+
+    // ============================================================
+    // LIST ARCHIVED PROJECTS
+    // ============================================================
+    public function archived(Request $request)
+    {
+        $user   = $this->user();
+        $userId = $this->userId();
+
+        $search = $request->input('search');
+        $sort   = $request->input('sort', 'recent');
+
+        $projectsQuery = Project::query()
+            ->forUser($userId)
+            ->archived()
+            ->withTaskStats()
+            ->withMemberCount()
+            ->withUserPivotFor($userId);
+
+        if ($search) {
+            $projectsQuery->where(function ($q) use ($search) {
+                $q->where('name', 'ILIKE', "%$search%")
+                  ->orWhere('description', 'ILIKE', "%$search%");
+            });
+        }
+
+        $sortMap = [
+            'recent'   => ['created_at', 'desc'],
+            'oldest'   => ['created_at', 'asc'],
+            'progress' => ['completed_tasks', 'desc'],
+        ];
+        [$column, $direction] = $sortMap[$sort];
+        $projectsQuery->orderBy($column, $direction);
+
+        $projects = $projectsQuery->get()->map(fn($p) => [
+            'id'             => $p->project_id,
+            'name'           => $p->name,
+            'description'    => $p->description,
+            'progress'       => $p->progress,
+            'status'         => $p->status_label,
+            'date'           => $p->formatted_date,
+            'members'        => $p->members,
+            'is_coordinator' => $p->isCoordinatorFor($userId),
+            'is_favorite'    => $p->users->first()?->pivot?->is_favorite ?? false,
+            'is_archived'    => (bool) $p->is_archived,
+        ]);
+
+        return view('pages.projects_list', [
+            'user'     => $user,
+            'projects' => $projects,
+            'filters'  => [
+                'search' => $search,
+                'statusFilter' => 'archived',
+                'sort'   => $sort,
+            ],
+            'archivedView' => true,
         ]);
     }
 
@@ -103,6 +163,39 @@ class ProjectController extends Controller
             'summary'          => $project->computeSummary(),
             'userRole'         => $userRole,
         ]);
+    }
+
+    // ============================================================
+    // ARCHIVE PROJECT (COORDINATOR ONLY)
+    // ============================================================
+    public function archive(Project $project)
+    {
+        $this->ensureProjectMembership($project);
+
+        if (!$project->isCoordinatorFor($this->userId())) {
+            abort(403);
+        }
+
+        $project->update([
+            'is_archived' => true,
+        ]);
+
+        return back()->with('success', 'Projeto arquivado.');
+    }
+
+    public function unarchive(Project $project)
+    {
+        $this->ensureProjectMembership($project);
+
+        if (!$project->isCoordinatorFor($this->userId())) {
+            abort(403);
+        }
+
+        $project->update([
+            'is_archived' => false,
+        ]);
+
+        return back()->with('success', 'Projeto desarquivado.');
     }
 
 

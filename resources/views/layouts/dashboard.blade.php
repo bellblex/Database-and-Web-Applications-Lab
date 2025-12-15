@@ -37,8 +37,8 @@
     <body class="bg-atlas-50 text-slate-900 antialiased">
         <div class="min-h-screen">   {{-- Global flash message --}}
         @if (session('success'))
-            <div class="px-4 pt-4 sm:px-8 lg:px-12">
-                <div class="mb-4 flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm">
+            <div class="fixed inset-x-0 top-4 z-50 flex justify-center px-4 sm:px-8 pointer-events-none">
+                <div class="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-sm w-full max-w-4xl pointer-events-auto">
                     <div class="flex items-center gap-2">
                         <i class="bi bi-check-circle-fill text-emerald-600"></i>
                         <span>{{ session('success') }}</span>

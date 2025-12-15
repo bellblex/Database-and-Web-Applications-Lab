@@ -63,6 +63,16 @@ class Project extends BaseModel
         );
     }
 
+    public function scopeActive($query)
+    {
+        return $query->where('is_archived', false);
+    }
+
+    public function scopeArchived($query)
+    {
+        return $query->where('is_archived', true);
+    }
+
     // -------------------------------------------------------------
     // HELPERS
     // -------------------------------------------------------------
@@ -172,4 +182,3 @@ class Project extends BaseModel
         ]);
     }
 }
-
