@@ -55,7 +55,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-
+    Route::post('/admin/users/create', [AdminDashboardController::class, 'createNewUser'])->name('admin.users.create');
     // Projects
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');

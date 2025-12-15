@@ -132,7 +132,14 @@ document.addEventListener('DOMContentLoaded', () => {
         lockScroll:true
     })
     );
-    
+    safeInit('Admin New Account Modal', () =>
+        setupModal({
+        modalId: 'admin_new_account_modal',
+        openSelector: '[data-open-modal="addNewAccount"]',
+        closeSelector: '[data-close-modal]'
+    })
+    );
+
 
 
     safeInit('Profile modal', setupProfileModal);

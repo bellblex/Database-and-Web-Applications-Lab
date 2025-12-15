@@ -114,6 +114,10 @@ public function destroy()
     DB::transaction(function () use ($user) {
         DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
     });
+    //without this we would enter in the anonymus account
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
 
     return redirect()->route('home')
                      ->with('status', 'Conta eliminada com sucesso');
