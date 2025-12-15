@@ -7,10 +7,14 @@ use Illuminate\Http\Request;
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Session;
+use App\Models\Project;
+use Illuminate\Support\Arr;
 
 use Illuminate\View\View;
 
 use App\Models\User;
+use App\Models\RegularUser;
 
 class RegisterController extends Controller
 {
@@ -42,12 +46,16 @@ class RegisterController extends Controller
             'password' => 'required|min:8|confirmed'
         ]);
 
-        // Create the new user.
-        User::create([
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-        ]);
+        // Create the new user with regular profile in a transaction.
+        $user = \DB::transaction(function () use ($request) {
+            $u = User::create([
+                'username' => $request->username,
+                'email' => $request->email,
+                'password' => Hash::make($request->password)
+            ]);
+            RegularUser::create(['user_id' => $u->user_id]);
+            return $u;
+        });
 
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');
@@ -55,6 +63,30 @@ class RegisterController extends Controller
 
         // Regenerate session for security (protection against session fixation).
         $request->session()->regenerate();
+
+        // If came from an invite, attach user to project
+        $invite = Session::get('pending_project_invite');
+        $requestInvite = [
+            'project_id' => $request->input('invite_project'),
+            'email'      => $request->input('invite_email'),
+        ];
+        $mergedInvite = $invite ?: $requestInvite;
+
+        if ($mergedInvite && ($mergedInvite['email'] ?? null) === $user->email) {
+            $projectId = Arr::get($mergedInvite, 'project_id');
+            if ($projectId) {
+                $project = Project::find($projectId);
+                if ($project && !$project->hasMember($user->user_id)) {
+                    $project->users()->syncWithoutDetaching([
+                        $user->user_id => [
+                            'user_role' => 'normal',
+                            'is_favorite' => false,
+                        ]
+                    ]);
+                }
+            }
+        }
+        Session::forget('pending_project_invite');
 
         // Redirect to cards page with a success message.
         return redirect()->route('dashboard')

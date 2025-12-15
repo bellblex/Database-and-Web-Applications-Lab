@@ -159,8 +159,24 @@ class AdminDashboardController extends Controller
         }
 
         DB::transaction(function () use ($user) {
-            // Anonymize data to keep FK integrity and prevent reuse
-            DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
+            // Manually anonymize to avoid duplicate email constraint from procedure
+            DB::table('commentary')->where('user_id', $user->user_id)->update(['user_id' => null]);
+            DB::table('thread')->where('user_id', $user->user_id)->update([
+                'user_id' => null,
+                'message_' => '[removed]',
+            ]);
+            DB::table('task')
+                ->where(function ($q) use ($user) {
+                    $q->where('task_responsible_id', $user->user_id)
+                      ->orWhere('assignee_id', $user->user_id);
+                })
+                ->update([
+                    'task_responsible_id' => null,
+                    'assignee_id' => null,
+                ]);
+
+            // Remove project memberships
+            $user->projects()->detach();
 
             // Remove block history for this user
             $user->blockEntries()->delete();
@@ -168,8 +184,11 @@ class AdminDashboardController extends Controller
             // Remove admin record if any stray exists
             $user->removeAdmin();
 
-            // Set a random password to disable login attempts on anonymized account
+            // Force unique email/username to avoid collisions on repeated deletes
+            $uniqueSuffix = '-deleted-' . $user->user_id . '-' . now()->timestamp;
             $user->update([
+                'email'    => 'anonymous+' . $user->user_id . '@example.invalid',
+                'username' => 'Anonymous' . $uniqueSuffix,
                 'password' => Hash::make(Str::random(40)),
             ]);
         });
