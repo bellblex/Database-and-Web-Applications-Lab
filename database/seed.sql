@@ -19,8 +19,9 @@ CREATE TABLE users (
    user_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
    email TEXT NOT NULL UNIQUE,
    username TEXT NOT NULL,
-   password TEXT NOT NULL,
-   created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE)
+   password TEXT ,
+   created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+   google_id VARCHAR
 );
 
 CREATE TABLE regular_user (

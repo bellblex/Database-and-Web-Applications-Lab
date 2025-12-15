@@ -13,8 +13,8 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\NotificationController;
 
 
-
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
@@ -48,7 +48,13 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
-
+// ---------------------------------------------
+// Google
+// ---------------------------------------------
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+});
 
 // ---------------------------------------------
 // Authenticated

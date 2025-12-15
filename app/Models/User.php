@@ -14,7 +14,7 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
     public $timestamps  = false;
 
-    protected $fillable = ['username', 'email', 'password'];
+    protected $fillable = ['username', 'email', 'password','google_id'];
     protected $hidden = ['password'];
 
     protected function casts(): array

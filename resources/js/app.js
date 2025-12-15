@@ -126,8 +126,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     safeInit('Delete User', () =>
     setupModal({
-        modalId:'profile_delete_confirmation_modal',
-        openSelector: '[data-open-modal="profile_delete_confirmation"]',
+        modalId:'profile_delete_confirmation',
+        openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
         closeSelector: "[data-close-modal]",
         lockScroll:true
     })

@@ -41,8 +41,8 @@
         <div>
             <div class="flex items-center justify-between">
                 <label for="password" class="text-sm font-semibold text-slate-900">Password</label>
-                <a href="{{ route('register') }}" class="text-sm font-semibold text-indigo-700 hover:text-indigo-900">Criar conta</a>
-            </div>
+<!--                 <a href="{{ route('register') }}" class="text-sm font-semibold text-indigo-700 hover:text-indigo-900">Criar conta</a>
+ -->            </div>
             <input
                 id="password"
                 name="password"
@@ -61,6 +61,7 @@
             @enderror
         </div>
 
+
         <label class="flex items-center gap-2 text-sm text-slate-700">
             <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-200">
             Manter sessão iniciada
@@ -69,7 +70,10 @@
         <button type="submit" class="w-full rounded-full bg-gradient-to-r from-indigo-600 to-rose-500 px-6 py-3 text-base font-semibold text-white transition hover:from-indigo-500 hover:to-rose-400">
             Entrar no Atlas
         </button>
-
+                <a href="{{ route('google-auth') }}" 
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-medium hover:bg-gray-50">
+            <span>Entrar com o Google</span>
+        </a><!--Meter a logo-->
         @if (session('status'))
             <p class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
                 {{ session('status') }}
