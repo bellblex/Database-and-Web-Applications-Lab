@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\Request;
 
+
 class TaskController extends Controller
 {
     // ============================================================
@@ -79,6 +80,7 @@ class TaskController extends Controller
     {
         $this->ensureProjectMembership($project);
 
+        //$this->authorize('create',$project);
         $role = $project->roleOf($this->userId());
 
         // ------------------------------
@@ -89,12 +91,7 @@ class TaskController extends Controller
             'description' => ['required', 'string', 'max:256'],
             'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
             'due_at'      => ['required', 'date'],
-
-            // Only coordinator chooses responsible & assignee
-            'responsible' => $role === 'coordinator'
-                                ? ['required', 'email']
-                                : ['nullable'],
-
+            'responsible' => $role === 'coordinator' ? ['required', 'email'] : ['nullable', 'email'],
             'assignee'    => ['nullable', 'email'],
         ]);
 
@@ -112,7 +109,6 @@ class TaskController extends Controller
                 ]);
             }
         } else {
-            // Normal users become the responsible automatically
             $responsibleId = $this->userId();
             $assigneeId = null;
         }
@@ -145,9 +141,10 @@ class TaskController extends Controller
 
         $user = $this->user();
 
-        if (!$task->canBeEditedBy($user)) {
+ /*        if (!$task->canBeEditedBy($user)) {
             abort(403);
-        }
+        } */
+       $this->authorize('update',$task);
 
         // Quick status update
         if ($request->has('status') && !$request->has('name')) {
@@ -211,12 +208,12 @@ class TaskController extends Controller
     {
         $this->ensureProjectMembership($task->project);
 
-        if (!$task->canBeDeletedBy($this->user())) {
+  /*       if (!$task->canBeDeletedBy($this->user())) {
             abort(403, 'Acess denied. No permission');
-        }
+        } */
+       $this->authorize('delete',$task);
 
         $project = $task->project;
-
         $task->delete();
 
         return redirect()

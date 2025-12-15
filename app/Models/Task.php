@@ -60,21 +60,21 @@ class Task extends BaseModel
         return $project?->roleOf($userId);
     }
 
-    public function canBeEditedBy($user): bool
+/*     public function canBeEditedBy($user): bool
     {
         $role = $this->roleOf($user->user_id);
 
         return $role === 'coordinator'
             || $this->task_responsible_id == $user->user_id;
-    }
+    } */
 
-    public function canBeDeletedBy($user)
+/*     public function canBeDeletedBy($user)
     {
         $role = $this->roleOf($user->user_id);
 
         return $role === 'coordinator'
             || $this->task_responsible_id == $user->user_id;
-    }
+    } */
     // -------------------------------------------------------------
     // SCOPES
     // -------------------------------------------------------------
@@ -134,7 +134,7 @@ class Task extends BaseModel
                 $query->orderBy('due_at', $direction),
         };
     }
-
+   
     // -------------------------------------------------------------
     // DATA FOR UI
     // -------------------------------------------------------------
