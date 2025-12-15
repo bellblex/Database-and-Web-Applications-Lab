@@ -730,14 +730,16 @@ $$;
 CREATE OR REPLACE PROCEDURE proc_anonymize_user(p_user_id INT)
 LANGUAGE plpgsql
 AS $$
+DECLARE
+  anonymous_email TEXT;
 BEGIN
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-
+    anonymous_email := 'anonymous' || p_user_id ||'@anonymous.com';
     -- Anonymize the user
     UPDATE users
     SET
         username = 'Anonymous',
-        email = 'anonymous@anonymous.com'
+        email = anonymous_email
     WHERE user_id = p_user_id;
 
     -- Anonymize user's comments

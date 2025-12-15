@@ -28,7 +28,7 @@ class MailModel extends Mailable
     {
         return new Envelope(
             from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
-            subject: 'LBAW Tutorial 01 - Send Email',
+            subject: 'Recover your Atlas account',
         );
 
     }

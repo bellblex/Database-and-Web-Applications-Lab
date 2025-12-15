@@ -41,6 +41,8 @@
         <div>
             <div class="flex items-center justify-between">
                 <label for="password" class="text-sm font-semibold text-slate-900">Password</label>
+ <a href="{{ route('register') }}" class="font-semibold text-indigo-700 hover:text-indigo-900  text-sm">Esqueci-me da password</a>
+    
 <!--                 <a href="{{ route('register') }}" class="text-sm font-semibold text-indigo-700 hover:text-indigo-900">Criar conta</a>
  -->            </div>
             <input
@@ -84,4 +86,5 @@
     <p class="mt-6 text-center text-sm text-slate-600">
         Ainda não tens acesso? <a href="{{ route('register') }}" class="font-semibold text-indigo-700 hover:text-indigo-900">Cria uma conta gratuita</a>
     </p>
+
 @endsection

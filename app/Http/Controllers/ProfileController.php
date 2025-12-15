@@ -47,7 +47,7 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = $this->user();
-        $user->authorize('update',$user);
+        $this->authorize('update',$user);
         $profile = $user->regularProfile ?? new RegularUser(['user_id' => $user->user_id]);
 
         // -----------------------------
