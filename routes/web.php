@@ -104,6 +104,7 @@ Route::middleware('auth')->group(function () {
     // Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile',[ProfileController::class,'destroy'])->name('profile.destroy');
 
     //searches
     Route::get('/search', SearchController::class)->name('search');

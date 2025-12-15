@@ -9,7 +9,7 @@ export function setupUsersPage() {
     const modalCancel = document.getElementById('modalCancel');
     const modalIsAdmin = document.getElementById('modalIsAdmin');
 
-    if (!searchInput || !modal || tableRows.length === 0 || !modalIsAdmin) return;
+    //if (!searchInput || !modal || tableRows.length === 0 || !modalIsAdmin) return;
 
     let selectedUserId = null;
 
