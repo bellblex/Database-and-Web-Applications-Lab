@@ -59,7 +59,7 @@
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">
                                 <span class="{{ $user['is_admin'] ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600' }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
-                                    {{ $user['is_admin'] ? 'Yes' : 'No' }}
+                                    {{ $user['is_admin'] ? 'Sim' : 'Não' }}
                                 </span>
                             </td>
                         </tr>

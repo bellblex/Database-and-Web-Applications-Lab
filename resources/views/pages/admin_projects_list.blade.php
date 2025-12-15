@@ -12,7 +12,7 @@
         {{-- Header --}}
         <div class="mb-6">
             <h1 class="text-3xl font-semibold text-slate-900">
-                Gestão de Projetos
+                Projetos
             </h1>
         </div>
 
@@ -25,7 +25,7 @@
                 </h2>
 
                 <input type="text"
-                       placeholder="Pesquisar projetos..."
+                       placeholder="//Todo"
                        class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
             </div>
 
@@ -35,14 +35,16 @@
                         <tr>
                             <th class="px-6 py-3 text-left">Nome</th>
                             <th class="px-6 py-3 text-left">Descrição</th>
-                            <th class="px-6 py-3 text-left">Membros</th>
+                            <th class="px-6 py-3 text-left">Coordenador</th>
+                            <th class="px-6 py-3 text-left">Nº de membros</th>
                             <th class="px-6 py-3 text-left">Criado em</th>
+                            <th class="px-6 py-3 text-left">Suspenso?</th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($projects as $project)
-                            <tr class="cursor-pointer hover:bg-slate-50"
-                                onclick="window.location='{{ route('admin.projects.show', $project['id']) }}'">
+                            <tr class="cursor-pointer hover:bg-slate-50" >
+                                <!-- Meter isto = onclick="window.location='{{ route('admin.projects.show', $project['id']) }}'"   -->
                                 <td class="px-6 py-4 font-medium">
                                     {{ $project['name'] }}
                                 </td>
@@ -50,10 +52,17 @@
                                     {{ $project['description'] }}
                                 </td>
                                 <td class="px-6 py-4">
-                                    {{ $project['members'] }}
+                                    {{ $project['coordinator'] }}
                                 </td>
                                 <td class="px-6 py-4">
+                                    {{ $project['members'] }}
+                                </td>
+
+                                <td class="px-6 py-4">
                                     {{ $project['created_at'] }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    //TODO
                                 </td>
                             </tr>
                         @empty

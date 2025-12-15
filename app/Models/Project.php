@@ -31,7 +31,10 @@ class Project extends BaseModel
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
-
+    public function getCoordinator(){
+          return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
+            ->withPivot('user_role')->where('user_role','coordinator')->first()->username;
+    }
     /** All tasks for this project */
     public function tasks()
     {
