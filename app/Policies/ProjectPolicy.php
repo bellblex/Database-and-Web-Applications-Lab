@@ -10,12 +10,12 @@ class ProjectPolicy
 {
     /**
      * Determine whether the user can view any models.
-     * To fix
+     * //Todo :see if this makes sense
      */
 
     public function viewAny(User $user): bool
     {
-        return true;
+        return $user->isAdmin();
     }
 
     /**
@@ -25,12 +25,14 @@ class ProjectPolicy
     {
         if($user->isAdmin()) {return true;}
 
-        return  $project->members() ->where('user_id', $user->user_id)->exists();
+        return  $project->users() ->where('users.user_id', $user->user_id)->exists();
     }
 
     /**
      * Determine whether the user can create models.
+     * //TODO: he should be logged
      */
+
     public function create(User $user): bool
     {
         return true;
@@ -42,7 +44,7 @@ class ProjectPolicy
     public function update(User $user, Project $project): bool
     {
         if ($user->isAdmin()) {return true; }
-        return $project->owner_id === $user->user_id;
+        return $project->getCoordinator()->user_id === $user->user_id;
     }
 
     /**
