@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 use App\Models\User;
-
 class RegisterController extends Controller
 {
     /**
@@ -43,11 +42,12 @@ class RegisterController extends Controller
         ]);
 
         // Create the new user.
-        User::create([
+        $user=User::create([
             'username' => $request->username,
             'email' => $request->email,
             'password' => Hash::make($request->password)
         ]);
+        $user->makeRegularUser();
 
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');
@@ -58,6 +58,6 @@ class RegisterController extends Controller
 
         // Redirect to cards page with a success message.
         return redirect()->route('dashboard')
-            ->withSuccess('You have successfully registered & logged in!');
+            ->withSuccess('Login com sucesso');
     }
 }

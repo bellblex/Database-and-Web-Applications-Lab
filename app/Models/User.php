@@ -118,7 +118,10 @@ class User extends Authenticatable
     {
         return Admin::firstOrCreate(['user_id' => $this->user_id]);
     }
-
+    public function makeRegularUser()
+    {
+        return RegularUser::firstOrCreate(['user_id' => $this->user_id]);
+    }
     public function removeAdmin()
     {
         return Admin::where('user_id', $this->user_id)->delete();
