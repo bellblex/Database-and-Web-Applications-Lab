@@ -113,28 +113,16 @@ class TaskController extends Controller
         // ------------------------------
         // CREATE TASK
         // ------------------------------
-        Task::create([
-            ...$data,
-            'status'               => 'Untouched',
-            'effort'               => 'Medium',
-            'nr_comment'           => 0,
-            'created_at'           => now(),
-            'project_id'           => $project->project_id,
-            'task_responsible_id'  => $responsibleId,
-            'assignee_id'          => $assigneeId,
-        ]);
-        
-        $task = Task::create([
+    $task = Task::create([
         ...$data,
-        'status'               => 'Untouched',
-        'effort'               => 'Medium',
-        'nr_comment'           => 0,
-        'created_at'           => now(),
-        'project_id'           => $project->project_id,
-        'task_responsible_id'  => $responsibleId,
-        'assignee_id'          => $assigneeId,
+        'status'              => 'Untouched',
+        'effort'              => 'Medium',
+        'nr_comment'          => 0,
+        'created_at'          => now(),
+        'project_id'          => $project->project_id,
+        'task_responsible_id' => $responsibleId,
+        'assignee_id'         => $assigneeId,
     ]);
-
     if ($assigneeId) {
         $notification = \App\Models\Notification::create([
             'title'       => 'Task Assigned',
@@ -233,6 +221,9 @@ class TaskController extends Controller
                 'created_at'  => now(),
                 'receiver_id' => $task->assignee_id,
                 'is_read'     => false,
+                'type'        => 'task_assigned',
+                'task_id'     => $task->task_id,
+                'project_id'  => $task->project_id,
             ]);
 
             event(new \App\Events\NotificationEvent($notification));
