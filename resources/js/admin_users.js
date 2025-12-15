@@ -16,6 +16,7 @@ export function setupUsersPage() {
     // ===============================
     // SEARCH FILTER
     // ===============================
+    //
     searchInput.addEventListener('input', function () {
         const query = this.value.toLowerCase();
 

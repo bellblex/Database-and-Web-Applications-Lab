@@ -10,10 +10,12 @@ class ProjectPolicy
 {
     /**
      * Determine whether the user can view any models.
+     * To fix
      */
+
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,7 +23,9 @@ class ProjectPolicy
      */
     public function view(User $user, Project $project): bool
     {
-        return false;
+        if($user->isAdmin()) {return true;}
+
+        return  $project->members() ->where('user_id', $user->user_id)->exists();
     }
 
     /**
@@ -29,7 +33,7 @@ class ProjectPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,11 +41,13 @@ class ProjectPolicy
      */
     public function update(User $user, Project $project): bool
     {
-        return false;
+        if ($user->isAdmin()) {return true; }
+        return $project->owner_id === $user->user_id;
     }
 
     /**
      * Determine whether the user can delete the model.
+     * //TODO
      */
     public function delete(User $user, Project $project): bool
     {

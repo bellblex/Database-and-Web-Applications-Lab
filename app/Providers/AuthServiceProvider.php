@@ -15,6 +15,7 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         Task::class => TaskPolicy::class,
         User::class=>UserPolicy::class,
+        Project::class=>ProjectPolicy::class
     ];
 
     /**

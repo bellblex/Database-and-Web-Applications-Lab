@@ -1,32 +1,24 @@
 <?php
-
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
-use App\Models\Admin;
 use App\Models\Project;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\RegularUser;
-
 
 class AdminDashboardController extends Controller
 {
     public function __invoke()
     {
-        $user = $this->user();
+        $user = auth()->user();
 
-        // -----------------------------
-        // STATISTICS USING ELOQUENT
-        // -----------------------------
         $stats = [
             'total_projects' => Project::count(),
             'total_users'    => User::count(),
         ];
 
-        // -----------------------------
-        // USER LIST WITH ADMIN FLAG
-        // -----------------------------
         $users = User::with('adminEntry')
             ->orderBy('username')
             ->get()
@@ -45,67 +37,5 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    public function createNewUser(Request $request){
-    $info = $request->validate([
-        'username' => 'required|string|max:250|unique:users,username',
-        'email'    => 'required|email|max:250|unique:users,email',
-        'password' => 'required|min:8',
-        'isAdmin'  => 'nullable'
-    ]);
-
-    $user = new User([
-        'username' => $info['username'],
-        'email'    => $info['email'],
-        'password' => Hash::make($info['password']),
-    ]);
-    $user->save(); // ensures user_id exists
-
-
-    if ($request->boolean('isAdmin')) {
-        // Make sure makeAdmin uses existing user_id
-        $user->makeAdmin();
-    } else {
-        RegularUser::create([
-            'user_id'     => $user->user_id,
-            'profile_pic' => null,//We could add a pfp maybe
-        ]);
-    }
-
-    return redirect()->back()->with('success', 'Conta criada.');
-}
-
-
-    // ============================================================
-    // UPDATE USER (USERNAME, EMAIL, ADMIN ROLE)
-    // ============================================================
-    public function update(Request $request)
-    {
-        $admin = $this->user();
-
-        $user = User::findOrFail($request->id);
-
-        // -----------------------------
-        // UPDATE BASIC USER FIELDS
-        // -----------------------------
-        $user->update([
-            'username' => $request->username,
-            'email'    => $request->email,
-        ]);
-
-        // -----------------------------
-        // UPDATE ADMIN ROLE USING ELOQUENT
-        // -----------------------------
-        $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
-
-        if ($requestedAdmin) {
-            $user->makeAdmin();
-        } else {
-            $user->removeAdmin();
-        }
-        
-        return response()->json([
-            'success'  => true,
-            'is_admin' => $user->isAdmin(),
-        ]);
-    }
+    // ... rest of the methods
 }

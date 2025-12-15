@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Broadcast;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
@@ -16,7 +17,9 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminProjectController;
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
 
@@ -52,7 +55,10 @@ Route::controller(RegisterController::class)->group(function () {
 // ---------------------------------------------
 Route::middleware('auth')->group(function () {
     //Admin 
-    Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
+    Route::get('/admin/dashboard', [AdminDashboardController::class,'__invoke'])->name('admin.dashboard');
+    Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
+    Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
+
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/admin/users/create', [AdminDashboardController::class, 'createNewUser'])->name('admin.users.create');
