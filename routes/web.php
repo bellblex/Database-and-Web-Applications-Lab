@@ -21,6 +21,8 @@ use App\Http\Controllers\Auth\LogoutController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminProjectController;
 
+
+
 Broadcast::routes(['middleware' => ['web', 'auth']]);
 
 // ---------------------------------------------
@@ -30,6 +32,13 @@ Route::get('/', HomeController::class)->name('home');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/contact', 'pages.contact')->name('contact');
+
+
+// ---------------------------------------------
+// Emails
+// ---------------------------------------------
+
+Route::post('/send', [MailController::class, 'send']);
 
 
 // ---------------------------------------------
