@@ -11,26 +11,151 @@
         window.deleteUserRouteTemplate = "{{ route('admin.users.destroy', ['user' => '__USER__']) }}";
         window.csrfToken = "{{ csrf_token() }}";
     </script>
-          @include('partials.admin.admin_sidebar', ['user' => $user])
+          @include('partials.admin.admin_sidebar', ['user' => $user, 'activeAdminTab' => $activeTab])
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
         {{-- Page Header --}}
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
-            <h1 class="mt-1 text-3xl font-semibold text-slate-900">Painel de Administração</h1>
+            <div>
+                <h1 class="mt-1 text-3xl font-semibold text-slate-900">Painel de Administração</h1>
+                <p class="text-sm text-slate-500">Monitoriza projetos e utilizadores a partir deste painel.</p>
+            </div>
+            <div class="rounded-full border border-slate-200 bg-slate-50 p-1 inline-flex gap-1">
+                <a href="{{ route('admin.dashboard', ['tab' => 'projects']) }}"
+                   class="rounded-full px-4 py-2 text-sm font-semibold transition
+                        {{ $activeTab === 'projects'
+                            ? 'bg-white text-atlas-600 shadow'
+                            : 'text-slate-500 hover:text-slate-800' }}">
+                    Projetos
+                </a>
+                <a href="{{ route('admin.dashboard', ['tab' => 'users']) }}"
+                   class="rounded-full px-4 py-2 text-sm font-semibold transition
+                        {{ $activeTab === 'users'
+                            ? 'bg-white text-atlas-600 shadow'
+                            : 'text-slate-500 hover:text-slate-800' }}">
+                    Utilizadores
+                </a>
+            </div>
         </div>
 
-        {{-- Estatiscticas --}}
-   
-        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+        @php
+            $taskCompletionRate = $stats['total_tasks'] > 0
+                ? round(($stats['completed_tasks'] / $stats['total_tasks']) * 100)
+                : 0;
+            $blockedRate = $stats['total_users'] > 0
+                ? round(($stats['blocked_users'] / $stats['total_users']) * 100)
+                : 0;
+        @endphp
+
+        {{-- Estatísticas principais --}}
+        <section class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 mb-8">
             <div class="rounded-2xl border border-slate-200 bg-white p-5">
-                <p class="text-sm text-slate-500">Número de projetos</p>
+                <p class="text-xs font-semibold uppercase text-slate-500">Projetos totais</p>
                 <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['total_projects'] }}</p>
+                <p class="text-xs text-slate-500 mt-1">{{ $stats['active_projects'] }} ativos</p>
             </div>
             <div class="rounded-2xl border border-slate-200 bg-white p-5">
-                <p class="text-sm text-slate-500">Número de utilizadores</p>
+                <p class="text-xs font-semibold uppercase text-slate-500">Projetos ativos</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['active_projects'] }}</p>
+                <p class="text-xs text-slate-500 mt-1">{{ $stats['archived_projects'] }} arquivados</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <p class="text-xs font-semibold uppercase text-slate-500">Utilizadores</p>
                 <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['total_users'] }}</p>
+                <p class="text-xs text-slate-500 mt-1">{{ $stats['admin_users'] }} administradores</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <p class="text-xs font-semibold uppercase text-slate-500">Utilizadores bloqueados</p>
+                <p class="mt-3 text-3xl font-semibold text-rose-600">{{ $stats['blocked_users'] }}</p>
+                <div class="mt-2">
+                    <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span>{{ $blockedRate }}%</span>
+                        <span>da base</span>
+                    </div>
+                    <div class="mt-1 h-2 rounded-full bg-rose-100">
+                        <div class="h-2 rounded-full bg-rose-500" style="width: {{ $blockedRate }}%"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <p class="text-xs font-semibold uppercase text-slate-500">Tarefas registadas</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $stats['total_tasks'] }}</p>
+                <p class="text-xs text-slate-500 mt-1">{{ $stats['completed_tasks'] }} concluídas</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-white p-5">
+                <p class="text-xs font-semibold uppercase text-slate-500">Conclusão global</p>
+                <p class="mt-3 text-3xl font-semibold text-slate-900">{{ $taskCompletionRate }}%</p>
+                <div class="mt-2 h-2 rounded-full bg-slate-100">
+                    <div class="h-2 rounded-full bg-emerald-500" style="width: {{ $taskCompletionRate }}%"></div>
+                </div>
             </div>
         </section>
 
+        @if ($activeTab === 'projects')
+        {{-- Tabela de projetos--}}
+        <section id="admin-projects-panel" class="rounded-2xl border border-slate-200 bg-white mb-8">
+            <div class="flex justify-between px-6 py-4 border-b border-slate-100">
+                <h2 class="text-xl font-semibold text-slate-900">Projetos</h2>
+                <span class="text-sm text-slate-500">{{ count($projects ?? []) }} registos</span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-100 text-sm">
+                    <thead class="bg-slate-50 text-slate-500 uppercase text-xs tracking-wide">
+                        <tr>
+                            <th class="px-6 py-3 text-left">Nome</th>
+                            <th class="px-6 py-3 text-left">Estado</th>
+                            <th class="px-6 py-3 text-left">Progresso</th>
+                            <th class="px-6 py-3 text-left">Equipa</th>
+                            <th class="px-6 py-3 text-left">Criado em</th>
+                            <th class="px-6 py-3 text-left">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($projects as $project)
+                        @php
+                            $statusClass = match($project['status']) {
+                                'Completed' => 'bg-emerald-50 text-emerald-600',
+                                'In Progress' => 'bg-amber-50 text-amber-600',
+                                default => 'bg-slate-100 text-slate-600',
+                            };
+                        @endphp
+                        <tr class="border-b border-slate-50">
+                            <td class="px-6 py-4 font-medium text-slate-900">{{ $project['name'] }}</td>
+                            <td class="px-6 py-4">
+                                <span class="{{ $statusClass }} inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold">
+                                    {{ $project['status'] }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4">
+                                <div class="space-y-1">
+                                    <div class="flex items-center justify-between text-xs text-slate-500">
+                                        <span>{{ $project['progress'] }}%</span>
+                                        <span>{{ $project['is_archived'] ? 'Arquivado' : 'Ativo' }}</span>
+                                    </div>
+                                    <div class="h-2 rounded-full bg-slate-100">
+                                        <div class="h-2 rounded-full bg-atlas-500" style="width: {{ $project['progress'] }}%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">{{ $project['members'] }}</td>
+                            <td class="px-6 py-4 text-slate-500">{{ $project['created_at'] }}</td>
+                            <td class="px-6 py-4">
+                                <a href="{{ route('admin.projects.show', $project['id']) }}"
+                                   class="rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-atlas-200 hover:bg-atlas-50 hover:text-atlas-600">
+                                    Ver detalhes
+                                </a>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-8 text-center text-slate-500">Sem projetos registrados.</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        @else
         {{-- Tabela de users--}}
         <section class="rounded-2xl border border-slate-200 bg-white">
             <div class="flex justify-between px-6 py-4 border-b border-slate-100">
@@ -47,12 +172,12 @@
                             <th class="px-6 py-3 text-left">Email</th>
                             <th class="px-6 py-3 text-left">Admin</th>
                             <th class="px-6 py-3 text-left">Estado</th>
+                            <th class="px-6 py-3 text-left">Ações</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($users as $user)
                       <tr class="user-row cursor-pointer"
-                            data-open-modal="admin-modal"
                             data-id="{{ $user['id'] }}"
                             data-username="{{ $user['username'] }}"
                             data-email="{{ $user['email'] }}"
@@ -71,20 +196,27 @@
                                     {{ $user['blocked'] ? 'Blocked' : 'Active' }}
                                 </span>
                             </td>
+                            <td class="px-6 py-4">
+                                <button type="button"
+                                        class="edit-user-btn rounded-xl border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 transition hover:border-atlas-200 hover:bg-atlas-50 hover:text-atlas-600"
+                                        data-open-modal="admin-user-modal">
+                                    Editar
+                                </button>
+                            </td>
                         </tr>
                         @endforeach
                         @if(empty($users))
                         <tr>
-                            <td colspan="4" class="px-6 py-8 text-center text-slate-500">No users found.</td>
+                            <td colspan="5" class="px-6 py-8 text-center text-slate-500">No users found.</td>
                         </tr>
                         @endif
                     </tbody>
                 </table>
             </div>
         </section>
-
         {{-- "form"  para editar users --}}
-       @include('partials.modals.admin_user_modal')
+       @includeWhen($activeTab === 'users', 'partials.modals.admin_user_modal')
+        @endif
 
     </main>
 </div>
