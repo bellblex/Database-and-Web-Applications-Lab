@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use App\Models\User;
 
 class LoginController extends Controller
 {
@@ -41,6 +42,16 @@ class LoginController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
         ]);
+
+        // Blocked accounts cannot log in
+        $user = User::with('latestBlock')->where('email', $credentials['email'])->first();
+        if ($user && $user->isBlocked()) {
+            return back()->withErrors([
+                'email' => $user->activeBlockReason()
+                    ? 'A sua conta está bloqueada: ' . $user->activeBlockReason()
+                    : 'A sua conta está bloqueada.',
+            ])->onlyInput('email');
+        }
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
             $request->session()->regenerate();

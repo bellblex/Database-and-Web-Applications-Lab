@@ -8,10 +8,32 @@ export function setupUsersPage() {
     const modalSave = document.getElementById('modalSave');
     const modalCancel = document.getElementById('modalCancel');
     const modalIsAdmin = document.getElementById('modalIsAdmin');
+    const modalBlockStatus = document.getElementById('modalBlockStatus');
+    const modalBlockReason = document.getElementById('modalBlockReason');
+    const modalBlockBtn = document.getElementById('modalBlock');
+    const modalUnblockBtn = document.getElementById('modalUnblock');
+    const modalDeleteBtn = document.getElementById('modalDelete');
 
-    if (!searchInput || !modal || tableRows.length === 0 || !modalIsAdmin) return;
+    if (!searchInput || tableRows.length === 0 || !modalIsAdmin || !modalBlockStatus || !modalBlockReason || !modalBlockBtn || !modalUnblockBtn || !modalDeleteBtn) {
+        console.warn('[admin_users] Required DOM elements not found, skipping setup.');
+        return;
+    }
 
     let selectedUserId = null;
+    let selectedRow = null;
+
+    const buildRoute = (template, userId) => template.replace('__USER__', userId);
+
+    const updateBlockUI = (blocked, reason) => {
+        modalBlockStatus.textContent = blocked ? 'Blocked' : 'Active';
+        modalBlockStatus.className = blocked
+            ? 'inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-rose-50 text-rose-600'
+            : 'inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-emerald-50 text-emerald-600';
+
+        modalBlockReason.value = reason || '';
+        modalBlockBtn.disabled = blocked;
+        modalUnblockBtn.disabled = !blocked;
+    };
 
     // ===============================
     // SEARCH FILTER
@@ -34,10 +56,12 @@ export function setupUsersPage() {
     tableRows.forEach(row => {
         row.addEventListener('click', () => {
             selectedUserId = row.dataset.id;
+            selectedRow = row;
 
             modalUsername.value = row.dataset.username;
             modalEmail.value = row.dataset.email;
             modalIsAdmin.checked = row.dataset.isAdmin === '1';
+            updateBlockUI(row.dataset.blocked === '1', row.dataset.blockReason);
 
             // use the generic modal system
             if (window.open_admin_user_modal) {
@@ -106,5 +130,121 @@ export function setupUsersPage() {
             }
         })
         .catch(console.error);
+    });
+
+    // ===============================
+    // BLOCK USER
+    // ===============================
+    modalBlockBtn.addEventListener('click', () => {
+        if (!selectedUserId) return;
+        const reason = modalBlockReason.value.trim();
+        if (!reason) {
+            alert('Indica a razão do bloqueio.');
+            return;
+        }
+        if (!window.blockUserRouteTemplate) {
+            alert('Rota de bloqueio não definida.');
+            return;
+        }
+
+        fetch(buildRoute(window.blockUserRouteTemplate, selectedUserId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken
+            },
+            body: JSON.stringify({ reason })
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message || 'Não foi possível bloquear o utilizador.');
+                    return;
+                }
+                updateBlockUI(true, res.block_reason);
+
+                if (selectedRow) {
+                    selectedRow.dataset.blocked = '1';
+                    selectedRow.dataset.blockReason = res.block_reason || '';
+                    const badge = selectedRow.cells[3]?.querySelector('span');
+                    if (badge) {
+                        badge.textContent = 'Blocked';
+                        badge.className = 'bg-rose-50 text-rose-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
+                    }
+                }
+            })
+            .catch(console.error);
+    });
+
+    // ===============================
+    // UNBLOCK USER
+    // ===============================
+    modalUnblockBtn.addEventListener('click', () => {
+        if (!selectedUserId) return;
+        if (!window.unblockUserRouteTemplate) {
+            alert('Rota de desbloqueio não definida.');
+            return;
+        }
+
+        fetch(buildRoute(window.unblockUserRouteTemplate, selectedUserId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken
+            }
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message || 'Não foi possível desbloquear o utilizador.');
+                    return;
+                }
+                updateBlockUI(false, null);
+
+                if (selectedRow) {
+                    selectedRow.dataset.blocked = '0';
+                    selectedRow.dataset.blockReason = '';
+                    const badge = selectedRow.cells[3]?.querySelector('span');
+                    if (badge) {
+                        badge.textContent = 'Active';
+                        badge.className = 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
+                    }
+                }
+            })
+            .catch(console.error);
+    });
+
+    // ===============================
+    // DELETE USER
+    // ===============================
+    modalDeleteBtn.addEventListener('click', () => {
+        if (!selectedUserId) return;
+        if (!window.deleteUserRouteTemplate) {
+            alert('Rota de eliminação não definida.');
+            return;
+        }
+        const proceed = confirm('Tens a certeza que queres eliminar este utilizador?');
+        if (!proceed) return;
+
+        fetch(buildRoute(window.deleteUserRouteTemplate, selectedUserId), {
+            method: 'DELETE',
+            headers: {
+                'X-CSRF-TOKEN': window.csrfToken
+            }
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    alert(res.message || 'Não foi possível eliminar o utilizador.');
+                    return;
+                }
+                if (selectedRow) {
+                    selectedRow.remove();
+                }
+                if (window.close_admin_user_modal) {
+                    window.close_admin_user_modal();
+                }
+            })
+            .catch(console.error);
     });
 }

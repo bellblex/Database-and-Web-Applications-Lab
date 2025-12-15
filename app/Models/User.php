@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use App\Models\BlockUser;
 
 class User extends Authenticatable
 {
@@ -78,6 +79,26 @@ class User extends Authenticatable
     {
         return $this->projects()->pluck('project.project_id');
 
+    }
+
+    public function blockEntries()
+    {
+        return $this->hasMany(BlockUser::class, 'user_id', 'user_id');
+    }
+
+    public function latestBlock()
+    {
+        return $this->hasOne(BlockUser::class, 'user_id', 'user_id')->latestOfMany('blocked_at');
+    }
+
+    public function isBlocked(): bool
+    {
+        return (bool) $this->latestBlock;
+    }
+
+    public function activeBlockReason(): ?string
+    {
+        return $this->isBlocked() ? $this->latestBlock?->reason : null;
     }
 
     public function completedTaskCount()
