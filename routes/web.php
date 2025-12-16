@@ -135,4 +135,10 @@ Route::middleware('auth')->group(function () {
     //notifications
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications');
+
+    //calendar
+    Route::get('/calendar', [\App\Http\Controllers\CalendarController::class, 'calendar'])
+    ->middleware('auth')
+    ->name('calendar');
+
 });

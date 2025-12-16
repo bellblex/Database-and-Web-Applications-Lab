@@ -1,5 +1,7 @@
 import './bootstrap';
 import './echo'; 
+import './calendar'
+
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
 
