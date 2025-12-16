@@ -1,6 +1,6 @@
 import './bootstrap';
+import axios from 'axios';
 import './echo'; 
-
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
 
@@ -15,6 +15,8 @@ import { setupCalendar } from './calendar';
 
 
 console.log('VITE LOADED');
+
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 function safeInit(name, fn) {
     try {

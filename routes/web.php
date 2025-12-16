@@ -20,7 +20,7 @@ use App\Http\Controllers\Auth\LogoutController;
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminProjectController;
-
+use \App\Http\Controllers\CalendarController;
 
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
@@ -137,8 +137,11 @@ Route::middleware('auth')->group(function () {
         ->name('notifications');
 
     //calendar
-    Route::get('/calendar', [\App\Http\Controllers\CalendarController::class, 'calendar'])
+    Route::get('/calendar', [CalendarController::class, 'calendar'])
     ->middleware('auth')
     ->name('calendar');
+
+    Route::get('/calendar/events', [CalendarController::class, 'events'])
+    ->name('calendar.events');
 
 });
