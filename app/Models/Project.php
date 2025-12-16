@@ -183,13 +183,11 @@ class Project extends BaseModel
     {
         foreach ($this->users as $member) {
 
-            // DB-level insert
             $this->getConnection()->statement(
                 'CALL proc_tran01(?, ?)',
                 [$this->project_id, $member->user_id]
             );
 
-            // Fetch last notification
             $notification = Notification::where('receiver_id', $member->user_id)
                 ->latest('notification_id')
                 ->first();
