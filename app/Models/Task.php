@@ -5,7 +5,7 @@ use App\Models\Notification;
 use App\Events\NotificationEvent;
 use App\Models\Project;
 use App\Models\User;
-
+use App\Models\Tag;
 class Task extends BaseModel
 {
     protected $table = 'task';
@@ -51,6 +51,10 @@ class Task extends BaseModel
     {
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
+    public function tags()
+{
+    return $this->belongsToMany(Tag::class, 'has_tags', 'task_id', 'tag_id');
+}
 
     // -------------------------------------------------------------
     // AUTHORIZATION HELPERS

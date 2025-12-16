@@ -44,7 +44,8 @@ class ProjectPolicy
     public function update(User $user, Project $project): bool
     {
         if ($user->isAdmin()) {return true; }
-        return $project->getCoordinator()->user_id === $user->user_id;
+        
+        return $project->hasMember($user->user_id);
     }
 
     /**

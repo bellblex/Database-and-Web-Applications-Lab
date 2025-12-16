@@ -107,6 +107,7 @@ Route::middleware('auth')->group(function () {
     ->name('projects.members');
     Route::delete('/projects/{project}/members/{user}', 
     [ProjectController::class, 'removeMember'])->name('projects.members.remove');
+
     Route::post('/projects/{project}/members/add', [ProjectController::class, 'addMembers'])
     ->name('projects.members.add');
     Route::patch('/projects/{project}/members/{user}/promote',

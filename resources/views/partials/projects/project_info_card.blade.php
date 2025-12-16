@@ -17,6 +17,15 @@
                         Partilhar
                     </button>
         @endif
+            <form method="POST" action="{{ route('projects.members.remove', ['project' => $project, 'user' => auth()->user()]) }}" class="inline">
+                @csrf
+                @method('DELETE')
+                <button type="submit"
+                    class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    Sair do projeto
+                </button>
+            </form>
+
         </div>
     </div>
 

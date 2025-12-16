@@ -126,13 +126,14 @@ class ProjectController extends Controller
         ]);
     }
 
+
+
     public function removeMember(Project $project, User $user)
     {
         $this->ensureProjectMembership($project);
-
         $currentUserId = $this->userId();
-        if ($user->user_id == $currentUserId) {
-            return back()->with('error', 'Não podes remover-te do projeto.');
+        if ($user->user_id == $currentUserId && $project->roleOf($currentUserId)==='coordinator') {
+            return back()->with('error', 'Não podes remover-te do projeto sendo coordenador.');
         }
         $this->authorize('update',$project);
 /*         if ($project->roleOf($this->userId()) !== 'coordinator') {
@@ -159,8 +160,8 @@ class ProjectController extends Controller
         // REMOVER membro do projeto
         // -----------------------------------------------------
         $project->users()->detach($user->user_id);
-
-        return redirect()
+        if($user->user_id == $currentUserId )return redirect()->route('home')->with('success', 'Membro removido e tarefas foram desatribuídas.');
+        return redirect() 
             ->route('projects.members', $project)
             ->with('success', 'Membro removido e tarefas foram desatribuídas.');
     }
@@ -189,6 +190,7 @@ class ProjectController extends Controller
 
         return back()->with('success', 'Membros adicionados ao projeto.');
     }
+
 
     public function promoteMember(Project $project, User $user)
     {

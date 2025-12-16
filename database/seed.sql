@@ -141,10 +141,10 @@ CREATE TABLE tag (
 
 CREATE TABLE has_tags (
     tag_id INT,
-    project_id INT,
+    task_id INT,
     FOREIGN KEY (tag_id) REFERENCES tag(tag_id),
-    FOREIGN KEY (project_id) REFERENCES project(project_id),
-    PRIMARY KEY (tag_id, project_id)
+    FOREIGN KEY (task_id) REFERENCES task(task_id),
+    PRIMARY KEY (tag_id, task_id)
 );
 
 CREATE TABLE assigned_notification (
@@ -773,8 +773,8 @@ BEGIN
     WHERE n.receiver_id IN (SELECT user_id FROM related_to WHERE project_id = p_project_id);
     DELETE FROM thread
     WHERE task_id IN (SELECT task_id FROM task WHERE project_id = p_project_id);
+    DELETE FROM task_tag WHERE task_id IN (SELECT task_id FROM task WHERE project_id = p_project_id);
     DELETE FROM task WHERE project_id = p_project_id;
-    DELETE FROM has_tags WHERE project_id = p_project_id;
     DELETE FROM invitation WHERE project_id = p_project_id;
     DELETE FROM sent_invitation_notification WHERE project_id = p_project_id;
     DELETE FROM coordinate_change_notification WHERE project_id = p_project_id;
@@ -858,8 +858,7 @@ INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES
 
 INSERT INTO tag (name) VALUES ('backend'), ('frontend'), ('mobile'), ('urgent');
 
-INSERT INTO has_tags (tag_id, project_id) VALUES
-  (1, 1), (2, 1), (3, 2);
+
 
 INSERT INTO invitation (sender_id, receiver_id, project_id, is_accepted) VALUES
   (2, 3, 1, TRUE),
