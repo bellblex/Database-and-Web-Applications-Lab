@@ -49,6 +49,44 @@ export function setupCalendar() {
     firstProject.checked = true;
     calendar.refetchEvents();
   }
+    // ---------------------------
+    // Project carousel 
+    // ---------------------------
+    const items = Array.from(document.querySelectorAll('.project-item'));
+    const prevBtn = document.getElementById('projects-prev');
+    const nextBtn = document.getElementById('projects-next');
+
+    let startIndex = 0;
+    const visibleCount = 3;
+
+    function renderCarousel() {
+    items.forEach((el, i) => {
+        if (i >= startIndex && i < startIndex + visibleCount) {
+        el.classList.remove('hidden');
+        } else {
+        el.classList.add('hidden');
+        }
+    });
+
+    if (prevBtn) prevBtn.disabled = startIndex === 0;
+    if (nextBtn) nextBtn.disabled = startIndex + visibleCount >= items.length;
+    }
+
+    renderCarousel();
+
+    prevBtn?.addEventListener('click', () => {
+    if (startIndex > 0) {
+        startIndex -= 1;
+        renderCarousel();
+    }
+    });
+
+    nextBtn?.addEventListener('click', () => {
+    if (startIndex + visibleCount < items.length) {
+        startIndex += 1;
+        renderCarousel();
+    }
+    });
 
   document
     .querySelectorAll('[data-project-id]')
@@ -57,4 +95,5 @@ export function setupCalendar() {
         calendar.refetchEvents();
       });
     });
+
 }

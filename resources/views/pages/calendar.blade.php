@@ -13,20 +13,42 @@
             <h1 class="text-3xl font-semibold text-slate-900">Calendar</h1>
         </div>
 
-        <section class="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
-    <h2 class="text-lg font-semibold text-slate-800 mb-3">
-        Filter projects
-    </h2>
+     <section class="mb-4 rounded-2xl border border-slate-200 bg-white p-4">
+    <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-semibold text-slate-800">
+            Filter projects
+        </h2>
+
+        @if ($projects->count() > 3)
+            <div class="flex gap-2">
+                <button
+                    id="projects-prev"
+                    class="rounded-lg border border-slate-200 px-3 py-1 text-sm hover:bg-slate-50"
+                >
+                    ◀
+                </button>
+                <button
+                    id="projects-next"
+                    class="rounded-lg border border-slate-200 px-3 py-1 text-sm hover:bg-slate-50"
+                >
+                    ▶
+                </button>
+            </div>
+        @endif
+    </div>
 
     @if ($projects->isEmpty())
         <p class="text-sm text-slate-500">
             You are not a member of any projects.
         </p>
     @else
-        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div
+            id="projects-carousel"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        >
             @foreach ($projects as $project)
                 <label
-                    class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 transition hover:bg-slate-50"
+                    class="project-item hidden flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 px-4 py-3 transition hover:bg-slate-50"
                 >
                     <input
                         type="checkbox"
