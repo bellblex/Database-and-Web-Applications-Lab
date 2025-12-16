@@ -69,3 +69,42 @@
 .fc-theme-standard th {
   border-color: #e5e7eb;
 }
+
+
+/* =========================
+   Calendar Header 
+   ========================= */
+.fc .fc-toolbar {
+  display: flex;
+  flex-wrap: wrap;            
+  gap: 0.5rem;
+}
+
+.fc .fc-toolbar-chunk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+
+@media (max-width: 640px) {
+  .fc .fc-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .fc .fc-toolbar-chunk {
+    justify-content: center;
+  }
+
+  .fc-toolbar-title {
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  .fc .fc-button {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.75rem;
+  }
+}
