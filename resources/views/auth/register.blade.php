@@ -14,6 +14,15 @@
 
     <form method="POST" action="{{ route('register') }}" class="space-y-6 rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm">
         @csrf
+        @php
+            $invite = session('pending_project_invite');
+            $inviteProjectId = $invite['project_id'] ?? request('invite_project');
+            $inviteEmail = request('email') ?? ($invite['email'] ?? null);
+        @endphp
+        @if($inviteProjectId && $inviteEmail)
+            <input type="hidden" name="invite_project" value="{{ $inviteProjectId }}">
+            <input type="hidden" name="invite_email" value="{{ $inviteEmail }}">
+        @endif
 
         <div>
             <label for="username" class="text-sm font-semibold text-slate-900">Nome</label>
@@ -43,7 +52,7 @@
                 id="email"
                 type="email"
                 name="email"
-                value="{{ old('email') }}"
+                value="{{ old('email', request('email')) }}"
                 required
                 autocomplete="email"
                 inputmode="email"

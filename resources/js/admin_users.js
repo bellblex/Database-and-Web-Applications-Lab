@@ -243,10 +243,13 @@ export function setupUsersPage() {
         if (!proceed) return;
 
         fetch(buildRoute(window.deleteUserRouteTemplate, selectedUserId), {
-            method: 'DELETE',
+            method: 'POST', // some servers block DELETE; use method override
             headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
                 'X-CSRF-TOKEN': window.csrfToken
-            }
+            },
+            body: JSON.stringify({ _method: 'DELETE' })
         })
             .then(res => res.json())
             .then(res => {
