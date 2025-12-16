@@ -1,6 +1,5 @@
 import './bootstrap';
 import './echo'; 
-import './calendar';
 
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
@@ -12,6 +11,8 @@ import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupCalendar } from './calendar';
+
 
 console.log('VITE LOADED');
 
@@ -154,5 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Remove member popup', setupRemoveMemberPopup);
     safeInit('Realtime notifications', setupRealtimeNotifications);
     safeInit('Flash toast', setupFlashToast);
+    safeInit('Calendar', setupCalendar);
+
 
 });
