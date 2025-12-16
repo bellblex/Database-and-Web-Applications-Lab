@@ -1,6 +1,6 @@
 import './bootstrap';
 import './echo'; 
-import './calendar'
+import './calendar';
 
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Favorite toggle', setupFavoriteToggle);
     safeInit('Member management', setupMemberManagement);
     safeInit('Remove member popup', setupRemoveMemberPopup);
-    safeInit('Realtime notifications', setupRealtimeNotifications);~
+    safeInit('Realtime notifications', setupRealtimeNotifications);
     safeInit('Flash toast', setupFlashToast);
 
 });
