@@ -16,7 +16,7 @@ class AdminProjectController extends Controller
                 'name'         => $p->name,
                 'description'  => $p->description,
                 'members'      => $p->teamCount(),
-                'coordinator'=> $p->getCoordinator()->username,
+                'coordinator'=> $p->getCoordinator()->username ??"null",
                 'created_at'   => $p->created_at?->format('d M Y'),
             ]);
 
