@@ -14,8 +14,10 @@ class MailModel extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * Create a new message instance.
+     * Create a new messag
+     * e instance.
      */
+    public $mailData;
     public function __construct()
     {
              $this->mailData = $mailData;
@@ -28,7 +30,7 @@ class MailModel extends Mailable
     {
         return new Envelope(
             from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
-            subject: 'Recover your Atlas account',
+            subject: 'Mail Model',
         );
 
     }

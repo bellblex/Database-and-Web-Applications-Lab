@@ -19,6 +19,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+
 
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\AdminProjectController;
@@ -34,15 +36,25 @@ Route::get('/', HomeController::class)->name('home');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/contact', 'pages.contact')->name('contact');
-
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
+    ->name('password.update');
 
 // ---------------------------------------------
 // Emails
 // ---------------------------------------------
 
 Route::post('/send', [MailController::class, 'send']);
+Route::get('/forgot-password', [ResetPasswordController::class, 'showForgotForm'])
+    ->name('password.request');
 
+Route::post('/forgot-password', [ResetPasswordController::class, 'sendResetLink'])
+    ->name('password.email');
 
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
+    ->name('password.update');
 // ---------------------------------------------
 // Authentication
 // ---------------------------------------------

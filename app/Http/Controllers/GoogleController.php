@@ -19,7 +19,7 @@ class GoogleController extends Controller
                 'email' => $google_user->getEmail(),
                 'google_id' => $google_user->getId(),
             ]);
-            $user->makeRegularUser();
+            $new_user->makeRegularUser();
 
             Auth::login($new_user);
 

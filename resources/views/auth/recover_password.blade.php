@@ -11,7 +11,7 @@
         <h1 class="text-3xl font-semibold text-slate-900">Recuperar Conta</h1>
     </div>
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-6 rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm">
+    <form method="POST" action="{{ route('password.email') }}" class="space-y-6 rounded-3xl border border-slate-200 bg-white/90 p-6 shadow-sm">
         @csrf
 
         <div>
