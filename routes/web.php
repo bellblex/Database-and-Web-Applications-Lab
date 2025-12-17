@@ -10,15 +10,9 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
-<<<<<<< HEAD
-use App\Http\Controllers\AdminProjectController;
-use App\Http\Controllers\InvitationController;
-
-=======
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AdminProjectController;
->>>>>>> 09b228fad0997e4846dccc62f9f6ab4a54b06164
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\GoogleController;
@@ -164,4 +158,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/calendar/events', [CalendarController::class, 'events'])
     ->name('calendar.events');
 
+});
+
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
 });

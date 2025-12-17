@@ -30,6 +30,7 @@ class LogoutController extends Controller
         $request->session()->regenerateToken();
 
         // Redirect to login route with a success flash message.
-         return redirect('/');
+         return redirect('/')
+            ->with('success', 'Terminaste a sessão com sucesso.');
     }
 }

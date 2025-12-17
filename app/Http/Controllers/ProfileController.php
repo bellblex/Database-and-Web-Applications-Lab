@@ -106,7 +106,7 @@ class ProfileController extends Controller
             $profile->setProfilePicture($path);
         }
 
-        return redirect()->route('profile')->with('status', 'Perfil atualizado com sucesso.');
+        return redirect()->route('profile')->with('success', 'Perfil atualizado com sucesso.');
     }
 public function destroy()
 {
@@ -118,6 +118,6 @@ public function destroy()
     //without this we would enter in the anonymus account
     Auth::logout();
 
-    return redirect()->route('home')->with('status', 'Conta eliminada com sucesso');
+    return redirect()->route('home')->with('success', 'Conta eliminada com sucesso');
 }
 }

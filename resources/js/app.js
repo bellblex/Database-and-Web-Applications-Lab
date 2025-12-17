@@ -12,6 +12,7 @@ import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
 import { setupCalendar } from './calendar';
+import { setupContextualHelp } from './contextual_help.js';
 
 
 
@@ -149,6 +150,7 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMemberManagement();
     
     setupRemoveMemberPopup();
+    setupContextualHelp();
 
 
 
@@ -166,4 +168,3 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 });
-
