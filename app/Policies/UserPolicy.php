@@ -36,7 +36,7 @@ class UserPolicy
      */
     public function update(User $user, User $model): bool
     {
-        return $user->user_id==$model->user_id||$user->isAdmin();
+        return $user->user_id==$model->user_id|| $user->isAdmin();
     }
 
     /**

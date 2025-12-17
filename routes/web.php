@@ -14,12 +14,14 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AdminProjectController;
 
-
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 use App\Http\Controllers\AdminDashboardController;
+
+
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
 
@@ -30,6 +32,13 @@ Route::get('/', HomeController::class)->name('home');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/contact', 'pages.contact')->name('contact');
+
+
+// ---------------------------------------------
+// Emails
+// ---------------------------------------------
+
+Route::post('/send', [MailController::class, 'send']);
 
 
 // ---------------------------------------------

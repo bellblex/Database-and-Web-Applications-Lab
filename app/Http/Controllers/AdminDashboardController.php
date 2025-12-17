@@ -76,18 +76,28 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    // Update user fields + admin role
+    // ============================================================
+    // UPDATE USER (USERNAME, EMAIL, ADMIN ROLE)
+    // ============================================================
     public function update(Request $request)
     {
         $admin = $this->user();
+
         $user = User::findOrFail($request->id);
 
+        // -----------------------------
+        // UPDATE BASIC USER FIELDS
+        // -----------------------------
         $user->update([
             'username' => $request->username,
             'email'    => $request->email,
         ]);
 
+        // -----------------------------
+        // UPDATE ADMIN ROLE USING ELOQUENT
+        // -----------------------------
         $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
+
         if ($requestedAdmin) {
             $user->makeAdmin();
         } else {
@@ -99,6 +109,7 @@ class AdminDashboardController extends Controller
             'is_admin' => $user->isAdmin(),
         ]);
     }
+
 
     // Block user
     public function block(Request $request, User $user)

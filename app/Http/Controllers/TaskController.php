@@ -126,17 +126,8 @@ class TaskController extends Controller
         'assignee_id'         => $assigneeId,
     ]);
     if ($assigneeId) {
-        $notification = \App\Models\Notification::create([
-            'title'       => 'Task Assigned',
-            'message_'    => 'You have been assigned to the task: ' . $task->name,
-            'created_at'  => now(),
-            'receiver_id' => $assigneeId,
-            'is_read'     => false,
-        ]);
-
-        event(new \App\Events\NotificationEvent($notification));
+        $task->notifyAssignment($assigneeId);
     }
-
 
         return redirect()
             ->route('tasks.index', $project)
@@ -149,24 +140,24 @@ class TaskController extends Controller
     public function update(Request $request, Task $task)
     {
         $this->ensureProjectMembership($task->project);
+        $this->authorize('update', $task);
 
-        $user = $this->user();
+        $previousStatus   = $task->status;
+        $previousAssignee = $task->assignee_id;
 
- /*        if (!$task->canBeEditedBy($user)) {
-            abort(403);
-        } */
-       $this->authorize('update',$task);
 
         if ($request->has('status') && ! $request->has('name')) {
-            $task->status = $request->status;
 
-            if ($request->status === 'Done') {
-                $task->completed_at = now();
+            if ($previousStatus !== 'Done' && $request->status === 'Done') {
+                $task->notifyMarkAsDone();
+            } else {
+                $task->status = $request->status;
+                $task->save();
             }
 
-            $task->save();
             return back();
         }
+
 
         $data = $request->validate([
             'name'        => ['required', 'string'],
@@ -180,60 +171,58 @@ class TaskController extends Controller
 
         $project = $task->project;
 
-        $oldAssigneeId = $task->assignee_id;
+        $markingAsDone = (
+            $previousStatus !== 'Done'
+            && ($data['status'] ?? null) === 'Done'
+        );
 
         if ($task->roleOf($this->userId()) !== 'coordinator') {
             unset($data['responsible'], $data['assignee']);
         } else {
 
-            if (! $project->users
-                ->where('pivot.user_role', '!=', 'coordinator')
-                ->contains('user_id', $data['responsible'])) {
-
+            if (
+                ! $project->users
+                    ->where('pivot.user_role', '!=', 'coordinator')
+                    ->contains('user_id', $data['responsible'])
+            ) {
                 return back()->withErrors([
                     'responsible' => 'O responsável não pode ser coordenador.'
                 ]);
             }
 
-
-            if ($data['assignee'] &&
+            if (
+                $data['assignee'] &&
                 ! $project->users
                     ->where('pivot.user_role', '!=', 'coordinator')
-                    ->contains('user_id', $data['assignee'])) {
-
+                    ->contains('user_id', $data['assignee'])
+            ) {
                 return back()->withErrors([
                     'assignee' => 'O assignee não pode ser coordenador.'
                 ]);
             }
 
             $task->task_responsible_id = $data['responsible'];
-            $task->assignee_id = $data['assignee'] ?: null;
+            $task->assignee_id         = $data['assignee'] ?: null;
+        }
+
+        if ($markingAsDone) {
+            unset($data['status']);
         }
 
         $task->fill($data);
         $task->save();
 
-    
-        if (
-            $task->assignee_id &&                        
-            $task->assignee_id !== $oldAssigneeId     
-        ) {
-            $notification = \App\Models\Notification::create([
-                'title'       => 'Task Assigned',
-                'message_'    => 'You have been assigned to the task: ' . $task->name,
-                'created_at'  => now(),
-                'receiver_id' => $task->assignee_id,
-                'is_read'     => false,
-                'type'        => 'task_assigned',
-                'task_id'     => $task->task_id,
-                'project_id'  => $task->project_id,
-            ]);
+        if ($task->assignee_id && $task->assignee_id !== $previousAssignee) {
+            $task->notifyAssignment($task->assignee_id);
+        }
 
-            event(new \App\Events\NotificationEvent($notification));
+        if ($markingAsDone) {
+            $task->notifyMarkAsDone();
         }
 
         return back()->with('success', 'Tarefa atualizada.');
     }
+
 
     // ============================================================
     // DELETE TASK

@@ -100,6 +100,7 @@ export function setupUsersPage() {
     // SAVE USER
     // ===============================
     modalSave.addEventListener('click', () => {
+        
         const data = {
             id: selectedUserId,
             username: modalUsername.value,

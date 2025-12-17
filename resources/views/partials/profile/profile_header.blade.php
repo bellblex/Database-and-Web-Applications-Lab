@@ -1,4 +1,4 @@
-<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+<div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
         <img
             src="{{ $profilePicUrl }}"
@@ -11,14 +11,18 @@
             <p class="text-sm text-slate-500">Mantém os teus dados atualizados.</p>
         </div>
     </div>
-<button type="button"    class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white hover:bg-atlas-900"
-  data-open-modal="profile_delete_confirmation">
-  Eliminar Conta
-</button>
 
-    <button type="button"
-            data-open-modal="profile-modal"
-            class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white hover:bg-atlas-900">
-        Editar perfil
-    </button>
+    <div class="flex gap-2 mt-2 sm:mt-0">
+        <button type="button"
+                data-open-modal="profile-modal"
+                class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600 text-sm font-semibold">
+            Editar Perfil
+        </button>
+
+        <button type="button"
+                data-open-modal="profile_delete_confirmation_modal"
+                class="rounded-2xl bg-red-600 text-white px-4 py-2 hover:bg-red-700 text-sm font-semibold">
+            Eliminar Conta
+        </button>
+    </div>
 </div>
