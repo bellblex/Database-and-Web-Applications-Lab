@@ -66,19 +66,47 @@
             ALL TASKS 
         ======================================= --}}
         <section class="space-y-6">
-            <div class="flex items-center justify-between">
-                <h2 class="text-2xl font-semibold text-slate-900">Todas as tarefas do projeto</h2>
-
-                <div class="flex items-center gap-2">
-                    @if ($userRole === 'coordinator')
-                        <a
-                            href="{{ route('projects.settings', $project) }}"
-                            class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                        >
-                            Definições das tarefas 
-                        </a>
-                    @endif
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <h2 class="text-2xl font-semibold text-slate-900">Todas as tarefas do projeto</h2>
+                    <p class="text-sm text-slate-500">Pesquisa e organiza as tarefas para encontrares rapidamente o que precisas.</p>
                 </div>
+
+                <form method="GET"
+                      action="{{ route('tasks.index', $project) }}"
+                      class="flex flex-wrap gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm"
+                      data-task-filter-form>
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-500">Pesquisar</label>
+                        <input type="text"
+                               name="search_all"
+                               value="{{ $searchAll }}"
+                               placeholder="Ex: login, urgente, responsável"
+                               class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-500">Ordenar por</label>
+                        <select name="sort_all"
+                                class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
+                            <option value="due_at" @selected($taskSortField === 'due_at')>Prazo</option>
+                            <option value="priority" @selected($taskSortField === 'priority')>Prioridade</option>
+                            <option value="status" @selected($taskSortField === 'status')>Estado</option>
+                            <option value="name" @selected($taskSortField === 'name')>Nome</option>
+                            <option value="created_at" @selected($taskSortField === 'created_at')>Data de criação</option>
+                        </select>
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label class="text-xs font-semibold text-slate-500">Ordem</label>
+                        <select name="sort_dir"
+                                class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
+                            <option value="asc" @selected($taskSortDirection === 'asc')>Ascendente</option>
+                            <option value="desc" @selected($taskSortDirection === 'desc')>Descendente</option>
+                        </select>
+                    </div>
+
+                </form>
             </div>
 
             <div id="allTasksList">
@@ -91,3 +119,69 @@
 
 @include('partials.modals.new_task_modal', ['project' => $project])
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('[data-task-filter-form]');
+    const listContainer = document.getElementById('allTasksList');
+    if (!form || !listContainer) return;
+
+    const submitFilters = () => {
+        const params = new URLSearchParams(new FormData(form));
+        params.set('only_tasks', '1');
+
+        const url = `${form.action}?${params.toString()}`;
+        listContainer.classList.add('opacity-50');
+
+        fetch(url, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+            .then(res => {
+                if (!res.ok) throw new Error('Erro ao carregar as tarefas.');
+                return res.text();
+            })
+            .then(html => {
+                listContainer.innerHTML = html;
+                listContainer.classList.remove('opacity-50');
+
+                // Atualiza histórico sem only_tasks
+                params.delete('only_tasks');
+                const niceUrl = `${form.action}?${params.toString()}`;
+                window.history.replaceState({}, '', niceUrl);
+            })
+            .catch(error => {
+                console.error(error);
+                listContainer.classList.remove('opacity-50');
+                if (window.showFlashToast) {
+                    window.showFlashToast({
+                        message: error.message || 'Não foi possível aplicar os filtros.',
+                        type: 'error'
+                    });
+                }
+            });
+    };
+
+    const autoSubmitFields = form.querySelectorAll('select[name="sort_all"], select[name="sort_dir"]');
+    autoSubmitFields.forEach(field => {
+        field.addEventListener('change', () => submitFilters());
+    });
+
+    const searchInput = form.querySelector('input[name="search_all"]');
+    let debounceId;
+    if (searchInput) {
+        searchInput.addEventListener('input', () => {
+            clearTimeout(debounceId);
+            debounceId = setTimeout(() => submitFilters(), 300);
+        });
+    }
+
+    form.addEventListener('submit', event => {
+        event.preventDefault();
+        submitFilters();
+    });
+});
+</script>
+@endpush

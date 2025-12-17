@@ -64,6 +64,8 @@ class TaskController extends Controller
             'taskSortField'     => $sortField,
             'taskSortDirection' => $sortDirection,
             'taskSortOptions'   => $allowedSorts,
+            'searchAll'         => $request->search_all,
+            'searchMine'        => $request->search_mine,
         ];
 
         if ($request->ajax() && $request->boolean('only_tasks')) {
