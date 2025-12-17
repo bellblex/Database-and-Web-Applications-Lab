@@ -10,8 +10,8 @@
             </div>
 
             <div class="mt-4 flex justify-end gap-2">
-                <button type="button" class="rounded bg-gray-200 px-4 py-2" data-close-modal="tags-modal">Cancelar</button>
-                <button type="submit" class="rounded bg-atlas-500 px-4 py-2 text-white">Adicionar</button>
+                <button type="button" class="rounded-2xl bg-gray-200 px-4 py-2 hover:bg-gray-300" data-close-modal="tags-modal">Cancelar</button>
+                <button type="submit" class="rounded-2xl bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-900">Adicionar</button>
             </div>
         </form>
 
