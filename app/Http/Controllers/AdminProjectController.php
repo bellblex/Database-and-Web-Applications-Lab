@@ -21,7 +21,7 @@ class AdminProjectController extends Controller
                 'name'         => $p->name,
                 'description'  => $p->description,
                 'members'      => $p->teamCount(),
-                'coordinator'  => $p->getCoordinator()?->username,
+                'coordinator'=> $p->getCoordinator()->username ??"null",
                 'created_at'   => $p->created_at?->format('d M Y'),
                 'status'       => $p->status_label,
                 'progress'     => $p->progress,
@@ -91,7 +91,10 @@ class AdminProjectController extends Controller
         abort_unless($admin->isAdmin(), 403);
 
         if ($project->isSuspended()) {
-            return back()->with('error', 'Projeto já se encontra suspenso.');
+            $message = 'Projeto já se encontra suspenso.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $message], 422)
+                : back()->with('error', $message);
         }
 
         $validated = $request->validate([
@@ -106,10 +109,13 @@ class AdminProjectController extends Controller
             'project_id'     => $project->project_id,
         ]);
 
-        return back()->with('success', 'Projeto suspenso com sucesso.');
+        $message = 'Projeto suspenso com sucesso.';
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => $message])
+            : back()->with('success', $message);
     }
 
-    public function unsuspend(Project $project)
+    public function unsuspend(Request $request, Project $project)
     {
         $admin = $this->user();
         abort_unless($admin->isAdmin(), 403);
@@ -117,23 +123,35 @@ class AdminProjectController extends Controller
         $suspension = $project->latestSuspension()->first();
 
         if (! $suspension) {
-            return back()->with('error', 'Projeto não está suspenso.');
+            $message = 'Projeto não está suspenso.';
+            return $request->expectsJson()
+                ? response()->json(['success' => false, 'message' => $message], 422)
+                : back()->with('error', $message);
         }
 
         $suspension->delete();
 
-        return back()->with('success', 'Projeto reativado com sucesso.');
+        $message = 'Projeto reativado com sucesso.';
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'message' => $message])
+            : back()->with('success', $message);
     }
 
-    public function destroy(Project $project)
+    public function destroy(Request $request, Project $project)
     {
         $admin = $this->user();
         abort_unless($admin->isAdmin(), 403);
 
         DB::statement('CALL proc_tran08(?)', [$project->project_id]);
 
+        $message = 'Projeto eliminado com sucesso.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => $message]);
+        }
+
         return redirect()
             ->route('admin.dashboard', ['tab' => 'projects'])
-            ->with('success', 'Projeto eliminado com sucesso.');
+            ->with('success', $message);
     }
 }

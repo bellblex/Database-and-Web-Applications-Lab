@@ -158,7 +158,13 @@
                 <h2 class="text-xl font-semibold text-slate-900">Suspender projeto</h2>
                 @if (!$project->isSuspended())
                     <p class="text-sm text-slate-500">Suspende o projeto temporariamente. Os membros deixam de o ver até o reativares.</p>
-                    <form method="POST" action="{{ route('admin.projects.suspend', $project) }}" class="space-y-3">
+                    <form method="POST"
+                          action="{{ route('admin.projects.suspend', $project) }}"
+                          class="space-y-3"
+                          data-admin-action="suspend-project"
+                          data-success-message="Projeto suspenso com sucesso."
+                          data-error-message="Não foi possível suspender o projeto."
+                          data-reload="true">
                         @csrf
                         <label class="block text-sm font-medium text-slate-700" for="suspend-reason">Razão</label>
                         <textarea id="suspend-reason" name="reason" rows="3" class="w-full rounded-2xl border border-slate-200 px-4 py-2 text-sm" required placeholder="Ex: Conteúdo inapropriado detectado"></textarea>
@@ -168,7 +174,12 @@
                     </form>
                 @else
                     <p class="text-sm text-slate-500">Este projeto está suspenso. Reativa-o para devolver acesso aos membros.</p>
-                    <form method="POST" action="{{ route('admin.projects.unsuspend', $project) }}">
+                    <form method="POST"
+                          action="{{ route('admin.projects.unsuspend', $project) }}"
+                          data-admin-action="unsuspend-project"
+                          data-success-message="Projeto reativado com sucesso."
+                          data-error-message="Não foi possível reativar o projeto."
+                          data-reload="true">
                         @csrf
                         <button type="submit" class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-100">
                             Reativar projeto
@@ -180,7 +191,13 @@
             <div class="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
                 <h2 class="text-xl font-semibold text-rose-700">Eliminar projeto</h2>
                 <p class="text-sm text-slate-500">Apaga definitivamente o projeto, as tarefas e estatísticas associadas. Esta ação não pode ser desfeita.</p>
-                <form method="POST" action="{{ route('admin.projects.destroy', $project) }}" onsubmit="return confirm('Eliminar o projeto e todos os seus dados? Esta ação é irreversível.');">
+                <form method="POST"
+                      action="{{ route('admin.projects.destroy', $project) }}"
+                      data-admin-action="delete-project"
+                      data-success-message="Projeto eliminado com sucesso."
+                      data-error-message="Não foi possível eliminar o projeto."
+                      data-reload="true"
+                      onsubmit="return confirm('Eliminar o projeto e todos os seus dados? Esta ação é irreversível.');">
                     @csrf
                     @method('DELETE')
                     <button type="submit" class="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-100">

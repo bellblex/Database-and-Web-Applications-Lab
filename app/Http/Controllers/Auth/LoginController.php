@@ -62,11 +62,13 @@ class LoginController extends Controller
                 : 'dashboard';
 
             // Always go to the dashboard (no intended)
-            return redirect()->route($destinationRoute);
+            return redirect()
+                ->route($destinationRoute)
+                ->with('success', 'Sessão iniciada com sucesso.');
         }
 
         return back()->withErrors([
-            'email' => 'The provided credentials do not match our records.',
+            'email' => 'Credenciais inválidas. Confirma o email e a palavra-passe.',
         ])->onlyInput('email');
     }
 }

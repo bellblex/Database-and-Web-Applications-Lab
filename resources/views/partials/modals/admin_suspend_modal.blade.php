@@ -7,7 +7,12 @@
                 Explica a razão para suspender <span class="font-semibold text-slate-800" data-project-name>este projeto</span>.
             </p>
         </div>
-        <form method="POST" class="space-y-4">
+        <form method="POST"
+              class="space-y-4"
+              data-admin-action="suspend-project"
+              data-success-message="Projeto suspenso com sucesso."
+              data-error-message="Não foi possível suspender o projeto."
+              data-reload="true">
             @csrf
             <div>
                 <label for="suspendReasonInput" class="block text-sm font-medium text-slate-700">

@@ -170,14 +170,25 @@
                                         Suspender
                                     </button>
                                     @else
-                                    <form method="POST" action="{{ route('admin.projects.unsuspend', $project['id']) }}">
+                                    <form method="POST"
+                                          action="{{ route('admin.projects.unsuspend', $project['id']) }}"
+                                          data-admin-action="unsuspend-project"
+                                          data-success-message="Projeto reativado com sucesso."
+                                          data-error-message="Não foi possível reativar o projeto."
+                                          data-reload="true">
                                         @csrf
                                         <button class="rounded-xl border border-emerald-200 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50">
                                             Reativar
                                         </button>
                                     </form>
                                     @endif
-                                    <form method="POST" action="{{ route('admin.projects.destroy', $project['id']) }}" onsubmit="return confirm('Eliminar o projeto e todo o seu conteúdo? Esta ação é irreversível.');">
+                                    <form method="POST"
+                                          action="{{ route('admin.projects.destroy', $project['id']) }}"
+                                          data-admin-action="delete-project"
+                                          data-success-message="Projeto eliminado com sucesso."
+                                          data-error-message="Não foi possível eliminar o projeto."
+                                          data-reload="true"
+                                          onsubmit="return confirm('Eliminar o projeto e todo o seu conteúdo? Esta ação é irreversível.');">
                                         @csrf
                                         @method('DELETE')
                                         <button class="rounded-xl border border-rose-200 px-4 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50">

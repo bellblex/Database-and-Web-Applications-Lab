@@ -9,6 +9,7 @@
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
         <script src="https://cdn.tailwindcss.com"></script>
         <script>
             tailwind.config = {
@@ -25,6 +26,7 @@
     </head>
     <body class="bg-slate-50 text-slate-900 antialiased">
         <div class="min-h-screen relative overflow-hidden">
+            @include('partials.alerts.form_errors')
             @yield('content')
         </div>
 

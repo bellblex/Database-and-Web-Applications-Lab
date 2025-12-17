@@ -20,7 +20,7 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 use App\Http\Controllers\AdminDashboardController;
-
+use \App\Http\Controllers\CalendarController;
 
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
@@ -63,13 +63,12 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
     ->middleware('signed');
 
 // ---------------------------------------------
-// Google Auth
+// Google
 // ---------------------------------------------
 Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google', 'redirect')->name('google-auth');
     Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
 });
-
 
 // ---------------------------------------------
 // Authenticated
@@ -160,4 +159,17 @@ Route::middleware('auth')->group(function () {
         ->name('notifications.read');
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
         ->name('notifications.delete');
+
+    //calendar
+    Route::get('/calendar', [CalendarController::class, 'calendar'])
+    ->middleware('auth')
+    ->name('calendar');
+
+    Route::get('/calendar/events', [CalendarController::class, 'events'])
+    ->name('calendar.events');
+
+});
+
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
 });

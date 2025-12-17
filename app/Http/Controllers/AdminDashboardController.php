@@ -75,29 +75,59 @@ class AdminDashboardController extends Controller
             'activeTab'  => $activeTab,
         ]);
     }
+    
+
 
     // ============================================================
     // UPDATE USER (USERNAME, EMAIL, ADMIN ROLE)
     // ============================================================
+    // public function update(Request $request)
+    // {
+    //     $admin = $this->user();
+
+    //     $user = User::findOrFail($request->id);
+
+    //     // -----------------------------
+    //     // UPDATE BASIC USER FIELDS
+    //     // -----------------------------
+    //     $user->update([
+    //         'username' => $request->username,
+    //         'email'    => $request->email,
+    //     ]);
+
+    //     // -----------------------------
+    //     // UPDATE ADMIN ROLE USING ELOQUENT
+    //     // -----------------------------
+    //     $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
+
+    //     if ($requestedAdmin) {
+    //         $user->makeAdmin();
+    //     } else {
+    //         $user->removeAdmin();
+    //     }
+        
+    //     return response()->json([
+    //         'success'  => true,
+    //         'is_admin' => $user->isAdmin(),
+    //     ]);
+    // }
+
+
+
+
+
+    // Update user fields + admin role
     public function update(Request $request)
     {
         $admin = $this->user();
-
         $user = User::findOrFail($request->id);
 
-        // -----------------------------
-        // UPDATE BASIC USER FIELDS
-        // -----------------------------
         $user->update([
             'username' => $request->username,
             'email'    => $request->email,
         ]);
 
-        // -----------------------------
-        // UPDATE ADMIN ROLE USING ELOQUENT
-        // -----------------------------
         $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
-
         if ($requestedAdmin) {
             $user->makeAdmin();
         } else {
@@ -109,7 +139,6 @@ class AdminDashboardController extends Controller
             'is_admin' => $user->isAdmin(),
         ]);
     }
-
 
     // Block user
     public function block(Request $request, User $user)
@@ -216,33 +245,35 @@ class AdminDashboardController extends Controller
     }
 
     // Create new user (admin action)
-    public function createNewUser(Request $request)
-    {
-        $admin = $this->user();
-        abort_unless($admin->isAdmin(), 403);
+    // public function createNewUser(Request $request)
+    // {
+    //     $admin = $this->user();
+    //     abort_unless($admin->isAdmin(), 403);
 
-        $data = $request->validate([
-            'username' => ['required', 'string', 'max:250', 'unique:users,username'],
-            'email'    => ['required', 'email', 'max:250', 'unique:users,email'],
-            'password' => ['required', 'min:8'],
-            'isAdmin'  => ['nullable'],
-        ]);
+    //     $data = $request->validate([
+    //         'username' => ['required', 'string', 'max:250', 'unique:users,username'],
+    //         'email'    => ['required', 'email', 'max:250', 'unique:users,email'],
+    //         'password' => ['required', 'min:8'],
+    //         'isAdmin'  => ['nullable'],
+    //     ]);
 
-        $user = DB::transaction(function () use ($data) {
-            $u = User::create([
-                'username' => $data['username'],
-                'email'    => $data['email'],
-                'password' => Hash::make($data['password']),
-            ]);
-            RegularUser::create(['user_id' => $u->user_id]);
-            return $u;
-        });
+    //     $user = DB::transaction(function () use ($data) {
+    //         $u = User::create([
+    //             'username' => $data['username'],
+    //             'email'    => $data['email'],
+    //             'password' => Hash::make($data['password']),
+    //         ]);
+    //         RegularUser::create(['user_id' => $u->user_id]);
+    //         return $u;
+    //     });
 
-        if (!empty($data['isAdmin'])) {
-            $user->makeAdmin();
-        }
+    //     if (!empty($data['isAdmin'])) {
+    //         $user->makeAdmin();
+    //     }
 
-        return redirect()->route('admin.dashboard', ['tab' => 'users'])
-            ->with('success', 'Utilizador criado com sucesso.');
-    }
+    //     return redirect()->route('admin.dashboard', ['tab' => 'users'])
+    //         ->with('success', 'Utilizador criado com sucesso.');
+    // }
+
+    
 }

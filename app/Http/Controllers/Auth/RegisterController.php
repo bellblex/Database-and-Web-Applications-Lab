@@ -90,6 +90,6 @@ class RegisterController extends Controller
 
         // Redirect to cards page with a success message.
         return redirect()->route('dashboard')
-            ->withSuccess('Login com sucesso');
+            ->with('success', 'Conta criada com sucesso. Bem-vindo ao Atlas!');
     }
 }

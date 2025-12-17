@@ -315,6 +315,7 @@ class ProjectController extends Controller
                     $inviteLink
                 ));
             }
+            
         }
 
         return back()->with('success', 'Membros adicionados ao projeto.');
@@ -419,6 +420,7 @@ class ProjectController extends Controller
         $user   = $this->user();
         $userId = $this->userId();
         $this->authorize('create',Project::class);
+        $user->makeRegularUser();
         $validated = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
@@ -442,7 +444,7 @@ class ProjectController extends Controller
         foreach ($members as $email) {
             $member = User::where('email', $email)->first();
             if (!$member) continue;
-
+            $member->makeRegularUser();
             $project->users()->syncWithoutDetaching([
                 $member->user_id => [
                     'user_role'   => 'normal',

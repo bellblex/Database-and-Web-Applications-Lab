@@ -1,4 +1,9 @@
 import './bootstrap';
+// import axios from 'axios';
+// import './echo'; 
+// import { setupRealtimeNotifications } from './notifications.js';
+import { setupFlashToast } from './flash_toast.js';
+
 import { setupModal } from './modal.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
@@ -6,10 +11,24 @@ import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupCalendar } from './calendar';
+import { setupContextualHelp } from './contextual_help.js';
+import { setupAdminActions } from './admin_actions.js';
+
 
 
 console.log('VITE LOADED');
 
+// axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+// function safeInit(name, fn) {
+//     try {
+//         fn();
+//         console.log(`${name} initialized`);
+//     } catch (err) {
+//         console.error(`${name} failed`, err);
+//     }
+// }
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
@@ -115,6 +134,9 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSelector: '[data-close-modal]'
     });
 
+    // Flash toast available globally for other modules
+    setupFlashToast();
+
     //change status automatically
     setupTaskStatusUpdater();
     //editing users
@@ -132,7 +154,22 @@ document.addEventListener('DOMContentLoaded', () => {
     setupMemberManagement();
     
     setupRemoveMemberPopup();
+    setupContextualHelp();
+    setupAdminActions();
 
+
+
+    // safeInit('Profile modal', setupProfileModal);
+    // safeInit('Dashboard search', setupDashboardSearch);
+    // safeInit('Users page', setupUsersPage);
+    // safeInit('Task status updater', setupTaskStatusUpdater);
+    // safeInit('Project search', setupProjectSearch);
+    // safeInit('Favorite toggle', setupFavoriteToggle);
+    // safeInit('Member management', setupMemberManagement);
+    // safeInit('Remove member popup', setupRemoveMemberPopup);
+    // safeInit('Realtime notifications', setupRealtimeNotifications);
+    // safeInit('Flash toast', setupFlashToast);
+    // safeInit('Calendar', setupCalendar);
 
 
 });

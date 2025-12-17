@@ -39,8 +39,17 @@
         @include('partials.flash_toast')
         @include('partials.notification_toast')
         <div class="min-h-screen">   
-    
+            @php
+                $currentRouteName = request()->route()?->getName();
+                $helpTopics = config('help.topics');
+                $helpTopic = $currentRouteName && isset($helpTopics[$currentRouteName])
+                    ? $helpTopics[$currentRouteName]
+                    : null;
+            @endphp
+
+            @include('partials.alerts.form_errors')
             @yield('content')
+            @includeWhen($helpTopic, 'partials.help.contextual_help', ['topic' => $helpTopic])
         </div>
       
         @stack('scripts')
