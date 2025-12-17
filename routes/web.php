@@ -20,7 +20,6 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AdminProjectController;
 use \App\Http\Controllers\CalendarController;
 
 
