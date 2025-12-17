@@ -288,34 +288,16 @@ class ProjectController extends Controller
                     'is_read'     => false,
                 ]);
 
-                $acceptUrl = URL::temporarySignedRoute(
-                    'projects.invites.accept',
-                    now()->addDays(3),
-                    [
-                        'project'      => $project->project_id,
-                        'user'         => $user->user_id,
-                        'notification' => $notification->notification_id,
-                    ]
-                );
-
-                $rejectUrl = URL::temporarySignedRoute(
-                    'projects.invites.reject',
-                    now()->addDays(3),
-                    [
-                        'project'      => $project->project_id,
-                        'user'         => $user->user_id,
-                        'notification' => $notification->notification_id,
-                    ]
-                );
+                // Guarda um payload JSON compacto; os links são gerados na view
+                $payload = json_encode([
+                    't'   => 'invite',
+                    's'   => $this->user()->username,   // sender
+                    'pn'  => $project->name,            // project name
+                    'pid' => $project->project_id,      // project id
+                ]);
 
                 $notification->update([
-                    'message_' => sprintf(
-                        'Foste convidado por <strong>%s</strong> para entrar no projeto <strong>%s</strong>. <a class="text-atlas-600 underline" href="%s">Aceitar</a> · <a class="text-rose-600 underline" href="%s">Rejeitar</a>',
-                        e($this->user()->username),
-                        e($project->name),
-                        $acceptUrl,
-                        $rejectUrl
-                    ),
+                    'message_' => substr($payload, 0, 248),
                 ]);
             } else {
                 $inviteLink = URL::temporarySignedRoute(
@@ -376,14 +358,16 @@ class ProjectController extends Controller
     // ============================================================
     // RESPONDER A CONVITES (UTILIZADOR JÁ EXISTENTE)
     // ============================================================
-    public function acceptInvite(Request $request, Project $project)
+    public function acceptInvite(Request $request)
     {
         abort_unless($request->hasValidSignature(), 401);
         $user = $this->user();
 
-        if ((int) $request->query('user') !== $user->user_id) {
+        if ((int) $request->query('u') !== $user->user_id) {
             abort(403);
         }
+
+        $project = Project::findOrFail((int) $request->query('p'));
 
         if (!$project->hasMember($user->user_id)) {
             $project->users()->syncWithoutDetaching([
@@ -394,7 +378,7 @@ class ProjectController extends Controller
             ]);
         }
 
-        if ($notificationId = $request->query('notification')) {
+        if ($notificationId = $request->query('n')) {
             Notification::where('notification_id', $notificationId)
                 ->where('receiver_id', $user->user_id)
                 ->update(['is_read' => true]);
@@ -405,16 +389,18 @@ class ProjectController extends Controller
             ->with('success', 'Convite aceite. Já fazes parte do projeto.');
     }
 
-    public function rejectInvite(Request $request, Project $project)
+    public function rejectInvite(Request $request)
     {
         abort_unless($request->hasValidSignature(), 401);
         $user = $this->user();
 
-        if ((int) $request->query('user') !== $user->user_id) {
+        if ((int) $request->query('u') !== $user->user_id) {
             abort(403);
         }
 
-        if ($notificationId = $request->query('notification')) {
+        $project = Project::findOrFail((int) $request->query('p'));
+
+        if ($notificationId = $request->query('n')) {
             Notification::where('notification_id', $notificationId)
                 ->where('receiver_id', $user->user_id)
                 ->update(['is_read' => true]);
