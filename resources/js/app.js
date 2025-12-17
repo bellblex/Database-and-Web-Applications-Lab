@@ -13,6 +13,7 @@ import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
 import { setupCalendar } from './calendar';
 import { setupContextualHelp } from './contextual_help.js';
+import { setupAdminActions } from './admin_actions.js';
 
 
 
@@ -133,6 +134,9 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSelector: '[data-close-modal]'
     });
 
+    // Flash toast available globally for other modules
+    setupFlashToast();
+
     //change status automatically
     setupTaskStatusUpdater();
     //editing users
@@ -151,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     setupRemoveMemberPopup();
     setupContextualHelp();
-    setupFlashToast();
+    setupAdminActions();
 
 
 

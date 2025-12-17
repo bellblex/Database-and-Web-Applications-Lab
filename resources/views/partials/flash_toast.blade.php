@@ -19,7 +19,8 @@
       </div>
 
       <button
-        id="flash-toast-close"
+        type="button"
+        data-flash-close
         class="text-xs opacity-70 hover:opacity-100"
       >
         Fechar

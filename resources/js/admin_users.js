@@ -96,6 +96,14 @@ export function setupUsersPage() {
         }
     });
 
+    const showToast = (message, type = 'success') => {
+        if (window.showFlashToast) {
+            window.showFlashToast({ message, type });
+        } else {
+            console[type === 'error' ? 'error' : 'log'](message);
+        }
+    };
+
     // ===============================
     // SAVE USER
     // ===============================
@@ -118,10 +126,10 @@ export function setupUsersPage() {
         })
         .then(res => res.json())
         .then(res => {
-            if (!res.success) {
-                alert("Failed to update user.");
-                return;
-            }
+                if (!res.success) {
+                    showToast(res.message || 'Não foi possível atualizar o utilizador.', 'error');
+                    return;
+                }
 
             // Update the table row
             const row = tableRows.find(r => r.dataset.id === selectedUserId);
@@ -146,8 +154,12 @@ export function setupUsersPage() {
             if (window.close_admin_user_modal) {
                 window.close_admin_user_modal();
             }
+            showToast('Utilizador atualizado com sucesso.');
         })
-        .catch(console.error);
+        .catch(error => {
+            console.error(error);
+            showToast('Ocorreu um erro ao atualizar o utilizador.', 'error');
+        });
     });
 
     // ===============================
@@ -176,7 +188,7 @@ export function setupUsersPage() {
             .then(res => res.json())
             .then(res => {
                 if (!res.success) {
-                    alert(res.message || 'Não foi possível bloquear o utilizador.');
+                    showToast(res.message || 'Não foi possível bloquear o utilizador.', 'error');
                     return;
                 }
                 updateBlockUI(true, res.block_reason);
@@ -190,8 +202,12 @@ export function setupUsersPage() {
                         badge.className = 'bg-rose-50 text-rose-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
                     }
                 }
+                showToast('Utilizador bloqueado com sucesso.');
             })
-            .catch(console.error);
+            .catch(error => {
+                console.error(error);
+                showToast('Erro inesperado ao bloquear o utilizador.', 'error');
+            });
     });
 
     // ===============================
@@ -214,7 +230,7 @@ export function setupUsersPage() {
             .then(res => res.json())
             .then(res => {
                 if (!res.success) {
-                    alert(res.message || 'Não foi possível desbloquear o utilizador.');
+                    showToast(res.message || 'Não foi possível desbloquear o utilizador.', 'error');
                     return;
                 }
                 updateBlockUI(false, null);
@@ -228,8 +244,12 @@ export function setupUsersPage() {
                         badge.className = 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
                     }
                 }
+                showToast('Utilizador desbloqueado com sucesso.');
             })
-            .catch(console.error);
+            .catch(error => {
+                console.error(error);
+                showToast('Erro inesperado ao desbloquear o utilizador.', 'error');
+            });
     });
 
     // ===============================
@@ -256,7 +276,7 @@ export function setupUsersPage() {
             .then(res => res.json())
             .then(res => {
                 if (!res.success) {
-                    alert(res.message || 'Não foi possível eliminar o utilizador.');
+                    showToast(res.message || 'Não foi possível eliminar o utilizador.', 'error');
                     return;
                 }
                 if (selectedRow) {
@@ -265,7 +285,11 @@ export function setupUsersPage() {
                 if (window.close_admin_user_modal) {
                     window.close_admin_user_modal();
                 }
+                showToast('Conta eliminada com sucesso.');
             })
-            .catch(console.error);
+            .catch(error => {
+                console.error(error);
+                showToast('Erro inesperado ao eliminar o utilizador.', 'error');
+            });
     });
 }
