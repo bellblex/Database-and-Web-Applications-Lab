@@ -115,7 +115,7 @@ CREATE TABLE thread (
     task_id INT,
     user_id INT ,
     FOREIGN KEY (user_id) REFERENCES regular_user(user_id),
-    FOREIGN KEY (task_id) REFERENCES task(task_id)
+    FOREIGN KEY (task_id) REFERENCES task(task_id) ON DELETE CASCADE
 
 );
 

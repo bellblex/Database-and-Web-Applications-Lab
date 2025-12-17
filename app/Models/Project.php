@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Events\NotificationEvent;
+use App\Models\Notification;
 use Illuminate\Database\Eloquent\Model;
 
 class Project extends BaseModel
@@ -29,7 +31,11 @@ class Project extends BaseModel
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
-
+    //This way it makes it easier to do policies :)
+    public function getCoordinator(){
+          return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
+            ->withPivot('user_role')->where('user_role','coordinator')->first();
+    }
     /** All tasks for this project */
     public function tasks()
     {
@@ -181,4 +187,28 @@ class Project extends BaseModel
             $q->where('users.user_id', $userId)
         ]);
     }
+
+
+    public function notifyCoordinatorChange(): void
+    {
+        foreach ($this->users as $member) {
+
+            // DB-level insert
+            $this->getConnection()->statement(
+                'CALL proc_tran01(?, ?)',
+                [$this->project_id, $member->user_id]
+            );
+
+            // Fetch last notification
+            $notification = Notification::where('receiver_id', $member->user_id)
+                ->latest('notification_id')
+                ->first();
+
+            if ($notification) {
+                event(new NotificationEvent($notification));
+            }
+        }
+    }
+
+
 }

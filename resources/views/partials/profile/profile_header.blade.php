@@ -11,6 +11,10 @@
             <p class="text-sm text-slate-500">Mantém os teus dados atualizados.</p>
         </div>
     </div>
+<button type="button"    class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white hover:bg-atlas-900"
+  data-open-modal="profile_delete_confirmation">
+  Eliminar Conta
+</button>
 
     <button type="button"
             data-open-modal="profile-modal"

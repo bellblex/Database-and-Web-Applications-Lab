@@ -1,20 +1,27 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Broadcast;
 
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
+
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\NotificationController;
 
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminProjectController;
+
+Broadcast::routes(['middleware' => ['web', 'auth']]);
 
 // ---------------------------------------------
 // Public Marketing Pages
@@ -52,13 +59,16 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
 // ---------------------------------------------
 Route::middleware('auth')->group(function () {
     //Admin 
-    Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
+    Route::get('/admin/dashboard', [AdminDashboardController::class,'__invoke'])->name('admin.dashboard');
+    Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
+    Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
+
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
     Route::post('/admin/users/{user}/block', [AdminDashboardController::class, 'block'])->name('admin.users.block');
     Route::post('/admin/users/{user}/unblock', [AdminDashboardController::class, 'unblock'])->name('admin.users.unblock');
     Route::delete('/admin/users/{user}', [AdminDashboardController::class, 'destroy'])->name('admin.users.destroy');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
-
+    Route::post('/admin/users/create', [AdminDashboardController::class, 'createNewUser'])->name('admin.users.create');
     // Projects
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
     Route::get('/projects/archived', [ProjectController::class, 'archived'])->name('projects.archived');
@@ -110,9 +120,14 @@ Route::middleware('auth')->group(function () {
     // Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile',[ProfileController::class,'destroy'])->name('profile.delete');
 
     //searches
     Route::get('/search', SearchController::class)->name('search');
     Route::get('/search/projects', [SearchController::class, 'projects']);
-
+    
+    
+    //notifications
+    Route::get('/notifications', [NotificationController::class, 'index'])
+        ->name('notifications');
 });

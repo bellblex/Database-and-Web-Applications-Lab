@@ -1,10 +1,9 @@
 <?php
-
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
-use App\Models\Admin;
 use App\Models\Project;
 use App\Models\BlockUser;
 use Illuminate\Support\Facades\DB;
@@ -15,11 +14,8 @@ class AdminDashboardController extends Controller
 {
     public function __invoke()
     {
-        $user = $this->user();
+        $user = auth()->user();
 
-        // -----------------------------
-        // STATISTICS USING ELOQUENT
-        // -----------------------------
         $stats = [
             'total_projects' => Project::count(),
             'total_users'    => User::count(),

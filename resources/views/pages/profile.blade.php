@@ -32,6 +32,8 @@
             'canRemoveProfilePic' => $canRemoveProfilePic,
             'showPasswordFields' => $showPasswordFields
         ])
+        @include('partials.profile.profile_delete_confirmation')
+
     </main>
 </div>
 

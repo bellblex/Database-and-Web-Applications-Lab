@@ -5,9 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use Illuminate\Routing\Controller as BaseLaravelController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 
 abstract class Controller extends BaseLaravelController
 {
+    use AuthorizesRequests;
+
     /** Return authenticated user or abort */
     protected function user()
     {
@@ -21,18 +24,17 @@ abstract class Controller extends BaseLaravelController
         return $this->user()->user_id;
     }
 
-    /**
-     * Ensure user is a member of the given project.
-     * This now REQUIRES a Project model, not an ID.
-     */
+    /** Ensure user is a member of the given project */
     protected function ensureProjectMembership(Project $project)
     {
-        if (! $project->hasMember($this->userId())) {
-            abort(403, 'You do not belong to this project.');
-        }
+        $this->authorize('view',$project);
+/*         if (! $project->hasMember($this->userId())) {
+            abort(403, 'Não pertences a este projeto.');
+        } */
     }
 
     /** Check if authenticated user is the coordinator of this project */
+    //this should not be here,it's even being used
     protected function isCoordinator(Project $project): bool
     {
         return $project->roleOf($this->userId()) === 'coordinator';

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
@@ -45,6 +46,7 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = $this->user();
+        $user->authorize('update',$user);
         $profile = $user->regularProfile ?? new RegularUser(['user_id' => $user->user_id]);
 
         // -----------------------------
@@ -105,4 +107,19 @@ class ProfileController extends Controller
 
         return redirect()->route('profile')->with('status', 'Perfil atualizado com sucesso.');
     }
+public function destroy()
+{
+    $user = $this->user();
+    $this->authorize('delete', $user);
+    DB::transaction(function () use ($user) {
+        DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
+    });
+    //without this we would enter in the anonymus account
+    Auth::logout();
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('home')
+                     ->with('status', 'Conta eliminada com sucesso');
+}
 }

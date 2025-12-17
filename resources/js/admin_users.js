@@ -38,6 +38,7 @@ export function setupUsersPage() {
     // ===============================
     // SEARCH FILTER
     // ===============================
+    //
     searchInput.addEventListener('input', function () {
         const query = this.value.toLowerCase();
 
@@ -119,7 +120,7 @@ export function setupUsersPage() {
             // admin badge update
             const badge = row.cells[2].querySelector('span');
             if (badge) {
-                badge.textContent = res.is_admin ? 'Yes' : 'No';
+                badge.textContent = res.is_admin ? 'Sim' : 'Não';
                 badge.className = res.is_admin
                     ? 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold'
                     : 'bg-amber-50 text-amber-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
