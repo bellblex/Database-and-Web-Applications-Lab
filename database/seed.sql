@@ -136,14 +136,16 @@ CREATE TABLE commentary (
 
 CREATE TABLE tag (
     tag_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    project_id INT , 
+    FOREIGN KEY (project_id) REFERENCES project(project_id),
     name varchar(50) NOT NULL 
 );
 
 CREATE TABLE has_tags (
     tag_id INT,
     task_id INT,
-    FOREIGN KEY (tag_id) REFERENCES tag(tag_id),
-    FOREIGN KEY (task_id) REFERENCES task(task_id),
+    FOREIGN KEY (tag_id) REFERENCES tag(tag_id) ON DELETE CASCADE,
+    FOREIGN KEY (task_id) REFERENCES task(task_id) ON DELETE CASCADE,
     PRIMARY KEY (tag_id, task_id)
 );
 
@@ -773,7 +775,6 @@ BEGIN
     WHERE n.receiver_id IN (SELECT user_id FROM related_to WHERE project_id = p_project_id);
     DELETE FROM thread
     WHERE task_id IN (SELECT task_id FROM task WHERE project_id = p_project_id);
-    DELETE FROM task_tag WHERE task_id IN (SELECT task_id FROM task WHERE project_id = p_project_id);
     DELETE FROM task WHERE project_id = p_project_id;
     DELETE FROM invitation WHERE project_id = p_project_id;
     DELETE FROM sent_invitation_notification WHERE project_id = p_project_id;
@@ -856,7 +857,7 @@ INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES
   (3, 1, 'normal',      FALSE),
   (4, 2, 'coordinator', TRUE);
 
-INSERT INTO tag (name) VALUES ('backend'), ('frontend'), ('mobile'), ('urgent');
+
 
 
 
@@ -876,6 +877,9 @@ VALUES
     CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 2, 3, 4),
   ('CI pipeline',       'Tests & coverage',        'Done',       'Low',    'Low',    0,
     CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 1, 3, 4);
+
+INSERT INTO tag (name,project_id) VALUES ('backend',1), ('frontend',1), ('mobile',2), ('urgent',2);
+INSERT INTO has_tags (tag_id,task_id) VALUES (1,1), (2,2);
 
 INSERT INTO thread (message_, likes, created_at, task_id, user_id) VALUES
   ('Analisar EXPLAIN plans.', 0, CURRENT_DATE, 1, 2),

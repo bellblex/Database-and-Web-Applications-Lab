@@ -5,6 +5,7 @@ import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
 
 import { setupModal } from './modal.js';
+import { setupTagsModal } from './tag.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
@@ -57,6 +58,17 @@ document.addEventListener('DOMContentLoaded', () => {
             closeSelector: '[data-close-modal]',
             focusSelector: '[data-focus]',
             lockScroll: true
+        })
+    );
+    
+    //modal for tags
+    safeInit('Tags modal', () =>
+        setupTagsModal({
+            modalId: 'tags-modal',
+            openSelector: '[data-open-modal="tags-modal"]',
+            closeSelector: '[data-close-modal]',
+            listId: 'existingTags',
+            inputSelector: 'input[name="tag_name"]'
         })
     );
 
