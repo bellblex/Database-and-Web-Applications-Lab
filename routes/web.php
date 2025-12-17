@@ -14,12 +14,15 @@ use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AdminProjectController;
 
-
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\AdminProjectController;
+use \App\Http\Controllers\CalendarController;
+
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
 
@@ -30,6 +33,13 @@ Route::get('/', HomeController::class)->name('home');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/contact', 'pages.contact')->name('contact');
+
+
+// ---------------------------------------------
+// Emails
+// ---------------------------------------------
+
+Route::post('/send', [MailController::class, 'send']);
 
 
 // ---------------------------------------------
@@ -53,6 +63,13 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
     ->name('invites.accept')
     ->middleware('signed');
 
+// ---------------------------------------------
+// Google
+// ---------------------------------------------
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+});
 
 // ---------------------------------------------
 // Authenticated
@@ -133,4 +150,13 @@ Route::middleware('auth')->group(function () {
     //notifications
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications');
+
+    //calendar
+    Route::get('/calendar', [CalendarController::class, 'calendar'])
+    ->middleware('auth')
+    ->name('calendar');
+
+    Route::get('/calendar/events', [CalendarController::class, 'events'])
+    ->name('calendar.events');
+
 });

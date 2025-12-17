@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
@@ -46,7 +47,7 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $user = $this->user();
-        $user->authorize('update',$user);
+        $this->authorize('update',$user);
         $profile = $user->regularProfile ?? new RegularUser(['user_id' => $user->user_id]);
 
         // -----------------------------
@@ -116,10 +117,7 @@ public function destroy()
     });
     //without this we would enter in the anonymus account
     Auth::logout();
-    $request->session()->invalidate();
-    $request->session()->regenerateToken();
 
-    return redirect()->route('home')
-                     ->with('status', 'Conta eliminada com sucesso');
+    return redirect()->route('home')->with('status', 'Conta eliminada com sucesso');
 }
 }

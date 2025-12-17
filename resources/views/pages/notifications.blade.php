@@ -9,9 +9,12 @@
 
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
 
-        <h1 class="text-2xl font-semibold text-slate-900 mb-6">
-            Notifications
-        </h1>
+        <div class="mb-10">
+            <p class="text-sm text-slate-500">Todas as notificações </p>
+                <h1 class="text-3xl font-semibold text-slate-900">
+                    Notificações
+                </h1>
+        </div>
 
         @if ($notifications->isEmpty())
             <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">

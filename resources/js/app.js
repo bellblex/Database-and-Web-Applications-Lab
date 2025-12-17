@@ -1,4 +1,5 @@
 import './bootstrap';
+import axios from 'axios';
 import './echo'; 
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
@@ -10,8 +11,12 @@ import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupCalendar } from './calendar';
+
 
 console.log('VITE LOADED');
+
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 function safeInit(name, fn) {
     try {
@@ -130,8 +135,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     safeInit('Delete User', () =>
     setupModal({
-        modalId:'profile_delete_confirmation_modal',
-        openSelector: '[data-open-modal="profile_delete_confirmation"]',
+        modalId:'profile_delete_confirmation',
+        openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
         closeSelector: "[data-close-modal]",
         lockScroll:true
     })
@@ -154,7 +159,9 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Favorite toggle', setupFavoriteToggle);
     safeInit('Member management', setupMemberManagement);
     safeInit('Remove member popup', setupRemoveMemberPopup);
-    safeInit('Realtime notifications', setupRealtimeNotifications);~
+    safeInit('Realtime notifications', setupRealtimeNotifications);
     safeInit('Flash toast', setupFlashToast);
+    safeInit('Calendar', setupCalendar);
+
 
 });

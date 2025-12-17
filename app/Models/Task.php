@@ -1,7 +1,9 @@
 <?php
 
 namespace App\Models;
-
+use App\Models\Notification;
+use App\Events\NotificationEvent;
+use App\Models\Project;
 use App\Models\User;
 
 class Task extends BaseModel
@@ -178,4 +180,59 @@ class Task extends BaseModel
             ),
         ];
     }
+    public function notifyAssignment(int $assigneeId): void
+    {
+        $lastNotificationId = Notification::max('notification_id') ?? 0;
+
+        $this->getConnection()->statement(
+            'CALL proc_tran05(?, ?)',
+            [$this->task_id, $assigneeId]
+        );
+
+        $notifications = Notification::join(
+                'assigned_notification',
+                'notification.notification_id',
+                '=',
+                'assigned_notification.notification_id'
+            )
+            ->where('assigned_notification.task_id', $this->task_id)
+            ->where('notification.notification_id', '>', $lastNotificationId)
+            ->orderBy('notification.notification_id')
+            ->select('notification.*')
+            ->get();
+
+        foreach ($notifications as $notification) {
+            event(new NotificationEvent($notification));
+        }
+    }
+
+
+
+  public function notifyMarkAsDone(): void
+{
+    $lastNotificationId = Notification::max('notification_id') ?? 0;
+
+    // DB creates notifications
+    $this->getConnection()->statement(
+        'CALL proc_tran04(?)',
+        [$this->task_id]
+    );
+
+    $notifications = Notification::join(
+            'complete_notification',
+            'notification.notification_id',
+            '=',
+            'complete_notification.notification_id'
+        )
+        ->where('complete_notification.task_id', $this->task_id)
+        ->where('notification.notification_id', '>', $lastNotificationId)
+        ->orderBy('notification.notification_id')
+        ->select('notification.*')
+        ->get();
+
+    foreach ($notifications as $notification) {
+        event(new NotificationEvent($notification));
+    }
+}
+
 }

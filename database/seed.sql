@@ -19,8 +19,9 @@ CREATE TABLE users (
    user_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
    email TEXT NOT NULL UNIQUE,
    username TEXT NOT NULL,
-   password TEXT NOT NULL,
-   created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE)
+   password TEXT ,
+   created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+   google_id VARCHAR
 );
 
 CREATE TABLE regular_user (
@@ -519,73 +520,135 @@ CREATE OR REPLACE PROCEDURE proc_tran04(p_task_id INT)
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_task_name TEXT;
-    v_assignee_id INT;
-    v_notification_id INT;
+    v_task_name        TEXT;
+    v_assignee_id      INT;
+    v_project_id       INT;
+    v_notification_id  INT;
+    v_coordinator_id   INT;
 BEGIN
-
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
+    -- Mark task as done 
     UPDATE task
     SET status = 'Done',
         completed_at = CURRENT_DATE
     WHERE task_id = p_task_id
-      AND status <> 'Done'  -- only if not already done
-    RETURNING name, assignee_id INTO v_task_name, v_assignee_id;
-
+      AND status <> 'Done'
+    RETURNING name, assignee_id, project_id
+    INTO v_task_name, v_assignee_id, v_project_id;
 
     IF FOUND THEN
 
-        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-        VALUES (
-            'Task Completed',
-            'Task completed: ' || v_task_name,
-            CURRENT_DATE,
-            FALSE,
-            v_assignee_id
-        )
-        RETURNING notification_id INTO v_notification_id;
+        IF v_assignee_id IS NOT NULL THEN
+            INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+            VALUES (
+                'Task Completed',
+                'Task completed: ' || v_task_name,
+                CURRENT_DATE,
+                FALSE,
+                v_assignee_id
+            )
+            RETURNING notification_id INTO v_notification_id;
 
-        -- Insert into task_notification subclass
-        INSERT INTO task_notification (notification_id)
-        VALUES (v_notification_id);
-         INSERT INTO complete_notification (notification_id, task_id)
-        VALUES (v_notification_id, p_task_id);
+            INSERT INTO task_notification (notification_id)
+            VALUES (v_notification_id);
+
+            INSERT INTO complete_notification (notification_id, task_id)
+            VALUES (v_notification_id, p_task_id);
+        END IF;
+
+        FOR v_coordinator_id IN
+            SELECT user_id
+            FROM related_to
+            WHERE project_id = v_project_id
+              AND user_role = 'coordinator'
+        LOOP
+            INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+            VALUES (
+                'Task Completed',
+                'Task completed: ' || v_task_name,
+                CURRENT_DATE,
+                FALSE,
+                v_coordinator_id
+            )
+            RETURNING notification_id INTO v_notification_id;
+
+            INSERT INTO task_notification (notification_id)
+            VALUES (v_notification_id);
+
+            INSERT INTO complete_notification (notification_id, task_id)
+            VALUES (v_notification_id, p_task_id);
+        END LOOP;
+
     END IF;
 END;
 $$;
 
 
-CREATE OR REPLACE PROCEDURE proc_tran05(p_task_id INT, p_assignee_id INT)
+
+CREATE OR REPLACE PROCEDURE proc_tran05(
+    p_task_id INT,
+    p_assignee_id INT
+)
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_task_name TEXT;
+    v_task_responsible_id INT;
     v_notification_id INT;
 BEGIN
-    -- Ensure READ COMMITTED isolation (default in PostgreSQL)
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
-    -- Get the task name
-    SELECT name INTO v_task_name
+    -- Get task name and responsible
+    SELECT name, task_responsible_id
+    INTO v_task_name, v_task_responsible_id
     FROM task
     WHERE task_id = p_task_id;
 
-    -- Insert notification for the assignee
-    INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-    VALUES (
-        'Task Assigned',
-        'You have been assigned to the task: ' || v_task_name,
-        CURRENT_DATE,
-        FALSE,
-        p_assignee_id
-    )
-    RETURNING notification_id INTO v_notification_id;
+    -- -------------------------------------------------
+    -- ASSIGNEE
+    -- -------------------------------------------------
+    IF p_assignee_id IS NOT NULL THEN
+        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+        VALUES (
+            'Task Assigned',
+            'You have been assigned to the task: ' || v_task_name,
+            CURRENT_DATE,
+            FALSE,
+            p_assignee_id
+        )
+        RETURNING notification_id INTO v_notification_id;
 
-    INSERT INTO task_notification (notification_id)
-    VALUES (v_notification_id);
-    INSERT INTO assigned_notification (notification_id, task_id)
-    VALUES (v_notification_id, p_task_id);
+        INSERT INTO task_notification (notification_id)
+        VALUES (v_notification_id);
+
+        INSERT INTO assigned_notification (notification_id, task_id)
+        VALUES (v_notification_id, p_task_id);
+    END IF;
+
+    -- -------------------------------------------------
+    -- TASK RESPONSIBLE
+    -- -------------------------------------------------
+    IF v_task_responsible_id IS NOT NULL
+       AND v_task_responsible_id <> p_assignee_id THEN
+
+        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+        VALUES (
+            'Task Responsibility',
+            'You are now responsible for the task: ' || v_task_name,
+            CURRENT_DATE,
+            FALSE,
+            v_task_responsible_id
+        )
+        RETURNING notification_id INTO v_notification_id;
+
+        INSERT INTO task_notification (notification_id)
+        VALUES (v_notification_id);
+
+        INSERT INTO assigned_notification (notification_id, task_id)
+        VALUES (v_notification_id, p_task_id);
+    END IF;
+
 END;
 $$;
 
@@ -729,14 +792,16 @@ $$;
 CREATE OR REPLACE PROCEDURE proc_anonymize_user(p_user_id INT)
 LANGUAGE plpgsql
 AS $$
+DECLARE
+  anonymous_email TEXT;
 BEGIN
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-
+    anonymous_email := 'anonymous' || p_user_id ||'@anonymous.com';
     -- Anonymize the user
     UPDATE users
     SET
         username = 'Anonymous',
-        email = 'anonymous@anonymous.com'
+        email = anonymous_email
     WHERE user_id = p_user_id;
 
     -- Anonymize user's comments
