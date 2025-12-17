@@ -20,5 +20,5 @@ export function setupFlashToast() {
     };
 
     closeBtn?.addEventListener('click', hide);
-    setTimeout(hide, 10000);
+    setTimeout(hide, 5000);
 }

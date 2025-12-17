@@ -2,7 +2,7 @@ import './bootstrap';
 // import axios from 'axios';
 // import './echo'; 
 // import { setupRealtimeNotifications } from './notifications.js';
-// import { setupFlashToast } from './flash_toast';
+import { setupFlashToast } from './flash_toast.js';
 
 import { setupModal } from './modal.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
@@ -151,6 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     
     setupRemoveMemberPopup();
     setupContextualHelp();
+    setupFlashToast();
 
 
 
