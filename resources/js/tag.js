@@ -88,3 +88,51 @@ export function setupTagsModal({
 
     return { open, close };
 }
+export function setupTaskTags() {
+    document.querySelectorAll('[data-task-id]').forEach(container => {
+        const taskId = container.dataset.taskId;
+        const tagForm = container.querySelector('.add-task-tag-form');
+        const tagInput = tagForm?.querySelector('input[name="tag_name"]');
+        const tagList = container.querySelector('.task-tags-list');
+
+        if (!tagForm || !tagInput || !tagList) return; // precaucao
+
+        const addTagToList = (tag) => {
+            const li = document.createElement('li');
+            li.className = 'flex justify-between items-center';
+            li.innerHTML = `
+                <span>${tag.name}</span>
+                <button data-id="${tag.tag_id}" class="text-red-500 text-sm delete-tag-btn">Delete</button>
+            `;
+            li.querySelector('button').addEventListener('click', deleteTag);
+            tagList.appendChild(li);
+        };
+
+        const deleteTag = (e) => {
+            const btn = e.currentTarget;
+            const tagId = btn.dataset.id;
+
+            axios.delete(`/tags/task/${tagId}`, { params: { task_id: taskId } })
+                .then(() => btn.closest('li').remove())
+                .catch(err => console.error('Failed to remove tag', err));
+        };
+
+        tagList.querySelectorAll('.delete-tag-btn').forEach(btn => {
+            btn.addEventListener('click', deleteTag);
+        });
+
+        tagForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = tagInput.value.trim();
+            if (!name) return;
+
+            try {
+                const res = await axios.post('/tags/task', { task_id: taskId, name });
+                addTagToList(res.data);
+                tagInput.value = '';
+            } catch (err) {
+                console.error('Failed to add tag', err);
+            }
+        });
+    });
+}

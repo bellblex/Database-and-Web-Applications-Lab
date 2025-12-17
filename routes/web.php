@@ -128,6 +128,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
     Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
     Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+    Route::get('/tags/task', [TagController::class, 'taskTags']);
+    Route::post('/tags/task', [TagController::class, 'attachTag']);
+    Route::delete('/tags/task/{tag}', [TagController::class, 'detachTag']);
+
     // Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -182,6 +182,8 @@ class Task extends BaseModel
                 $role === 'coordinator' ||
                 $this->task_responsible_id == $user->user_id
             ),
+            'tags'=> $this->tags->map(fn($t) => ['tag_id' => $t->tag_id, 'name' => $t->name])->toArray(),
+
         ];
     }
     public function notifyAssignment(int $assigneeId): void
