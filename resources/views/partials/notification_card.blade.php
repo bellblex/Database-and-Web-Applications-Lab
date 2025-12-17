@@ -8,7 +8,7 @@
 
     <div class="flex-1">
         <p class="text-sm text-slate-700 leading-relaxed">
-            {{ $notification->message_ }}
+            {!! $notification->message_ !!}
         </p>
 
         <div class="mt-2 text-xs text-slate-400">

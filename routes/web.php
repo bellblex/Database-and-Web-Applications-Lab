@@ -81,6 +81,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
     Route::post('/projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive'])->name('projects.unarchive');
+    Route::get('/projects/{project}/invites/accept', [ProjectController::class, 'acceptInvite'])
+        ->middleware('signed')
+        ->name('projects.invites.accept');
+    Route::get('/projects/{project}/invites/reject', [ProjectController::class, 'rejectInvite'])
+        ->middleware('signed')
+        ->name('projects.invites.reject');
 
 
 
