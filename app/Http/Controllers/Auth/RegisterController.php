@@ -46,16 +46,13 @@ class RegisterController extends Controller
             'password' => 'required|min:8|confirmed'
         ]);
 
-        // Create the new user with regular profile in a transaction.
-        $user = \DB::transaction(function () use ($request) {
-            $u = User::create([
-                'username' => $request->username,
-                'email' => $request->email,
-                'password' => Hash::make($request->password)
-            ]);
-            RegularUser::create(['user_id' => $u->user_id]);
-            return $u;
-        });
+        // Create the new user.
+        $user=User::create([
+            'username' => $request->username,
+            'email' => $request->email,
+            'password' => Hash::make($request->password)
+        ]);
+        $user->makeRegularUser();
 
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');
@@ -90,6 +87,6 @@ class RegisterController extends Controller
 
         // Redirect to cards page with a success message.
         return redirect()->route('dashboard')
-            ->withSuccess('You have successfully registered & logged in!');
+            ->withSuccess('Login com sucesso');
     }
 }

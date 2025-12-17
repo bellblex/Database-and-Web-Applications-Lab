@@ -19,15 +19,12 @@
                 Dashboard
             </a>
 
-            {{-- Notificações --}}
-            <a href="#"
-               class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                      {{ request()->routeIs('notifications*') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                @if (request()->routeIs('notifications*'))
-                    <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
-                @endif
-                Notificações
-            </a>
+            {{-- Projetos--}}
+          <a href="{{ route('admin.projects.index') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                        {{ request()->routeIs('admin.projects.*') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    Projetos
+                </a>
         </nav>
     </div>
 

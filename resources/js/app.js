@@ -1,4 +1,9 @@
 import './bootstrap';
+// import axios from 'axios';
+// import './echo'; 
+// import { setupRealtimeNotifications } from './notifications.js';
+// import { setupFlashToast } from './flash_toast';
+
 import { setupModal } from './modal.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
@@ -6,10 +11,22 @@ import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupCalendar } from './calendar';
+
 
 
 console.log('VITE LOADED');
 
+// axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+
+// function safeInit(name, fn) {
+//     try {
+//         fn();
+//         console.log(`${name} initialized`);
+//     } catch (err) {
+//         console.error(`${name} failed`, err);
+//     }
+// }
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
@@ -102,6 +119,19 @@ document.addEventListener('DOMContentLoaded', () => {
         closeSelector: '[data-close-modal]'
     });
 
+    setupModal({
+        modalId:'profile_delete_confirmation',
+        openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
+        closeSelector: "[data-close-modal]",
+        lockScroll:true
+    });
+    
+    setupModal({
+        modalId: 'admin_new_account_modal',
+        openSelector: '[data-open-modal="addNewAccount"]',
+        closeSelector: '[data-close-modal]'
+    });
+
     //change status automatically
     setupTaskStatusUpdater();
     //editing users
@@ -122,4 +152,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+    // safeInit('Profile modal', setupProfileModal);
+    // safeInit('Dashboard search', setupDashboardSearch);
+    // safeInit('Users page', setupUsersPage);
+    // safeInit('Task status updater', setupTaskStatusUpdater);
+    // safeInit('Project search', setupProjectSearch);
+    // safeInit('Favorite toggle', setupFavoriteToggle);
+    // safeInit('Member management', setupMemberManagement);
+    // safeInit('Remove member popup', setupRemoveMemberPopup);
+    // safeInit('Realtime notifications', setupRealtimeNotifications);
+    // safeInit('Flash toast', setupFlashToast);
+    // safeInit('Calendar', setupCalendar);
+
+
 });
+

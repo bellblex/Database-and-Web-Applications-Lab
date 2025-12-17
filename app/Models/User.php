@@ -15,7 +15,7 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
     public $timestamps  = false;
 
-    protected $fillable = ['username', 'email', 'password'];
+    protected $fillable = ['username', 'email', 'password','google_id'];
     protected $hidden = ['password'];
 
     protected function casts(): array
@@ -139,10 +139,26 @@ class User extends Authenticatable
     {
         return Admin::firstOrCreate(['user_id' => $this->user_id]);
     }
-
+    public function makeRegularUser()
+    {
+        return RegularUser::firstOrCreate(['user_id' => $this->user_id]);
+    }
     public function removeAdmin()
     {
         return Admin::where('user_id', $this->user_id)->delete();
     }
+
+    public function notifications()
+    {
+        return Notification::where('receiver_id', $this->user_id);
+    }
+
+    public function normalNotifications()
+    {
+        return $this->notifications()
+            ->orderByDesc('created_at')
+            ->get();
+    }
+
 
 }

@@ -18,11 +18,11 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
-
+        
         $search       = $request->input('search');
         $statusFilter = $request->input('status', 'all');
         $sort         = $request->input('sort', 'recent');
-
+        
         $projectsQuery = Project::query()
             ->forUser($userId)
             ->active()
@@ -230,10 +230,10 @@ class ProjectController extends Controller
         if ($user->user_id == $currentUserId) {
             return back()->with('error', 'Não podes remover-te do projeto.');
         }
-
-        if ($project->roleOf($this->userId()) !== 'coordinator') {
+        $this->authorize('update',$project);
+/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
-        }
+        } */
          
 
         // -----------------------------------------------------
@@ -264,16 +264,17 @@ class ProjectController extends Controller
     public function addMembers(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-
-        if ($project->roleOf($this->userId()) !== 'coordinator') {
+        $this->authorize('update',$project);
+/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         $emails = json_decode($request->members, true) ?? [];
 
         foreach ($emails as $email) {
             $user = User::where('email', $email)->first();
             if ($user) {
+                $user->makeRegularUser();
                 $project->users()->syncWithoutDetaching([
                     $user->user_id => [
                         'user_role' => 'normal',
@@ -296,6 +297,7 @@ class ProjectController extends Controller
                     $inviteLink
                 ));
             }
+            
         }
 
         return back()->with('success', 'Membros adicionados ao projeto.');
@@ -308,9 +310,10 @@ class ProjectController extends Controller
         $currentUserId = $this->userId();
 
         // Only coordinators can promote
-        if ($project->roleOf($currentUserId) !== 'coordinator') {
+        $this->authorize('update',$project);
+/*         if ($project->roleOf($currentUserId) !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         // Cannot promote yourself
         if ($user->user_id == $currentUserId) {
@@ -326,6 +329,9 @@ class ProjectController extends Controller
         $project->users()->updateExistingPivot($user->user_id, [
             'user_role' => 'coordinator'
         ]);
+        
+        
+        $project->notifyCoordinatorChange();
 
         return redirect()
             ->route('projects.members', $project)
@@ -339,7 +345,8 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
-
+        $this->authorize('create',Project::class);
+        $user->makeRegularUser();
         $validated = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
@@ -363,7 +370,7 @@ class ProjectController extends Controller
         foreach ($members as $email) {
             $member = User::where('email', $email)->first();
             if (!$member) continue;
-
+            $member->makeRegularUser();
             $project->users()->syncWithoutDetaching([
                 $member->user_id => [
                     'user_role'   => 'normal',
@@ -383,10 +390,10 @@ class ProjectController extends Controller
 
         $user = $this->user();
         $userRole = $project->roleOf($this->userId());
-
-        if ($userRole !== 'coordinator') {
+        $this->authorize('update',$project);//IDK
+/*         if ($userRole !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         return view('pages.edit_project', [
             'user' => $user,
@@ -396,10 +403,11 @@ class ProjectController extends Controller
     public function updateSettings(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-
-        if ($project->roleOf($this->userId()) !== 'coordinator') {
+        $this->authorize('update',$project);
+     
+/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
@@ -418,9 +426,10 @@ class ProjectController extends Controller
         $userId = $this->userId();
 
         $relation = $project->users()->where('users.user_id', $userId)->first();
-        if (!$relation) {
+        $this->authorize('view',$project);
+/*         if (!$relation) {
             return response()->json(['error' => 'Not in project'], 403);
-        }
+        } */
 
         $current = $relation->pivot->is_favorite;
 

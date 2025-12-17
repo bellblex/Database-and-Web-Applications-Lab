@@ -9,6 +9,34 @@ use Illuminate\Support\Facades\DB;
 
 class AdminProjectController extends Controller
 {
+    // List all projects for the admin panel
+    public function index()
+    {
+        $projects = Project::withTaskStats()
+            ->withMemberCount()
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn ($p) => [
+                'id'           => $p->project_id,
+                'name'         => $p->name,
+                'description'  => $p->description,
+                'members'      => $p->teamCount(),
+                'coordinator'=> $p->getCoordinator()->username ??"null",
+                'created_at'   => $p->created_at?->format('d M Y'),
+                'status'       => $p->status_label,
+                'progress'     => $p->progress,
+                'is_archived'  => (bool) $p->is_archived,
+                'is_suspended' => $p->isSuspended(),
+                'suspension_reason' => $p->suspensionReason(),
+            ]);
+
+        return view('pages.admin_projects_list', [
+            'user'     => auth()->user(),
+            'projects' => $projects,
+        ]);
+    }
+
+    // Detailed project view
     public function show(Project $project)
     {
         $admin = $this->user();
