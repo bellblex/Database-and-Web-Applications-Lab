@@ -1,71 +1,93 @@
 <?php
+
 namespace App\Http\Controllers;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use App\Models\User;
-use App\Models\Project;
-use App\Models\BlockUser;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+use App\Models\Admin;
+use App\Models\Project;
+use App\Models\Task;
+use App\Models\SuspendProject;
+use App\Models\BlockUser;
+use App\Models\RegularUser;
 use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
-    public function __invoke()
+    public function __invoke(Request $request)
     {
         $user = auth()->user();
+        $activeTab = $request->get('tab', 'projects');
 
+        // Statistics
         $stats = [
-            'total_projects' => Project::count(),
-            'total_users'    => User::count(),
+            'total_projects'    => Project::count(),
+            'active_projects'   => Project::active()->count(),
+            'archived_projects' => Project::archived()->count(),
+            'suspended_projects'=> Project::whereHas('suspensionEntries')->count(),
+            'total_users'       => User::count(),
+            'admin_users'       => User::whereHas('adminEntry')->count(),
+            'blocked_users'     => User::whereHas('latestBlock')->count(),
+            'total_tasks'       => Task::count(),
+            'completed_tasks'   => Task::where('status', 'Done')->count(),
         ];
 
-        // -----------------------------
-        // USER LIST WITH ADMIN FLAG
-        // -----------------------------
+        // User list
         $users = User::with(['adminEntry', 'latestBlock'])
             ->orderBy('username')
             ->get()
             ->map(fn($u) => [
-                'id'       => $u->user_id,
-                'username' => $u->username,
-                'email'    => $u->email,
-                'is_admin' => $u->isAdmin(),
-                'blocked'  => $u->isBlocked(),
-                'block_reason' => $u->activeBlockReason(),
+                'id'          => $u->user_id,
+                'username'    => $u->username,
+                'email'       => $u->email,
+                'is_admin'    => $u->isAdmin(),
+                'blocked'     => $u->isBlocked(),
+                'block_reason'=> $u->activeBlockReason(),
+            ])
+            ->toArray();
+
+        // Projects list for admin view
+        $projects = Project::withTaskStats()
+            ->withMemberCount()
+            ->with('latestSuspension')
+            ->orderByDesc('created_at')
+            ->get()
+            ->map(fn($p) => [
+                'id'                => $p->project_id,
+                'name'              => $p->name,
+                'status'            => $p->status_label,
+                'progress'          => $p->progress,
+                'members'           => $p->members,
+                'created_at'        => $p->created_at?->format('M d, Y'),
+                'is_suspended'      => $p->isSuspended(),
+                'suspension_reason' => $p->suspensionReason(),
+                'is_archived'       => (bool) $p->is_archived,
             ])
             ->toArray();
 
         return view('pages.admin_dashboard', [
-            'user'  => $user,
-            'stats' => $stats,
-            'users' => $users,
+            'user'       => $user,
+            'stats'      => $stats,
+            'users'      => $users,
+            'projects'   => $projects,
+            'activeTab'  => $activeTab,
         ]);
     }
 
-    // ============================================================
-    // UPDATE USER (USERNAME, EMAIL, ADMIN ROLE)
-    // ============================================================
+    // Update user fields + admin role
     public function update(Request $request)
     {
         $admin = $this->user();
-
         $user = User::findOrFail($request->id);
 
-        // -----------------------------
-        // UPDATE BASIC USER FIELDS
-        // -----------------------------
         $user->update([
             'username' => $request->username,
             'email'    => $request->email,
         ]);
 
-        // -----------------------------
-        // UPDATE ADMIN ROLE USING ELOQUENT
-        // -----------------------------
         $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
-
         if ($requestedAdmin) {
             $user->makeAdmin();
         } else {
@@ -78,13 +100,10 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    // ============================================================
-    // BLOCK / UNBLOCK USER
-    // ============================================================
+    // Block user
     public function block(Request $request, User $user)
     {
         $admin = $this->user();
-
         abort_unless($admin->isAdmin(), 403);
 
         if ($user->isBlocked()) {
@@ -114,14 +133,13 @@ class AdminDashboardController extends Controller
         ]);
     }
 
+    // Unblock user
     public function unblock(User $user)
     {
         $admin = $this->user();
-
         abort_unless($admin->isAdmin(), 403);
 
         $block = $user->latestBlock()->first();
-
         if (!$block) {
             return response()->json([
                 'success' => false,
@@ -139,9 +157,7 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    // ============================================================
-    // DELETE USER (non-admin only)
-    // ============================================================
+    // Delete user (non-admin)
     public function destroy(User $user)
     {
         $admin = $this->user();
@@ -155,7 +171,6 @@ class AdminDashboardController extends Controller
         }
 
         DB::transaction(function () use ($user) {
-            // Manually anonymize to avoid duplicate email constraint from procedure
             DB::table('commentary')->where('user_id', $user->user_id)->update(['user_id' => null]);
             DB::table('thread')->where('user_id', $user->user_id)->update([
                 'user_id' => null,
@@ -171,16 +186,10 @@ class AdminDashboardController extends Controller
                     'assignee_id' => null,
                 ]);
 
-            // Remove project memberships
             $user->projects()->detach();
-
-            // Remove block history for this user
             $user->blockEntries()->delete();
-
-            // Remove admin record if any stray exists
             $user->removeAdmin();
 
-            // Force unique email/username to avoid collisions on repeated deletes
             $uniqueSuffix = '-deleted-' . $user->user_id . '-' . now()->timestamp;
             $user->update([
                 'email'    => 'anonymous+' . $user->user_id . '@example.invalid',
@@ -193,5 +202,36 @@ class AdminDashboardController extends Controller
             'success' => true,
             'deleted' => true,
         ]);
+    }
+
+    // Create new user (admin action)
+    public function createNewUser(Request $request)
+    {
+        $admin = $this->user();
+        abort_unless($admin->isAdmin(), 403);
+
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:250', 'unique:users,username'],
+            'email'    => ['required', 'email', 'max:250', 'unique:users,email'],
+            'password' => ['required', 'min:8'],
+            'isAdmin'  => ['nullable'],
+        ]);
+
+        $user = DB::transaction(function () use ($data) {
+            $u = User::create([
+                'username' => $data['username'],
+                'email'    => $data['email'],
+                'password' => Hash::make($data['password']),
+            ]);
+            RegularUser::create(['user_id' => $u->user_id]);
+            return $u;
+        });
+
+        if (!empty($data['isAdmin'])) {
+            $user->makeAdmin();
+        }
+
+        return redirect()->route('admin.dashboard', ['tab' => 'users'])
+            ->with('success', 'Utilizador criado com sucesso.');
     }
 }

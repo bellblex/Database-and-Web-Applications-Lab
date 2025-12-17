@@ -12,6 +12,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AdminProjectController;
 
 
 use App\Http\Controllers\Auth\LoginController;
@@ -19,7 +20,6 @@ use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
 use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AdminProjectController;
 
 Broadcast::routes(['middleware' => ['web', 'auth']]);
 
@@ -61,12 +61,15 @@ Route::middleware('auth')->group(function () {
     //Admin 
     Route::get('/admin/dashboard', [AdminDashboardController::class,'__invoke'])->name('admin.dashboard');
     Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
-    Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
 
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
     Route::post('/admin/users/{user}/block', [AdminDashboardController::class, 'block'])->name('admin.users.block');
     Route::post('/admin/users/{user}/unblock', [AdminDashboardController::class, 'unblock'])->name('admin.users.unblock');
     Route::delete('/admin/users/{user}', [AdminDashboardController::class, 'destroy'])->name('admin.users.destroy');
+    Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
+    Route::post('/admin/projects/{project}/suspend', [AdminProjectController::class, 'suspend'])->name('admin.projects.suspend');
+    Route::post('/admin/projects/{project}/unsuspend', [AdminProjectController::class, 'unsuspend'])->name('admin.projects.unsuspend');
+    Route::delete('/admin/projects/{project}', [AdminProjectController::class, 'destroy'])->name('admin.projects.destroy');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/admin/users/create', [AdminDashboardController::class, 'createNewUser'])->name('admin.users.create');
     // Projects

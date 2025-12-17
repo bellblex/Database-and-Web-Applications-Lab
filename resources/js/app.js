@@ -34,26 +34,30 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
     // admin modal
-    safeInit('Admin modal', () =>
-        setupModal({
-            modalId: 'admin_user_modal',
-            openSelector: '[data-open-modal="admin-modal"]',
-            closeSelector: '[data-close-modal]',
-            focusSelector: '[data-focus]',
-            lockScroll: true
-        })
-    );
+    setupModal({
+        modalId: 'admin_user_modal',
+        openSelector: '[data-open-modal="admin-user-modal"]',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '[data-focus]',
+        lockScroll: true
+    });
 
-    // model for task creation
-    safeInit('Task modal', () =>
-        setupModal({
-            modalId: 'task-modal',
-            openSelector: '[data-open-modal="task-modal"]',
-            closeSelector: '[data-close-modal]',
-            focusSelector: '[data-focus]',
-            lockScroll: true
-        })
-    );
+    setupModal({
+        modalId: 'admin_suspend_modal',
+        openSelector: '[data-open-modal="admin-suspend-modal"]',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '#suspendReasonInput',
+        lockScroll: true
+    });
+
+    //model for task creation
+    setupModal({
+        modalId: 'task-modal',
+        openSelector: '[data-open-modal="task-modal"]',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '[data-focus]',
+        lockScroll: true
+    });
 
     // model for profile edit
     safeInit('Profile modal', () =>

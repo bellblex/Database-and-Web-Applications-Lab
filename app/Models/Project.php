@@ -42,6 +42,17 @@ class Project extends BaseModel
         return $this->hasMany(Task::class, 'project_id', 'project_id');
     }
 
+    /** Suspension history entries */
+    public function suspensionEntries()
+    {
+        return $this->hasMany(SuspendProject::class, 'project_id', 'project_id');
+    }
+
+    public function latestSuspension()
+    {
+        return $this->hasOne(SuspendProject::class, 'project_id', 'project_id')->latestOfMany('suspended_at');
+    }
+
     // -------------------------------------------------------------
     // listing, statistics, filtering
     // -------------------------------------------------------------
@@ -71,7 +82,8 @@ class Project extends BaseModel
 
     public function scopeActive($query)
     {
-        return $query->where('is_archived', false);
+        return $query->where('is_archived', false)
+            ->whereDoesntHave('suspensionEntries');
     }
 
     public function scopeArchived($query)
@@ -166,6 +178,10 @@ class Project extends BaseModel
 
     public function getStatusLabelAttribute()
     {
+        if ($this->isSuspended()) {
+            return 'Suspended';
+        }
+
         if ($this->is_archived || $this->progress === 100) {
             return 'Completed';
         }
@@ -180,6 +196,16 @@ class Project extends BaseModel
     public function isCoordinatorFor(int $userId)
     {
         return $this->roleOf($userId) === 'coordinator';
+    }
+
+    public function isSuspended(): bool
+    {
+        return (bool) $this->latestSuspension;
+    }
+
+    public function suspensionReason(): ?string
+    {
+        return $this->isSuspended() ? $this->latestSuspension?->reason : null;
     }
     public function scopeWithUserPivotFor($query, int $userId)
     {

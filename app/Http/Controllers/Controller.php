@@ -27,10 +27,15 @@ abstract class Controller extends BaseLaravelController
     /** Ensure user is a member of the given project */
     protected function ensureProjectMembership(Project $project)
     {
-        $this->authorize('view',$project);
-/*         if (! $project->hasMember($this->userId())) {
-            abort(403, 'Não pertences a este projeto.');
-        } */
+        $user = $this->user();
+
+        if (! $project->hasMember($user->user_id)) {
+            abort(403, 'You do not belong to this project.');
+        }
+
+        if ($project->isSuspended() && ! $user->isAdmin()) {
+            abort(403, 'Este projeto encontra-se suspenso.');
+        }
     }
 
     /** Check if authenticated user is the coordinator of this project */
