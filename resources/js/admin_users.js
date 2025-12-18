@@ -24,22 +24,6 @@ export function setupUsersPage() {
 
     const buildRoute = (template, userId) => template.replace('__USER__', userId);
 
-    const openUserModal = (row) => {
-        if (!row) return;
-
-        selectedUserId = row.dataset.id;
-        selectedRow = row;
-
-        modalUsername.value = row.dataset.username;
-        modalEmail.value = row.dataset.email;
-        modalIsAdmin.checked = row.dataset.isAdmin === '1';
-        updateBlockUI(row.dataset.blocked === '1', row.dataset.blockReason);
-
-        if (window.open_admin_user_modal) {
-            window.open_admin_user_modal();
-        }
-    };
-
     const updateBlockUI = (blocked, reason) => {
         modalBlockStatus.textContent = blocked ? 'Blocked' : 'Active';
         modalBlockStatus.className = blocked
@@ -70,19 +54,19 @@ export function setupUsersPage() {
     // OPEN MODAL WHEN CLICKING A USER ROW
     // ===============================
     tableRows.forEach(row => {
-        const editBtn = row.querySelector('.edit-user-btn');
+        row.addEventListener('click', () => {
+            selectedUserId = row.dataset.id;
+            selectedRow = row;
 
-        if (editBtn) {
-            editBtn.addEventListener('click', (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                openUserModal(row);
-            });
-        }
+            modalUsername.value = row.dataset.username;
+            modalEmail.value = row.dataset.email;
+            modalIsAdmin.checked = row.dataset.isAdmin === '1';
+            updateBlockUI(row.dataset.blocked === '1', row.dataset.blockReason);
 
-        row.addEventListener('click', (event) => {
-            if (event.target.closest('.edit-user-btn')) return;
-            openUserModal(row);
+            // use the generic modal system
+            if (window.open_admin_user_modal) {
+                window.open_admin_user_modal();
+            }
         });
     });
 

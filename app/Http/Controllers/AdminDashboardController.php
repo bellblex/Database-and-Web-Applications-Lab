@@ -7,46 +7,23 @@ use App\Models\User;
 use App\Models\Admin;
 use App\Models\Project;
 use App\Models\BlockUser;
-use App\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke()
     {
         $user = $this->user();
-        $activeTab = $request->query('tab', 'projects');
 
         // -----------------------------
         // STATISTICS USING ELOQUENT
         // -----------------------------
         $stats = [
-            'total_projects'    => Project::count(),
-            'active_projects'   => Project::where('is_archived', false)->count(),
-            'archived_projects' => Project::where('is_archived', true)->count(),
-            'total_users'       => User::count(),
-            'admin_users'       => Admin::count(),
-            'blocked_users'     => BlockUser::count(),
-            'total_tasks'       => Task::count(),
-            'completed_tasks'   => Task::where('status', 'Done')->count(),
+            'total_projects' => Project::count(),
+            'total_users'    => User::count(),
         ];
-
-        $projects = Project::withTaskStats()
-            ->withMemberCount()
-            ->orderByDesc('created_at')
-            ->get()
-            ->map(fn($project) => [
-                'id'          => $project->project_id,
-                'name'        => $project->name,
-                'status'      => $project->status_label,
-                'progress'    => $project->progress,
-                'members'     => $project->members,
-                'created_at'  => $project->formatted_date,
-                'is_archived' => (bool) $project->is_archived,
-            ])
-            ->toArray();
 
         // -----------------------------
         // USER LIST WITH ADMIN FLAG
@@ -68,8 +45,6 @@ class AdminDashboardController extends Controller
             'user'  => $user,
             'stats' => $stats,
             'users' => $users,
-            'projects' => $projects,
-            'activeTab' => $activeTab,
         ]);
     }
 
