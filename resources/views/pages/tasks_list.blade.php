@@ -71,10 +71,16 @@
 
                 <div class="flex items-center gap-2">
                     @if ($userRole === 'coordinator')
-                        <a
+                    <button
+                        type="button"
+                        data-open-modal="tags-modal"
+                        data-project-id="{{ $project->project_id }}"
+                        class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                        Gerir Tags
+                    </button>
+                    <a
                             href="{{ route('projects.settings', $project) }}"
-                            class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50"
-                        >
+                            class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                             Definições das tarefas 
                         </a>
                     @endif
@@ -90,4 +96,5 @@
 </div>
 
 @include('partials.modals.new_task_modal', ['project' => $project])
+@include('partials.modals.tags_modal')
 @endsection

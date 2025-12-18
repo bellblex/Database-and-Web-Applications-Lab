@@ -5,7 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Models\Invitation;
+use App\Mail\ProjectInvitationMail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+use App\Events\NotificationEvent;
+use App\Models\Notification;
 
+use App\Http\Controllers\Mail\MailModel;
 class ProjectController extends Controller
 {
     // ============================================================
@@ -15,11 +22,11 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
-
+        
         $search       = $request->input('search');
         $statusFilter = $request->input('status', 'all');
         $sort         = $request->input('sort', 'recent');
-
+        
         $projectsQuery = Project::query()
             ->forUser($userId)
             ->withTaskStats()
@@ -126,18 +133,33 @@ class ProjectController extends Controller
         ]);
     }
 
+        public function notifyInvitationReceived( $project_id,$userId): void {
+            //$coordinatorId=$project->getCoordinatorId();
+
+            DB::statement('CALL proc_tran02(?, ?)', [$project_id, $userId]);
+            $notification = Notification::where('receiver_id', $userId)
+                            ->latest('notification_id')
+                            ->first();
+            if($notification)
+           { event(new NotificationEvent($notification));}
+
+                
+            
+        }
+
+
+
     public function removeMember(Project $project, User $user)
     {
         $this->ensureProjectMembership($project);
-
         $currentUserId = $this->userId();
-        if ($user->user_id == $currentUserId) {
-            return back()->with('error', 'Não podes remover-te do projeto.');
+        if ($user->user_id == $currentUserId && $project->roleOf($currentUserId)==='coordinator') {
+            return back()->with('error', 'Não podes remover-te do projeto sendo coordenador.');
         }
-
-        if ($project->roleOf($this->userId()) !== 'coordinator') {
+        $this->authorize('update',$project);
+/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
-        }
+        } */
          
 
         // -----------------------------------------------------
@@ -159,8 +181,8 @@ class ProjectController extends Controller
         // REMOVER membro do projeto
         // -----------------------------------------------------
         $project->users()->detach($user->user_id);
-
-        return redirect()
+        if($user->user_id == $currentUserId )return redirect()->route('home')->with('success', 'Membro removido e tarefas foram desatribuídas.');
+        return redirect() 
             ->route('projects.members', $project)
             ->with('success', 'Membro removido e tarefas foram desatribuídas.');
     }
@@ -168,27 +190,39 @@ class ProjectController extends Controller
     public function addMembers(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-
-        if ($project->roleOf($this->userId()) !== 'coordinator') {
+        $this->authorize('update',$project);
+/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         $emails = json_decode($request->members, true) ?? [];
 
         foreach ($emails as $email) {
             $user = User::where('email', $email)->first();
-            if (!$user) continue;
+            if (!$user) continue; //Talvez  se der redirect
 
-            $project->users()->syncWithoutDetaching([
-                $user->user_id => [
-                    'user_role' => 'normal',
-                    'is_favorite' => false,
-                ]
+            //$user->makeRegularUser();
+
+            // Create invitation
+            $invitation = Invitation::create([
+                'sender_id' => $this->userId(),
+                'receiver_id' => $user->user_id,
+                'project_id' => $project->project_id,
+                'is_accepted' => false,
             ]);
-        }
+            $this->notifyInvitationReceived($project->project_id, $user->user_id);
 
-        return back()->with('success', 'Membros adicionados ao projeto.');
-    }
+            // Assim é mais dinamico
+            $mailData = [
+                'receiver_name' => $user->username,
+                'project_name' => $project->name,
+                'accept_url' => route('invitations.accept', $invitation), 
+            ];
+
+            Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+            }
+
+        return back()->with('success', 'Todos os pedidos foram enviados!');}
 
     public function promoteMember(Project $project, User $user)
     {
@@ -197,9 +231,10 @@ class ProjectController extends Controller
         $currentUserId = $this->userId();
 
         // Only coordinators can promote
-        if ($project->roleOf($currentUserId) !== 'coordinator') {
+        $this->authorize('update',$project);
+/*         if ($project->roleOf($currentUserId) !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         // Cannot promote yourself
         if ($user->user_id == $currentUserId) {
@@ -215,6 +250,9 @@ class ProjectController extends Controller
         $project->users()->updateExistingPivot($user->user_id, [
             'user_role' => 'coordinator'
         ]);
+        
+        
+        $project->notifyCoordinatorChange();
 
         return redirect()
             ->route('projects.members', $project)
@@ -228,7 +266,8 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
-
+        $this->authorize('create',Project::class);
+        $user->makeRegularUser();
         $validated = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
@@ -252,7 +291,7 @@ class ProjectController extends Controller
         foreach ($members as $email) {
             $member = User::where('email', $email)->first();
             if (!$member) continue;
-
+            $member->makeRegularUser();
             $project->users()->syncWithoutDetaching([
                 $member->user_id => [
                     'user_role'   => 'normal',
@@ -272,10 +311,10 @@ class ProjectController extends Controller
 
         $user = $this->user();
         $userRole = $project->roleOf($this->userId());
-
-        if ($userRole !== 'coordinator') {
+        $this->authorize('update',$project);//IDK
+/*         if ($userRole !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         return view('pages.edit_project', [
             'user' => $user,
@@ -285,10 +324,11 @@ class ProjectController extends Controller
     public function updateSettings(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-
-        if ($project->roleOf($this->userId()) !== 'coordinator') {
+        $this->authorize('update',$project);
+     
+/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
-        }
+        } */
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
@@ -307,9 +347,10 @@ class ProjectController extends Controller
         $userId = $this->userId();
 
         $relation = $project->users()->where('users.user_id', $userId)->first();
-        if (!$relation) {
+        $this->authorize('view',$project);
+/*         if (!$relation) {
             return response()->json(['error' => 'Not in project'], 403);
-        }
+        } */
 
         $current = $relation->pivot->is_favorite;
 
@@ -321,6 +362,47 @@ class ProjectController extends Controller
             'success' => true,
             'is_favorite' => !$current
         ]);
+    }
+    public function workload(Project $project){
+            $this->ensureProjectMembership($project);
+            $project->load('users', 'tasks');
+    $workload = $project->users->map(function($user) use ($project) {
+        $assignedTasks = $project->tasks->where('assignee_id', $user->user_id);
+        $responsibleTasks = $project->tasks->where('task_responsible_id', $user->user_id);
+
+        $totalTasks = $assignedTasks->count() + $responsibleTasks->count();
+        //Isto é adição gira 
+        $index = 0;
+        foreach ($assignedTasks as $t) {
+            $index += match($t->status) {
+                'Untouched' => 1.5,
+                'InProgress' => 1,
+                'Done' => 0,
+                default => 0,
+            };
+        }
+        foreach ($responsibleTasks as $t) {
+            $index += match($t->status) {
+                'Untouched' => 0.5, //Ser responsavel é menos custoso do que ser quem as faz
+                'InProgress' => 0.1,
+                'Done' => 0,
+                default => 0,
+            };
+        }
+
+        return [
+            'user' => $user->username,
+            'assigned_count' => $assignedTasks->count(),
+            'responsible_count' => $responsibleTasks->count(),
+            'total_tasks' => $totalTasks,
+            'workload_index' => $index,
+        ];
+    });
+
+    return view('pages.project_analytics', [
+        'project' => $project,
+        'workload' => $workload,
+    ]);
     }
 
     

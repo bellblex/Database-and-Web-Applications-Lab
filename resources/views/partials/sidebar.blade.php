@@ -64,7 +64,7 @@
                 </a>
 
                 {{-- Analytics --}}
-                <a href="#"
+                <a href="{{route('projects.analytics',$currentProjectId)}}"
                    class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
                     Analytics
                 </a>
@@ -102,24 +102,32 @@
                 </a>
 
                 {{-- Calendar --}}
-                <a href="#"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                          {{ request()->routeIs('calendar*') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                    @if (request()->routeIs('calendar*'))
+                <a href="{{ route('calendar') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                        {{ request()->routeIs('calendar') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('calendar'))
                         <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
                     @endif
                     Calendário
                 </a>
-
-                {{-- Notifications --}}
-                <a href="#"
-                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
-                          {{ request()->routeIs('notifications*') ? 'bg-atlas-50 text-slate-900' : '' }}">
-                    @if (request()->routeIs('notifications*'))
+              {{-- Notifications --}}
+                <a href="{{ route('notifications') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                        {{ request()->routeIs('notifications') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('notifications'))
                         <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
                     @endif
                     Notificações
                 </a>
+              {{-- Invitations, we could put in notifications but i rather divide --}}
+                <a href="{{ route('invitations') }}"
+                class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                        {{ request()->routeIs('invitations') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('invitations'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
+                    Convites
+                </a>                
 
             @endif
 

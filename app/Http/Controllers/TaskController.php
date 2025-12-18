@@ -6,6 +6,7 @@ use App\Models\Project;
 use App\Models\Task;
 use Illuminate\Http\Request;
 
+
 class TaskController extends Controller
 {
     // ============================================================
@@ -79,18 +80,16 @@ class TaskController extends Controller
     {
         $this->ensureProjectMembership($project);
 
+        //$this->authorize('create',$project);
         $role = $project->roleOf($this->userId());
 
-        // ------------------------------
-        // VALIDATION
-        // ------------------------------
+
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
             'priority'    => ['required', 'in:Urgent,High,Medium,Low'],
             'due_at'      => ['required', 'date'],
 
-            // Only coordinator chooses responsible & assignee
             'responsible' => $role === 'coordinator'
                                 ? ['required', 'email']
                                 : ['nullable'],
@@ -98,9 +97,6 @@ class TaskController extends Controller
             'assignee'    => ['nullable', 'email'],
         ]);
 
-        // ------------------------------
-        // RESOLVE USER IDS
-        // ------------------------------
 
         if ($role === 'coordinator') {
             $responsibleId = $project->emailToProjectUserId($data['responsible']);
@@ -112,7 +108,6 @@ class TaskController extends Controller
                 ]);
             }
         } else {
-            // Normal users become the responsible automatically
             $responsibleId = $this->userId();
             $assigneeId = null;
         }
@@ -120,16 +115,19 @@ class TaskController extends Controller
         // ------------------------------
         // CREATE TASK
         // ------------------------------
-        Task::create([
-            ...$data,
-            'status'               => 'Untouched',
-            'effort'               => 'Medium',
-            'nr_comment'           => 0,
-            'created_at'           => now(),
-            'project_id'           => $project->project_id,
-            'task_responsible_id'  => $responsibleId,
-            'assignee_id'          => $assigneeId,
-        ]);
+    $task = Task::create([
+        ...$data,
+        'status'              => 'Untouched',
+        'effort'              => 'Medium',
+        'nr_comment'          => 0,
+        'created_at'          => now(),
+        'project_id'          => $project->project_id,
+        'task_responsible_id' => $responsibleId,
+        'assignee_id'         => $assigneeId,
+    ]);
+    if ($assigneeId) {
+        $task->notifyAssignment($assigneeId);
+    }
 
         return redirect()
             ->route('tasks.index', $project)
@@ -142,25 +140,26 @@ class TaskController extends Controller
     public function update(Request $request, Task $task)
     {
         $this->ensureProjectMembership($task->project);
+        $this->authorize('update', $task);
 
-        $user = $this->user();
+        $previousStatus   = $task->status;
+        $previousAssignee = $task->assignee_id;
 
-        if (!$task->canBeEditedBy($user)) {
-            abort(403);
-        }
 
-        // Quick status update
-        if ($request->has('status') && !$request->has('name')) {
-            $task->status = $request->status;
-            if ($request->status === 'Done') {
-                $task->completed_at = now();
+        if ($request->has('status') && ! $request->has('name')) {
+
+            if ($previousStatus !== 'Done' && $request->status === 'Done') {
+                $task->notifyMarkAsDone();
+            } else {
+                $task->status = $request->status;
+                $task->save();
             }
-            $task->save();
+
             return back();
         }
 
-        // Full update
-       $data = $request->validate([
+
+        $data = $request->validate([
             'name'        => ['required', 'string'],
             'description' => ['required', 'string'],
             'status'      => ['required', 'in:Untouched,InProgress,Done'],
@@ -172,37 +171,58 @@ class TaskController extends Controller
 
         $project = $task->project;
 
+        $markingAsDone = (
+            $previousStatus !== 'Done'
+            && ($data['status'] ?? null) === 'Done'
+        );
+
         if ($task->roleOf($this->userId()) !== 'coordinator') {
-            // Normal users cannot change these
             unset($data['responsible'], $data['assignee']);
         } else {
-            // Validate they belong to project
-            if (! $project->users
-                    ->where('pivot.user_role', '!=', 'coordinator')
-                    ->contains('user_id', $data['responsible'])) {
 
-                return back()->withErrors(['responsible' => 'O responsável não pode ser coordenador.']);
+            if (
+                ! $project->users
+                    ->where('pivot.user_role', '!=', 'coordinator')
+                    ->contains('user_id', $data['responsible'])
+            ) {
+                return back()->withErrors([
+                    'responsible' => 'O responsável não pode ser coordenador.'
+                ]);
             }
 
-            if ($data['assignee'] &&
-                !$project->users
+            if (
+                $data['assignee'] &&
+                ! $project->users
                     ->where('pivot.user_role', '!=', 'coordinator')
-                    ->contains('user_id', $data['assignee'])) {
-
-                return back()->withErrors(['assignee' => 'O assignee não pode ser coordenador.']);
+                    ->contains('user_id', $data['assignee'])
+            ) {
+                return back()->withErrors([
+                    'assignee' => 'O assignee não pode ser coordenador.'
+                ]);
             }
 
-
-            // Apply changes
             $task->task_responsible_id = $data['responsible'];
-            $task->assignee_id = $data['assignee'] ?: null;
+            $task->assignee_id         = $data['assignee'] ?: null;
+        }
+
+        if ($markingAsDone) {
+            unset($data['status']);
         }
 
         $task->fill($data);
         $task->save();
 
+        if ($task->assignee_id && $task->assignee_id !== $previousAssignee) {
+            $task->notifyAssignment($task->assignee_id);
+        }
+
+        if ($markingAsDone) {
+            $task->notifyMarkAsDone();
+        }
+
         return back()->with('success', 'Tarefa atualizada.');
     }
+
 
     // ============================================================
     // DELETE TASK
@@ -211,12 +231,12 @@ class TaskController extends Controller
     {
         $this->ensureProjectMembership($task->project);
 
-        if (!$task->canBeDeletedBy($this->user())) {
+  /*       if (!$task->canBeDeletedBy($this->user())) {
             abort(403, 'Acess denied. No permission');
-        }
+        } */
+       $this->authorize('delete',$task);
 
         $project = $task->project;
-
         $task->delete();
 
         return redirect()

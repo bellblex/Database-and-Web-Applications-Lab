@@ -29,12 +29,19 @@
         </section>
 
         {{-- Tabela de users--}}
-        <section class="rounded-2xl border border-slate-200 bg-white">
-            <div class="flex justify-between px-6 py-4 border-b border-slate-100">
+        <section class="rounded-3xl border border-slate-200 bg-white">
+            <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between px-6 py-4 border-b border-slate-100">
                 <h2 class="text-xl font-semibold text-slate-900">Todos os utilizadores</h2>
-                <input type="text" id="userSearch" placeholder="Pesquisar..."
-                    class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
+                <div class="flex gap-2 mt-2 sm:mt-0">
+                    <input type="text" id="userSearch" placeholder="Pesquisar..."
+                        class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
+                    <button type="button" data-open-modal="addNewAccount" id="addNewAccount" 
+                            class="rounded-2xl bg-atlas-500 text-white px-4 py-2 hover:bg-atlas-600">
+                        Adicionar Conta
+                    </button>
+                </div>
             </div>
+
 
             <div class="overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-100 text-sm" id="usersTable">
@@ -57,7 +64,7 @@
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">
                                 <span class="{{ $user['is_admin'] ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600' }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
-                                    {{ $user['is_admin'] ? 'Yes' : 'No' }}
+                                    {{ $user['is_admin'] ? 'Sim' : 'Não' }}
                                 </span>
                             </td>
                         </tr>
@@ -73,7 +80,9 @@
         </section>
 
         {{-- "form"  para editar users --}}
-       @include('partials.modals.admin_user_modal')
+        @include('partials.modals.admin_user_modal')
+        @include('partials.admin.admin_new_account_modal')
+
 
     </main>
 </div>

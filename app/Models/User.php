@@ -7,6 +7,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
 
+
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
@@ -14,7 +15,7 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
     public $timestamps  = false;
 
-    protected $fillable = ['username', 'email', 'password'];
+    protected $fillable = ['username', 'email', 'password','google_id'];
     protected $hidden = ['password'];
 
     protected function casts(): array
@@ -118,10 +119,32 @@ class User extends Authenticatable
     {
         return Admin::firstOrCreate(['user_id' => $this->user_id]);
     }
-
+    public function makeRegularUser()
+    {
+        return RegularUser::firstOrCreate(['user_id' => $this->user_id]);
+    }
     public function removeAdmin()
     {
         return Admin::where('user_id', $this->user_id)->delete();
+    }
+
+    public function notifications()
+    {
+        return Notification::where('receiver_id', $this->user_id);
+    }
+    public function normalNotifications()
+    {
+        return $this->notifications()
+            ->orderByDesc('created_at')
+            ->get();
+    }
+
+     public function invitations()
+    {
+        return Invitation::where('receiver_id', $this->user_id)
+                                 ->where('is_accepted', false)
+                                 ->with('project', 'sender')
+                                 ->get();;
     }
 
 }

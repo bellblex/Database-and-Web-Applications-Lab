@@ -1,0 +1,80 @@
+<?php
+namespace App\Http\Controllers;
+
+use App\Models\Tag;
+use App\Models\Task;
+
+use Illuminate\Http\Request;
+
+class TagController extends Controller
+{
+    public function index(Request $request)
+    {
+        $projectId = $request->query('project_id');
+        // adicionar una failsafe melhor
+        if (!$projectId) {
+            return response()->json(['error' => 'Project ID required'], 400);
+        }
+
+        //perguntar ao sor se posso fazer isto aqui
+        $tags = Tag::where('project_id', $projectId)->get();
+        return response()->json($tags);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:50',
+            'project_id' => 'required|exists:project,project_id',
+        ]);
+
+        $tag = Tag::create($data);
+        return response()->json($tag);
+    }
+
+    public function destroy(Tag $tag)
+    {
+        $tag->tasks()->detach(); 
+        $tag->delete();
+        return response()->json(['success' => true]);
+    }
+    public function taskTags(Request $request)
+{
+    $taskId = $request->query('task_id');
+    if (!$taskId) return response()->json(['error' => 'Task ID required'], 400);
+
+    $task = Task::findOrFail($taskId);
+    return response()->json($task->tags);
+}
+public function attachTag(Request $request)
+{
+    $data = $request->validate([
+        'task_id' => 'required|exists:task,task_id',
+        'name'    => 'required|string|max:50'
+    ]);
+
+    $task = Task::findOrFail($data['task_id']);
+
+    // Desta froma o cordenator nao tem de saber as coisas de cor e pode sempre remover no projeto
+    $tag = Tag::firstOrCreate([
+        'name'       => $data['name'],
+        'project_id' => $task->project_id,
+    ]);
+
+    $task->tags()->syncWithoutDetaching($tag->tag_id);
+
+    return response()->json($tag);
+}
+public function detachTag(Request $request, $tagId)
+{
+    $taskId = $request->query('task_id');
+    if (!$taskId) return response()->json(['error' => 'Task ID required'], 400);
+
+    $task = Task::findOrFail($taskId);
+    $task->tags()->detach($tagId);
+
+    return response()->json(['success' => true]);
+}
+
+
+}

@@ -19,8 +19,9 @@ CREATE TABLE users (
    user_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
    email TEXT NOT NULL UNIQUE,
    username TEXT NOT NULL,
-   password TEXT NOT NULL,
-   created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE)
+   password TEXT ,
+   created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+   google_id VARCHAR
 );
 
 CREATE TABLE regular_user (
@@ -115,7 +116,7 @@ CREATE TABLE thread (
     task_id INT,
     user_id INT ,
     FOREIGN KEY (user_id) REFERENCES regular_user(user_id),
-    FOREIGN KEY (task_id) REFERENCES task(task_id)
+    FOREIGN KEY (task_id) REFERENCES task(task_id) ON DELETE CASCADE
 
 );
 
@@ -135,15 +136,17 @@ CREATE TABLE commentary (
 
 CREATE TABLE tag (
     tag_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    project_id INT , 
+    FOREIGN KEY (project_id) REFERENCES project(project_id),
     name varchar(50) NOT NULL 
 );
 
 CREATE TABLE has_tags (
     tag_id INT,
-    project_id INT,
-    FOREIGN KEY (tag_id) REFERENCES tag(tag_id),
-    FOREIGN KEY (project_id) REFERENCES project(project_id),
-    PRIMARY KEY (tag_id, project_id)
+    task_id INT,
+    FOREIGN KEY (tag_id) REFERENCES tag(tag_id) ON DELETE CASCADE,
+    FOREIGN KEY (task_id) REFERENCES task(task_id) ON DELETE CASCADE,
+    PRIMARY KEY (tag_id, task_id)
 );
 
 CREATE TABLE assigned_notification (
@@ -443,7 +446,6 @@ BEGIN
     VALUES (v_notification_id, p_project_id);
 END;
 $$;
-
 CREATE OR REPLACE PROCEDURE proc_tran02(
     p_project_id INT,
     p_user_id INT
@@ -451,141 +453,219 @@ CREATE OR REPLACE PROCEDURE proc_tran02(
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_notification_id INT;
     v_project_name TEXT;
+    v_notification_id INT;
 BEGIN
-    -- Get the project name for the message
     SELECT name INTO v_project_name
     FROM project
     WHERE project_id = p_project_id;
 
-    -- Insert base notification
+    RAISE NOTICE 'project_id = %, user_id = %, project_name = %', p_project_id, p_user_id, v_project_name;
+
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
     VALUES (
         'New Invite',
-        'You were envited to "' || v_project_name || '!',
+        'You were invited to "' || v_project_name || '"!',
         CURRENT_DATE,
         FALSE,
         p_user_id
     )
     RETURNING notification_id INTO v_notification_id;
 
-    -- Insert into subclass
-    INSERT INTO coordinate_change_notification (notification_id, project_id)
+    RAISE NOTICE 'notification_id = %', v_notification_id;
+
+    INSERT INTO invitation_notification (notification_id)
+    VALUES (v_notification_id);
+
+    INSERT INTO sent_invitation_notification (notification_id, project_id)
     VALUES (v_notification_id, p_project_id);
 END;
 $$;
 
+
+
+
 CREATE OR REPLACE PROCEDURE proc_tran03(
-    p_invitation_id INT,
-    p_user_id INT
+    p_invitation_id INT
 )
 LANGUAGE plpgsql
 AS $$
 DECLARE
+    v_project_id INT;
+    v_coordinator_id INT;
     v_notification_id INT;
-    v_inv_id INT;
 BEGIN
-    -- Mark invitation as accepted
+    
     UPDATE invitation
     SET is_accepted = TRUE
     WHERE invitation_id = p_invitation_id
-      AND receiver_id = p_user_id
-    RETURNING invitation_id INTO v_inv_id;
+    RETURNING project_id INTO v_project_id;
 
-    -- Only proceed if invitation exists and was updated
-    IF FOUND THEN
-        -- Insert base notification
-        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+
+    FOR v_coordinator_id IN
+        SELECT user_id
+        FROM related_to
+        WHERE project_id = v_project_id
+          AND user_role = 'coordinator'
+    LOOP
+        INSERT INTO notification (
+            title, message_, created_at, is_read, receiver_id
+        )
         VALUES (
-            'Project Invitation Accepted',
-            'User accepted the invitation to join the project.',
+            'Invitation Accepted',
+            'A user accepted the invitation to your project.',
             CURRENT_DATE,
             FALSE,
-            p_user_id
+            v_coordinator_id
         )
         RETURNING notification_id INTO v_notification_id;
+
         INSERT INTO invitation_notification (notification_id)
         VALUES (v_notification_id);
 
-        -- Insert into subclass
         INSERT INTO accepted_invitation_notification (notification_id, user_id)
-        VALUES (v_notification_id, p_user_id);
-    END IF;
+        VALUES (v_notification_id, v_coordinator_id);
+    END LOOP;
 END;
 $$;
+
 
 CREATE OR REPLACE PROCEDURE proc_tran04(p_task_id INT)
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_task_name TEXT;
-    v_assignee_id INT;
-    v_notification_id INT;
+    v_task_name        TEXT;
+    v_assignee_id      INT;
+    v_project_id       INT;
+    v_notification_id  INT;
+    v_coordinator_id   INT;
 BEGIN
-
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
+    -- Mark task as done 
     UPDATE task
     SET status = 'Done',
         completed_at = CURRENT_DATE
     WHERE task_id = p_task_id
-      AND status <> 'Done'  -- only if not already done
-    RETURNING name, assignee_id INTO v_task_name, v_assignee_id;
-
+      AND status <> 'Done'
+    RETURNING name, assignee_id, project_id
+    INTO v_task_name, v_assignee_id, v_project_id;
 
     IF FOUND THEN
 
-        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-        VALUES (
-            'Task Completed',
-            'Task completed: ' || v_task_name,
-            CURRENT_DATE,
-            FALSE,
-            v_assignee_id
-        )
-        RETURNING notification_id INTO v_notification_id;
+        IF v_assignee_id IS NOT NULL THEN
+            INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+            VALUES (
+                'Task Completed',
+                'Task completed: ' || v_task_name,
+                CURRENT_DATE,
+                FALSE,
+                v_assignee_id
+            )
+            RETURNING notification_id INTO v_notification_id;
 
-        -- Insert into task_notification subclass
-        INSERT INTO task_notification (notification_id)
-        VALUES (v_notification_id);
-         INSERT INTO complete_notification (notification_id, task_id)
-        VALUES (v_notification_id, p_task_id);
+            INSERT INTO task_notification (notification_id)
+            VALUES (v_notification_id);
+
+            INSERT INTO complete_notification (notification_id, task_id)
+            VALUES (v_notification_id, p_task_id);
+        END IF;
+
+        FOR v_coordinator_id IN
+            SELECT user_id
+            FROM related_to
+            WHERE project_id = v_project_id
+              AND user_role = 'coordinator'
+        LOOP
+            INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+            VALUES (
+                'Task Completed',
+                'Task completed: ' || v_task_name,
+                CURRENT_DATE,
+                FALSE,
+                v_coordinator_id
+            )
+            RETURNING notification_id INTO v_notification_id;
+
+            INSERT INTO task_notification (notification_id)
+            VALUES (v_notification_id);
+
+            INSERT INTO complete_notification (notification_id, task_id)
+            VALUES (v_notification_id, p_task_id);
+        END LOOP;
+
     END IF;
 END;
 $$;
 
 
-CREATE OR REPLACE PROCEDURE proc_tran05(p_task_id INT, p_assignee_id INT)
+
+CREATE OR REPLACE PROCEDURE proc_tran05(
+    p_task_id INT,
+    p_assignee_id INT
+)
 LANGUAGE plpgsql
 AS $$
 DECLARE
     v_task_name TEXT;
+    v_task_responsible_id INT;
     v_notification_id INT;
 BEGIN
-    -- Ensure READ COMMITTED isolation (default in PostgreSQL)
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
-    -- Get the task name
-    SELECT name INTO v_task_name
+    -- Get task name and responsible
+    SELECT name, task_responsible_id
+    INTO v_task_name, v_task_responsible_id
     FROM task
     WHERE task_id = p_task_id;
 
-    -- Insert notification for the assignee
-    INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-    VALUES (
-        'Task Assigned',
-        'You have been assigned to the task: ' || v_task_name,
-        CURRENT_DATE,
-        FALSE,
-        p_assignee_id
-    )
-    RETURNING notification_id INTO v_notification_id;
+    -- -------------------------------------------------
+    -- ASSIGNEE
+    -- -------------------------------------------------
+    IF p_assignee_id IS NOT NULL THEN
+        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+        VALUES (
+            'Task Assigned',
+            'You have been assigned to the task: ' || v_task_name,
+            CURRENT_DATE,
+            FALSE,
+            p_assignee_id
+        )
+        RETURNING notification_id INTO v_notification_id;
 
-    INSERT INTO task_notification (notification_id)
-    VALUES (v_notification_id);
-    INSERT INTO assigned_notification (notification_id, task_id)
-    VALUES (v_notification_id, p_task_id);
+        INSERT INTO task_notification (notification_id)
+        VALUES (v_notification_id);
+
+        INSERT INTO assigned_notification (notification_id, task_id)
+        VALUES (v_notification_id, p_task_id);
+    END IF;
+
+    -- -------------------------------------------------
+    -- TASK RESPONSIBLE
+    -- -------------------------------------------------
+    IF v_task_responsible_id IS NOT NULL
+       AND v_task_responsible_id <> p_assignee_id THEN
+
+        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+        VALUES (
+            'Task Responsibility',
+            'You are now responsible for the task: ' || v_task_name,
+            CURRENT_DATE,
+            FALSE,
+            v_task_responsible_id
+        )
+        RETURNING notification_id INTO v_notification_id;
+
+        INSERT INTO task_notification (notification_id)
+        VALUES (v_notification_id);
+
+        INSERT INTO assigned_notification (notification_id, task_id)
+        VALUES (v_notification_id, p_task_id);
+    END IF;
+
 END;
 $$;
 
@@ -711,7 +791,6 @@ BEGIN
     DELETE FROM thread
     WHERE task_id IN (SELECT task_id FROM task WHERE project_id = p_project_id);
     DELETE FROM task WHERE project_id = p_project_id;
-    DELETE FROM has_tags WHERE project_id = p_project_id;
     DELETE FROM invitation WHERE project_id = p_project_id;
     DELETE FROM sent_invitation_notification WHERE project_id = p_project_id;
     DELETE FROM coordinate_change_notification WHERE project_id = p_project_id;
@@ -729,14 +808,16 @@ $$;
 CREATE OR REPLACE PROCEDURE proc_anonymize_user(p_user_id INT)
 LANGUAGE plpgsql
 AS $$
+DECLARE
+  anonymous_email TEXT;
 BEGIN
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
-
+    anonymous_email := 'anonymous' || p_user_id ||'@anonymous.com';
     -- Anonymize the user
     UPDATE users
     SET
         username = 'Anonymous',
-        email = 'anonymous@anonymous.com'
+        email = anonymous_email
     WHERE user_id = p_user_id;
 
     -- Anonymize user's comments
@@ -791,10 +872,9 @@ INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES
   (3, 1, 'normal',      FALSE),
   (4, 2, 'coordinator', TRUE);
 
-INSERT INTO tag (name) VALUES ('backend'), ('frontend'), ('mobile'), ('urgent');
 
-INSERT INTO has_tags (tag_id, project_id) VALUES
-  (1, 1), (2, 1), (3, 2);
+
+
 
 INSERT INTO invitation (sender_id, receiver_id, project_id, is_accepted) VALUES
   (2, 3, 1, TRUE),
@@ -812,6 +892,9 @@ VALUES
     CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 2, 3, 4),
   ('CI pipeline',       'Tests & coverage',        'Done',       'Low',    'Low',    0,
     CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 1, 3, 4);
+
+INSERT INTO tag (name,project_id) VALUES ('backend',1), ('frontend',1), ('mobile',2), ('urgent',2);
+INSERT INTO has_tags (tag_id,task_id) VALUES (1,1), (2,2);
 
 INSERT INTO thread (message_, likes, created_at, task_id, user_id) VALUES
   ('Analisar EXPLAIN plans.', 0, CURRENT_DATE, 1, 2),
