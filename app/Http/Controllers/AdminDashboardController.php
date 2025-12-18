@@ -23,20 +23,18 @@ class AdminDashboardController extends Controller
         // STATISTICS USING ELOQUENT
         // -----------------------------
         $stats = [
-            'total_projects'      => Project::count(),
-            'active_projects'     => Project::where('is_archived', false)->whereDoesntHave('suspensionEntries')->count(),
-            'archived_projects'   => Project::where('is_archived', true)->count(),
-            'suspended_projects'  => Project::whereHas('suspensionEntries')->count(),
-            'total_users'         => User::count(),
-            'admin_users'         => Admin::count(),
-            'blocked_users'       => BlockUser::count(),
-            'total_tasks'         => Task::count(),
-            'completed_tasks'     => Task::where('status', 'Done')->count(),
+            'total_projects'    => Project::count(),
+            'active_projects'   => Project::where('is_archived', false)->count(),
+            'archived_projects' => Project::where('is_archived', true)->count(),
+            'total_users'       => User::count(),
+            'admin_users'       => Admin::count(),
+            'blocked_users'     => BlockUser::count(),
+            'total_tasks'       => Task::count(),
+            'completed_tasks'   => Task::where('status', 'Done')->count(),
         ];
 
         $projects = Project::withTaskStats()
             ->withMemberCount()
-            ->with('latestSuspension')
             ->orderByDesc('created_at')
             ->get()
             ->map(fn($project) => [
@@ -47,8 +45,6 @@ class AdminDashboardController extends Controller
                 'members'     => $project->members,
                 'created_at'  => $project->formatted_date,
                 'is_archived' => (bool) $project->is_archived,
-                'is_suspended'=> $project->isSuspended(),
-                'suspension_reason' => $project->suspensionReason(),
             ])
             ->toArray();
 

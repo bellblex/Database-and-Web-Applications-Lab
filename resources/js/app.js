@@ -31,14 +31,6 @@ document.addEventListener('DOMContentLoaded', () => {
         lockScroll: true
     });
 
-    setupModal({
-        modalId: 'admin_suspend_modal',
-        openSelector: '[data-open-modal="admin-suspend-modal"]',
-        closeSelector: '[data-close-modal]',
-        focusSelector: '#suspendReasonInput',
-        lockScroll: true
-    });
-
     //model for task creation
     setupModal({
         modalId: 'task-modal',
