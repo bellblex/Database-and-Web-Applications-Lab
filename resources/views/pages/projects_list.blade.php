@@ -16,21 +16,19 @@
                     <div>
                         <p class="text-sm text-slate-500">Central de projetos</p>
                         <h1 class="text-3xl font-semibold text-slate-900">
-                            {{ $archivedView ? 'Projetos arquivados' : 'Todos os projetos em andamento' }}
+                            Todos os projetos em andamento
                         </h1>
                     </div>
 
                     {{-- Create + Filters --}}
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                        @unless($archivedView)
-                            <button
-                                type="button"
-                                data-open-modal="create-modal"
-                                id="addMemberBtn"
-                                class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
-                                Adicionar projeto
-                            </button>
-                        @endunless
+                        <button
+                            type="button"
+                            data-open-modal="create-modal"
+                            id="addMemberBtn"
+                            class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
+                            Adicionar projeto
+                        </button>
 
                         <form id="project-filter-form" method="GET"
                               class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -62,24 +60,19 @@
                             </div>
 
                         </form>
-                        @if ($archivedView)
-                            <a href="{{ route('projects') }}"
-                               class="inline-flex h-12 items-center justify-center rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                                Ver projetos ativos
-                            </a>
-                        @else
-                            <a href="{{ route('projects.archived') }}"
-                               class="inline-flex h-12 items-center justify-center rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                                Ver arquivados
-                            </a>
-                        @endif
                     </div>
                 </div>
+
+                @if (session('success'))
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
                 <div id="projectsGrid" class="{{ $projects->isEmpty() ? 'hidden' : '' }}">
                     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         @foreach ($projects as $project)
-                            @include('partials.projects.project_card', ['project' => $project, 'archivedView' => $archivedView])
+                            @include('partials.projects.project_card', ['project' => $project])
                         @endforeach
                     </div>
                 </div>

@@ -56,13 +56,10 @@ Route::middleware('auth')->group(function () {
 
     // Projects
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
-    Route::get('/projects/archived', [ProjectController::class, 'archived'])->name('projects.archived');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
-    Route::post('/projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
-    Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive'])->name('projects.unarchive');
 
 
 
