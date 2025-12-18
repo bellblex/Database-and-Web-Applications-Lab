@@ -10,7 +10,6 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 class ProfileController extends Controller
 {
@@ -112,8 +111,9 @@ public function destroy()
 {
     $user = $this->user();
     $this->authorize('delete', $user);
-    DB::transaction(function () use ($user) {
-        DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
+    $connection = $user->getConnection();
+    $connection->transaction(function () use ($connection, $user) {
+        $connection->statement('CALL proc_anonymize_user(?)', [$user->user_id]);
     });
     //without this we would enter in the anonymus account
     Auth::logout();

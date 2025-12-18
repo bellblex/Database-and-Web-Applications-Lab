@@ -11,7 +11,6 @@ class TaskDependencyController extends Controller
     public function index(Task $task)
     {
         $this->ensureProjectMembership($task->project);
-        TaskDependency::ensureStorage();
 
         return response()->json([
             'predecessors' => $task->predecessorLinks
@@ -28,7 +27,6 @@ class TaskDependencyController extends Controller
     public function store(Request $request, Task $task)
     {
         $this->ensureProjectMembership($task->project);
-        TaskDependency::ensureStorage();
         $role = $task->roleOf($this->userId());
 
         if ($role !== 'coordinator' && $task->task_responsible_id !== $this->userId()) {
@@ -81,7 +79,7 @@ class TaskDependencyController extends Controller
             'type'       => $data['type'],
         ];
 
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->ajax()) {
             return response()->json($payload, 201);
         }
 
@@ -109,7 +107,7 @@ class TaskDependencyController extends Controller
 
         $dependency->delete();
 
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['status' => 'deleted']);
         }
 
@@ -170,7 +168,7 @@ class TaskDependencyController extends Controller
 
     protected function dependencyError(Request $request, string $message, int $status = 422)
     {
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['message' => $message], $status);
         }
 

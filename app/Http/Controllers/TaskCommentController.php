@@ -47,7 +47,7 @@ class TaskCommentController extends Controller
             'comment' => $this->formatComment($comment, $task->roleOf($this->userId())),
         ];
 
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->ajax()) {
             return response()->json($payload, 201);
         }
 
@@ -74,7 +74,7 @@ class TaskCommentController extends Controller
         $comment->delete();
         $task->decrement('nr_comment');
 
-        if ($request->expectsJson()) {
+        if ($request->expectsJson() || $request->ajax()) {
             return response()->json(['status' => 'deleted']);
         }
 

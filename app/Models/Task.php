@@ -59,16 +59,12 @@ class Task extends BaseModel
 
     public function predecessorLinks()
     {
-        TaskDependency::ensureStorage();
-
         return $this->hasMany(TaskDependency::class, 'successor_task_id', 'task_id')
             ->with('predecessor');
     }
 
     public function successorLinks()
     {
-        TaskDependency::ensureStorage();
-
         return $this->hasMany(TaskDependency::class, 'predecessor_task_id', 'task_id')
             ->with('successor');
     }

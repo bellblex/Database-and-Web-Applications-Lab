@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\Models\TaskDependency;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,10 +19,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        try {
-            TaskDependency::ensureStorage();
-        } catch (\Throwable $e) {
-            // During installation the database might not be ready yet.
-        }
+        //
     }
 }

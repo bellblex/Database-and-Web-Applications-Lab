@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\SuspendProject;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class AdminProjectController extends Controller
 {
@@ -142,7 +141,7 @@ class AdminProjectController extends Controller
         $admin = $this->user();
         abort_unless($admin->isAdmin(), 403);
 
-        DB::statement('CALL proc_tran08(?)', [$project->project_id]);
+        $project->getConnection()->statement('CALL proc_tran08(?)', [$project->project_id]);
 
         $message = 'Projeto eliminado com sucesso.';
 
