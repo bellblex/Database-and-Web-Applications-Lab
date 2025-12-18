@@ -32,5 +32,5 @@ Schedule::call(function () {
             }
         }
     }
-})->everyDay();
+})->daily();
 

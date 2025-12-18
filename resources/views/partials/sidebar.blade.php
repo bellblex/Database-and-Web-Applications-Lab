@@ -64,7 +64,7 @@
                 </a>
 
                 {{-- Analytics --}}
-                <a href="#"
+                <a href="{{route('projects.analytics',$currentProjectId)}}"
                    class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
                     Analytics
                 </a>

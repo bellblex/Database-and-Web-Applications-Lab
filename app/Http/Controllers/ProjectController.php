@@ -363,6 +363,47 @@ class ProjectController extends Controller
             'is_favorite' => !$current
         ]);
     }
+    public function workload(Project $project){
+            $this->ensureProjectMembership($project);
+            $project->load('users', 'tasks');
+    $workload = $project->users->map(function($user) use ($project) {
+        $assignedTasks = $project->tasks->where('assignee_id', $user->user_id);
+        $responsibleTasks = $project->tasks->where('task_responsible_id', $user->user_id);
+
+        $totalTasks = $assignedTasks->count() + $responsibleTasks->count();
+        //Isto é adição gira 
+        $index = 0;
+        foreach ($assignedTasks as $t) {
+            $index += match($t->status) {
+                'Untouched' => 1.5,
+                'InProgress' => 1,
+                'Done' => 0,
+                default => 0,
+            };
+        }
+        foreach ($responsibleTasks as $t) {
+            $index += match($t->status) {
+                'Untouched' => 0.5, //Ser responsavel é menos custoso do que ser quem as faz
+                'InProgress' => 0.1,
+                'Done' => 0,
+                default => 0,
+            };
+        }
+
+        return [
+            'user' => $user->username,
+            'assigned_count' => $assignedTasks->count(),
+            'responsible_count' => $responsibleTasks->count(),
+            'total_tasks' => $totalTasks,
+            'workload_index' => $index,
+        ];
+    });
+
+    return view('pages.project_analytics', [
+        'project' => $project,
+        'workload' => $workload,
+    ]);
+    }
 
     
 }

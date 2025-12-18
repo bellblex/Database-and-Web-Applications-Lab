@@ -115,8 +115,9 @@ Route::middleware('auth')->group(function () {
     //mark as favorite
     Route::post('/projects/{project}/favorite', [ProjectController::class, 'toggleFavorite'])
     ->name('projects.favorite');
-
-    
+    //ANAlytic
+    Route::get('/projects/{project}/analytics', [ProjectController::class, 'workload'])
+    ->name('projects.analytics');
     //members page
     Route::get('/projects/{project}/members', [ProjectController::class, 'members'])
     ->name('projects.members');
