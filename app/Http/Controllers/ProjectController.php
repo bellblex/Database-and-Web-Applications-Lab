@@ -5,9 +5,6 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
-use App\Mail\ProjectInvitation;
 
 class ProjectController extends Controller
 {
@@ -273,29 +270,14 @@ class ProjectController extends Controller
 
         foreach ($emails as $email) {
             $user = User::where('email', $email)->first();
-            if ($user) {
-                $project->users()->syncWithoutDetaching([
-                    $user->user_id => [
-                        'user_role' => 'normal',
-                        'is_favorite' => false,
-                    ]
-                ]);
-            } else {
-                $inviteLink = URL::temporarySignedRoute(
-                    'invites.accept',
-                    now()->addDays(3),
-                    [
-                        'project' => $project->project_id,
-                        'email'   => $email,
-                    ]
-                );
+            if (!$user) continue;
 
-                Mail::to($email)->send(new ProjectInvitation(
-                    $project->name,
-                    $this->user()->username,
-                    $inviteLink
-                ));
-            }
+            $project->users()->syncWithoutDetaching([
+                $user->user_id => [
+                    'user_role' => 'normal',
+                    'is_favorite' => false,
+                ]
+            ]);
         }
 
         return back()->with('success', 'Membros adicionados ao projeto.');
