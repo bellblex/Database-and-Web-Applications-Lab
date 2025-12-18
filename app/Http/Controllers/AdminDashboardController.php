@@ -6,10 +6,6 @@ use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Admin;
 use App\Models\Project;
-use App\Models\BlockUser;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
@@ -28,7 +24,7 @@ class AdminDashboardController extends Controller
         // -----------------------------
         // USER LIST WITH ADMIN FLAG
         // -----------------------------
-        $users = User::with(['adminEntry', 'latestBlock'])
+        $users = User::with('adminEntry')
             ->orderBy('username')
             ->get()
             ->map(fn($u) => [
@@ -36,8 +32,6 @@ class AdminDashboardController extends Controller
                 'username' => $u->username,
                 'email'    => $u->email,
                 'is_admin' => $u->isAdmin(),
-                'blocked'  => $u->isBlocked(),
-                'block_reason' => $u->activeBlockReason(),
             ])
             ->toArray();
 
@@ -79,104 +73,6 @@ class AdminDashboardController extends Controller
         return response()->json([
             'success'  => true,
             'is_admin' => $user->isAdmin(),
-        ]);
-    }
-
-    // ============================================================
-    // BLOCK / UNBLOCK USER
-    // ============================================================
-    public function block(Request $request, User $user)
-    {
-        $admin = $this->user();
-
-        abort_unless($admin->isAdmin(), 403);
-
-        if ($user->isBlocked()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User is already blocked.',
-            ], 400);
-        }
-
-        $validated = $request->validate([
-            'reason' => ['required', 'string', 'max:250'],
-        ]);
-
-        $block = BlockUser::create([
-            'reason'       => $validated['reason'],
-            'blocked_at'   => now(),
-            'unblocked_at' => now(),
-            'admin_id'     => $admin->user_id,
-            'user_id'      => $user->user_id,
-        ]);
-
-        return response()->json([
-            'success'      => true,
-            'blocked'      => true,
-            'block_reason' => $block->reason,
-            'blocked_at'   => $block->blocked_at,
-        ]);
-    }
-
-    public function unblock(User $user)
-    {
-        $admin = $this->user();
-
-        abort_unless($admin->isAdmin(), 403);
-
-        $block = $user->latestBlock()->first();
-
-        if (!$block) {
-            return response()->json([
-                'success' => false,
-                'message' => 'User is not blocked.',
-            ], 400);
-        }
-
-        $block->delete();
-
-        return response()->json([
-            'success'      => true,
-            'blocked'      => false,
-            'block_reason' => null,
-            'blocked_at'   => null,
-        ]);
-    }
-
-    // ============================================================
-    // DELETE USER (non-admin only)
-    // ============================================================
-    public function destroy(User $user)
-    {
-        $admin = $this->user();
-        abort_unless($admin->isAdmin(), 403);
-
-        if ($user->isAdmin()) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Não é possível eliminar outro administrador.',
-            ], 400);
-        }
-
-        DB::transaction(function () use ($user) {
-            // Anonymize data to keep FK integrity and prevent reuse
-            DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
-
-            // Remove block history for this user
-            $user->blockEntries()->delete();
-
-            // Remove admin record if any stray exists
-            $user->removeAdmin();
-
-            // Set a random password to disable login attempts on anonymized account
-            $user->update([
-                'password' => Hash::make(Str::random(40)),
-            ]);
-        });
-
-        return response()->json([
-            'success' => true,
-            'deleted' => true,
         ]);
     }
 }

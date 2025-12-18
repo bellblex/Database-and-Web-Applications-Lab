@@ -49,9 +49,6 @@ Route::middleware('auth')->group(function () {
     //Admin 
     Route::get('/admin/dashboard',AdminDashboardController::class)->name('admin.dashboard');
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
-    Route::post('/admin/users/{user}/block', [AdminDashboardController::class, 'block'])->name('admin.users.block');
-    Route::post('/admin/users/{user}/unblock', [AdminDashboardController::class, 'unblock'])->name('admin.users.unblock');
-    Route::delete('/admin/users/{user}', [AdminDashboardController::class, 'destroy'])->name('admin.users.destroy');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     // Projects

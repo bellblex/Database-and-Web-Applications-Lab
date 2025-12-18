@@ -6,9 +6,6 @@
 <div class="flex min-h-screen">
     <script>
         window.updateUserRoute = "{{ route('admin.users.update') }}";
-        window.blockUserRouteTemplate = "{{ route('admin.users.block', ['user' => '__USER__']) }}";
-        window.unblockUserRouteTemplate = "{{ route('admin.users.unblock', ['user' => '__USER__']) }}";
-        window.deleteUserRouteTemplate = "{{ route('admin.users.destroy', ['user' => '__USER__']) }}";
         window.csrfToken = "{{ csrf_token() }}";
     </script>
           @include('partials.admin.admin_sidebar', ['user' => $user])
@@ -46,7 +43,6 @@
                             <th class="px-6 py-3 text-left">Username</th>
                             <th class="px-6 py-3 text-left">Email</th>
                             <th class="px-6 py-3 text-left">Admin</th>
-                            <th class="px-6 py-3 text-left">Estado</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -56,9 +52,7 @@
                             data-id="{{ $user['id'] }}"
                             data-username="{{ $user['username'] }}"
                             data-email="{{ $user['email'] }}"
-                            data-is-admin="{{ $user['is_admin'] ? '1' : '0' }}"
-                            data-blocked="{{ $user['blocked'] ? '1' : '0' }}"
-                            data-block-reason="{{ $user['block_reason'] ?? '' }}">
+                            data-is-admin="{{ $user['is_admin'] ? '1' : '0' }}">
                             <td class="px-6 py-4">{{ $user['username'] }}</td>
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">
@@ -66,16 +60,11 @@
                                     {{ $user['is_admin'] ? 'Yes' : 'No' }}
                                 </span>
                             </td>
-                            <td class="px-6 py-4">
-                                <span class="{{ $user['blocked'] ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600' }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
-                                    {{ $user['blocked'] ? 'Blocked' : 'Active' }}
-                                </span>
-                            </td>
                         </tr>
                         @endforeach
                         @if(empty($users))
                         <tr>
-                            <td colspan="4" class="px-6 py-8 text-center text-slate-500">No users found.</td>
+                            <td colspan="3" class="px-6 py-8 text-center text-slate-500">No users found.</td>
                         </tr>
                         @endif
                     </tbody>
