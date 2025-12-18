@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\invitation;
 
 class RegularUser extends Model
 {
@@ -15,4 +16,9 @@ class RegularUser extends Model
         $this->profile_pic = $path;
         $this->save();
     }
+
+
+
+
+
 }

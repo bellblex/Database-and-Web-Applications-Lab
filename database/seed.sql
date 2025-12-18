@@ -446,7 +446,6 @@ BEGIN
     VALUES (v_notification_id, p_project_id);
 END;
 $$;
-
 CREATE OR REPLACE PROCEDURE proc_tran02(
     p_project_id INT,
     p_user_id INT
@@ -454,69 +453,85 @@ CREATE OR REPLACE PROCEDURE proc_tran02(
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_notification_id INT;
     v_project_name TEXT;
+    v_notification_id INT;
 BEGIN
-    -- Get the project name for the message
     SELECT name INTO v_project_name
     FROM project
     WHERE project_id = p_project_id;
 
-    -- Insert base notification
+    RAISE NOTICE 'project_id = %, user_id = %, project_name = %', p_project_id, p_user_id, v_project_name;
+
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
     VALUES (
         'New Invite',
-        'You were envited to "' || v_project_name || '!',
+        'You were invited to "' || v_project_name || '"!',
         CURRENT_DATE,
         FALSE,
         p_user_id
     )
     RETURNING notification_id INTO v_notification_id;
 
-    -- Insert into subclass
-    INSERT INTO coordinate_change_notification (notification_id, project_id)
+    RAISE NOTICE 'notification_id = %', v_notification_id;
+
+    INSERT INTO invitation_notification (notification_id)
+    VALUES (v_notification_id);
+
+    INSERT INTO sent_invitation_notification (notification_id, project_id)
     VALUES (v_notification_id, p_project_id);
 END;
 $$;
 
+
+
+
 CREATE OR REPLACE PROCEDURE proc_tran03(
-    p_invitation_id INT,
-    p_user_id INT
+    p_invitation_id INT
 )
 LANGUAGE plpgsql
 AS $$
 DECLARE
+    v_project_id INT;
+    v_coordinator_id INT;
     v_notification_id INT;
-    v_inv_id INT;
 BEGIN
-    -- Mark invitation as accepted
+    
     UPDATE invitation
     SET is_accepted = TRUE
     WHERE invitation_id = p_invitation_id
-      AND receiver_id = p_user_id
-    RETURNING invitation_id INTO v_inv_id;
+    RETURNING project_id INTO v_project_id;
 
-    -- Only proceed if invitation exists and was updated
-    IF FOUND THEN
-        -- Insert base notification
-        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+    IF NOT FOUND THEN
+        RETURN;
+    END IF;
+
+    FOR v_coordinator_id IN
+        SELECT user_id
+        FROM related_to
+        WHERE project_id = v_project_id
+          AND user_role = 'coordinator'
+    LOOP
+        INSERT INTO notification (
+            title, message_, created_at, is_read, receiver_id
+        )
         VALUES (
-            'Project Invitation Accepted',
-            'User accepted the invitation to join the project.',
+            'Invitation Accepted',
+            'A user accepted the invitation to your project.',
             CURRENT_DATE,
             FALSE,
-            p_user_id
+            v_coordinator_id
         )
         RETURNING notification_id INTO v_notification_id;
+
         INSERT INTO invitation_notification (notification_id)
         VALUES (v_notification_id);
 
-        -- Insert into subclass
         INSERT INTO accepted_invitation_notification (notification_id, user_id)
-        VALUES (v_notification_id, p_user_id);
-    END IF;
+        VALUES (v_notification_id, v_coordinator_id);
+    END LOOP;
 END;
 $$;
+
 
 CREATE OR REPLACE PROCEDURE proc_tran04(p_task_id INT)
 LANGUAGE plpgsql

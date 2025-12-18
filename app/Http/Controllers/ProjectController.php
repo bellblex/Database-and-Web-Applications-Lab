@@ -5,7 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Models\Invitation;
+use App\Mail\ProjectInvitationMail;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+use App\Events\NotificationEvent;
+use App\Models\Notification;
 
+use App\Http\Controllers\Mail\MailModel;
 class ProjectController extends Controller
 {
     // ============================================================
@@ -126,6 +133,20 @@ class ProjectController extends Controller
         ]);
     }
 
+        public function notifyInvitationReceived( $project_id,$userId): void {
+            //$coordinatorId=$project->getCoordinatorId();
+
+            DB::statement('CALL proc_tran02(?, ?)', [$project_id, $userId]);
+            $notification = Notification::where('receiver_id', $userId)
+                            ->latest('notification_id')
+                            ->first();
+            if($notification)
+           { event(new NotificationEvent($notification));}
+
+                
+            
+        }
+
 
 
     public function removeMember(Project $project, User $user)
@@ -178,19 +199,30 @@ class ProjectController extends Controller
 
         foreach ($emails as $email) {
             $user = User::where('email', $email)->first();
-            if (!$user) continue;
-            $user->makeRegularUser();
-            $project->users()->syncWithoutDetaching([
-                $user->user_id => [
-                    'user_role' => 'normal',
-                    'is_favorite' => false,
-                ]
+            if (!$user) continue; //Talvez  se der redirect
+
+            //$user->makeRegularUser();
+
+            // Create invitation
+            $invitation = Invitation::create([
+                'sender_id' => $this->userId(),
+                'receiver_id' => $user->user_id,
+                'project_id' => $project->project_id,
+                'is_accepted' => false,
             ]);
-        }
+            $this->notifyInvitationReceived($project->project_id, $user->user_id);
 
-        return back()->with('success', 'Membros adicionados ao projeto.');
-    }
+            // Assim é mais dinamico
+            $mailData = [
+                'receiver_name' => $user->username,
+                'project_name' => $project->name,
+                'accept_url' => route('invitations.accept', $invitation), 
+            ];
 
+            Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+            }
+
+        return back()->with('success', 'Todos os pedidos foram enviados!');}
 
     public function promoteMember(Project $project, User $user)
     {

@@ -198,6 +198,8 @@ class Project extends BaseModel
         }
     }
 
+    public function getCoordinatorId(){
+        return $this->users()->wherePivot('user_role','coordinator')->first()->user_id;
+    }
 
 }
-

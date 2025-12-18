@@ -13,6 +13,7 @@ use App\Http\Controllers\TagController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\InvitationController;
 
 
 use App\Http\Controllers\Auth\LoginController;
@@ -165,5 +166,14 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/calendar/events', [CalendarController::class, 'events'])
     ->name('calendar.events');
+    //Invitations
+    Route::get('/invitations/{invitation}/accept', [InvitationController::class, 'accept'])
+    ->name('invitations.accept');
+    Route::get('/invitations', [InvitationController::class, 'index'])
+        ->name('invitations');
+    Route::post('/invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+
+    Route::post('/invitations/{invitation}/decline', [InvitationController::class, 'decline'])
+    ->name('invitations.decline');
 
 });
