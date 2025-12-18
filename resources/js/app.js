@@ -8,9 +8,11 @@ import { setupModal } from './modal.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
+import { setupTaskComments } from './task_comments.js';
+import { setupTaskDependencies } from './task_dependencies.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
-import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupMemberManagement, setupRemoveMemberPopup, setupMemberSearch } from './project_members.js';
 import { setupCalendar } from './calendar';
 import { setupContextualHelp } from './contextual_help.js';
 import { setupAdminActions } from './admin_actions.js';
@@ -64,6 +66,14 @@ document.addEventListener('DOMContentLoaded', () => {
         openSelector: '[data-open-modal="task-modal"]',
         closeSelector: '[data-close-modal]',
         focusSelector: '[data-focus]',
+        lockScroll: true
+    });
+
+    setupModal({
+        modalId: 'task-edit-modal',
+        openSelector: '[data-open-modal="task-edit-modal"]',
+        closeSelector: '[data-close-modal]',
+        focusSelector: '[name="name"]',
         lockScroll: true
     });
 
@@ -152,10 +162,13 @@ document.addEventListener('DOMContentLoaded', () => {
     setupFavoriteToggle();
     //this
     setupMemberManagement();
+    setupMemberSearch();
     
     setupRemoveMemberPopup();
     setupContextualHelp();
     setupAdminActions();
+    setupTaskComments();
+    setupTaskDependencies();
 
 
 

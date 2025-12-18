@@ -64,3 +64,30 @@ export function setupRemoveMemberPopup() {
         });
     });
 }
+
+export function setupMemberSearch() {
+    const searchInput = document.getElementById('membersSearch');
+    const rows = Array.from(document.querySelectorAll('.member-row'));
+    const emptyState = document.getElementById('membersSearchEmpty');
+
+    if (!searchInput || !rows.length) return;
+
+    const applyFilter = () => {
+        const term = searchInput.value.trim().toLowerCase();
+        let visible = 0;
+
+        rows.forEach(row => {
+            const haystack = `${row.dataset.memberName || ''} ${row.dataset.memberEmail || ''}`;
+            const matches = haystack.includes(term);
+            row.classList.toggle('hidden', term && !matches);
+            if (!term || matches) visible += 1;
+        });
+
+        if (emptyState) {
+            emptyState.classList.toggle('hidden', visible > 0);
+        }
+    };
+
+    searchInput.addEventListener('input', () => applyFilter());
+    applyFilter();
+}
