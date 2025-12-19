@@ -23,7 +23,10 @@
             </p>
         </div>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+
+<div class="max-w-6xl mx-auto space-y-6">
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
 <div class="lg:col-span-2 rounded-3xl bg-white shadow-sm border border-slate-200 p-6 space-y-6">
     @if (session('success'))
@@ -121,6 +124,16 @@
         <li class="text-slate-400">A carregar tags…</li>
     </ul>
 </div>
+
+ <div class="lg:col-span-3">
+   
+                @include('partials.projects.members_card', [
+                    'members' => $members,
+                    'project' => $project,
+                    'userRole' => $userRole
+                ])
+</div>
+    </div>
 
 
 

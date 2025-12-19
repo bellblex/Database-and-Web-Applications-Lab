@@ -318,14 +318,17 @@ class ProjectController extends Controller
 
         $user = $this->user();
         $userRole = $project->roleOf($this->userId());
+        
         $this->authorize('coordinatorPermission',$project);//IDK
 /*         if ($userRole !== 'coordinator') {
             abort(403);
         } */
-
         return view('pages.edit_project', [
             'user' => $user,
             'project' => $project,
+            'members' => $project->topMembers(),
+            'userRole' => $userRole,
+            'summary' => $project->computeSummary(),
         ]);
     }
     public function updateSettings(Request $request, Project $project)
