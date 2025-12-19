@@ -30,8 +30,19 @@
     </div>
 
     <div>
-        <p class="text-sm text-slate-500">Projeto</p>
-        <h1 class="text-3xl font-semibold text-slate-900">{{ $project->name }}</h1>
+    <p class="text-sm text-slate-500">Projeto</p>
+
+    <div class="flex items-center gap-3">
+            <span
+                class="h-3 w-3 rounded-full"
+                style="background-color: {{ $project->color }}"
+            ></span>
+
+            <h1 class="text-3xl font-semibold text-slate-900">
+                {{ $project->name }}
+            </h1>
+        </div>
+
         <p class="mt-2 text-sm text-slate-500">{{ $project->description }}</p>
     </div>
 

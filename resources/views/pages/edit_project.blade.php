@@ -59,7 +59,7 @@
 
                 <div>
                     <label class="text-sm font-medium text-slate-900">
-                        Cor do projeto (Calendário)
+                        Cor do projeto
                     </label>
 
                     <div class="mt-2 flex items-center gap-4">
@@ -71,7 +71,7 @@
                         >
 
                         <span class="text-sm text-slate-500">
-                            Esta cor será usada no calendário unificado
+                            Esta cor será usada, em especial, no calendário unificado para poderes distinguir tarefas de diferentes projetos!
                         </span>
                     </div>
 
