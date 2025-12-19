@@ -17,9 +17,11 @@ class ProfileController extends Controller
 {
     public function show()
     {
+        
         $user = $this->user();
         $profile = $user->regularProfile;
         $projectIds = $user->projectIds();
+        $this->authorize('view',$user);
 
         $stats = [
             'projects'        => $projectIds->count(),

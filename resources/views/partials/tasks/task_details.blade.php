@@ -43,13 +43,15 @@
 
   {{-- Tags --}}
               <div>
-                <p class="text-sm font-semibold text-slate-700 mb-2">Tags</p>
+                <p class="text-sm font-semibold text-slate-700 mb-1">Tags</p>
 
                 <ul id="existingTags" class="space-y-2">
                     @forelse ($task['tags'] as $tag)
                         <li class="flex justify-between items-center">
-                            <span>{{ $tag['name'] }}</span>
-
+                           
+                            <span  class="px-2 py-1 rounded-full text-xs font-semibold
+                    bg-gray-100 text-gray-600">{{ $tag['name'] }}</span>
+    
 
                         </li>
                     @empty

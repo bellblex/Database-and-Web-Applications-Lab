@@ -83,14 +83,13 @@ class InvitationController extends Controller
         abort(403);
     }
 
-    //$invitation->update(['is_accepted' => true]);
     $this->notifyInvitationAccepted($invitation);
-    // Add user to project
-    $invitation->project->users()->attach($userId, [
-        'user_role' => 'normal',
-        'is_favorite' => false,
+        $invitation->project->users()->syncWithoutDetaching([
+        $userId => [
+            'user_role' => 'normal',
+            'is_favorite' => false,
+        ],
     ]);
-
     return redirect()->route('projects.show', $invitation->project)
                      ->with('success', 'Entraste no projeto!');
 }

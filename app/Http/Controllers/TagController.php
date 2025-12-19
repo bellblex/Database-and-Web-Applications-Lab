@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\Models\Tag;
 use App\Models\Task;
 
+use App\Models\Project;
 use Illuminate\Http\Request;
 
 class TagController extends Controller
@@ -13,7 +14,7 @@ class TagController extends Controller
         $projectId = $request->query('project_id');
         // adicionar una failsafe melhor
         if (!$projectId) {
-            return response()->json(['error' => 'Project ID required'], 400);
+            return response()->json(['error' => 'Sem project Id'], 400);
         }
 
         //perguntar ao sor se posso fazer isto aqui
@@ -27,6 +28,8 @@ class TagController extends Controller
             'name' => 'required|string|max:50',
             'project_id' => 'required|exists:project,project_id',
         ]);
+        $project = Project::findOrFail($data['project_id']);
+        $this->authorize('create', $project);
 
         $tag = Tag::create($data);
         return response()->json($tag);
@@ -34,6 +37,7 @@ class TagController extends Controller
 
     public function destroy(Tag $tag)
     {
+        $this->authorize('delete',$tag);
         $tag->tasks()->detach(); 
         $tag->delete();
         return response()->json(['success' => true]);

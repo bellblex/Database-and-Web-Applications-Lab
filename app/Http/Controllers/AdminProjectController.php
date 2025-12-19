@@ -3,11 +3,15 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\Project;
+use Illuminate\Support\Facades\Gate;
 
 class AdminProjectController extends Controller
 {
     public function index()
     {
+        Gate::authorize('admin-access');
+
+        
         $projects = Project::orderBy('name')
             ->latest()
             ->get()

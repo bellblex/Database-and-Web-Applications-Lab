@@ -98,6 +98,33 @@
                 </select>
             </div>
 
+
+{{-- Tags --}}
+<div>
+    <label class="text-sm font-semibold text-slate-700 mb-2">Tags</label>
+    <div class="flex flex-wrap gap-2 mb-2">
+        @php
+            $taskTags = collect($task['tags']);
+        @endphp
+
+        @foreach ($project->tags as $tag)
+            @php
+                $selected = $taskTags->pluck('tag_id')->contains($tag->tag_id);
+            @endphp
+            <button type="button"
+                class="tag-toggle px-3 py-1 rounded-full border text-sm font-medium
+                {{ $selected ? 'bg-atlas-500 text-white border-atlas-600' : 'bg-gray-50 text-gray-700 border-gray-300' }}"
+                data-tag-id="{{ $tag->tag_id }}">
+                {{ $tag->name }}
+            </button>
+        @endforeach
+    </div>
+
+    {{-- tags selecionadas --}}
+    <input type="hidden" name="tags" id="task-tags-{{ $task['id'] }}" value="{{ $taskTags->pluck('tag_id')->implode(',') }}">
+</div>
+
+
         @endif
 
         {{-- Save --}}
@@ -119,30 +146,7 @@
 
     </form>
 </div>
- {{-- Tags --}}
-{{-- Esta parte tem de tar fora para nao ter form dentro do form--}}
-<div
-    class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
-    data-task-id="{{ $task['id'] }}"
->
-    <h3 class="text-lg font-semibold mb-3 text-slate-900">Tags</h3>
 
-    <ul class="task-tags-list space-y-2">
-        @forelse ($task['tags'] as $tag)
-            <li class="flex justify-between items-center">
-                <span>{{ $tag['name'] }}</span>
-                <button type="button" data-id="{{ $tag['tag_id'] }}" class="text-red-500 text-sm delete-tag-btn">Delete</button>
-            </li>
-        @empty
-            <li class="text-sm text-slate-500">Nenhuma tag para esta tarefa.</li>
-        @endforelse
-    </ul>
-
-    <form class="add-task-tag-form mt-3 flex gap-2">
-        <input type="text" name="tag_name" placeholder="Nova tag" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm" required>
-        <button type="submit" class="bg-atlas-500 text-white rounded-lg px-4 py-2 text-sm hover:bg-atlas-600">Adicionar</button>
-    </form>
-</div>
 
 
 @endif

@@ -89,50 +89,26 @@ export function setupTagsModal({
     return { open, close };
 }
 export function setupTaskTags() {
-    document.querySelectorAll('[data-task-id]').forEach(container => {
-        const taskId = container.dataset.taskId;
-        const tagForm = container.querySelector('.add-task-tag-form');
-        const tagInput = tagForm?.querySelector('input[name="tag_name"]');
-        const tagList = container.querySelector('.task-tags-list');
+document.querySelectorAll('.tag-toggle').forEach(button => {
+    button.addEventListener('click', () => {
+        const tagId = button.dataset.tagId;
+        const container = button.closest('form');
+        const input = container.querySelector('input[name="tags"]');
 
-        if (!tagForm || !tagInput || !tagList) return; // precaucao
+        let selectedTags = input.value ? input.value.split(',') : [];
 
-        const addTagToList = (tag) => {
-            const li = document.createElement('li');
-            li.className = 'flex justify-between items-center';
-            li.innerHTML = `
-                <span>${tag.name}</span>
-                <button data-id="${tag.tag_id}" class="text-red-500 text-sm delete-tag-btn">Delete</button>
-            `;
-            li.querySelector('button').addEventListener('click', deleteTag);
-            tagList.appendChild(li);
-        };
+        if (selectedTags.includes(tagId)) {
+            selectedTags = selectedTags.filter(id => id !== tagId);
+            button.classList.remove('bg-atlas-500', 'text-white', 'border-atlas-600');
+            button.classList.add('bg-gray-50', 'text-gray-700', 'border-gray-300');
+        } else {
+            selectedTags.push(tagId);
+            button.classList.add('bg-atlas-500', 'text-white', 'border-atlas-600');
+            button.classList.remove('bg-gray-50', 'text-gray-700', 'border-gray-300');
+        }
 
-        const deleteTag = (e) => {
-            const btn = e.currentTarget;
-            const tagId = btn.dataset.id;
-
-            axios.delete(`/tags/task/${tagId}`, { params: { task_id: taskId } })
-                .then(() => btn.closest('li').remove())
-                .catch(err => console.error('Failed to remove tag', err));
-        };
-
-        tagList.querySelectorAll('.delete-tag-btn').forEach(btn => {
-            btn.addEventListener('click', deleteTag);
-        });
-
-        tagForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const name = tagInput.value.trim();
-            if (!name) return;
-
-            try {
-                const res = await axios.post('/tags/task', { task_id: taskId, name });
-                addTagToList(res.data);
-                tagInput.value = '';
-            } catch (err) {
-                console.error('Failed to add tag', err);
-            }
-        });
+        input.value = selectedTags.join(',');
     });
+});
+
 }
