@@ -340,6 +340,8 @@ class ProjectController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
+            'color'       => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+
         ]);
 
         $project->update($validated);

@@ -16,6 +16,7 @@ class Project extends BaseModel
         'description',
         'is_archived',
         'created_at',
+        'color',
     ];
     protected $casts = [
         'created_at' => 'date', 

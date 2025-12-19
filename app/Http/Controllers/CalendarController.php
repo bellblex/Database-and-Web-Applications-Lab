@@ -23,35 +23,36 @@ class CalendarController extends Controller
         ]);
     }
 
-     public function events(Request $request)
-    {
-        $user = auth()->user();
+   public function events(Request $request)
+{
+    $user = auth()->user();
 
-        $projectIds = $request->input('projects', []);
+    $projectIds = $request->input('projects', []);
 
-        $query = Task::query()
-            ->whereHas('project.users', fn ($q) =>
-                $q->where('users.user_id', $user->user_id)
-            )
-            ->whereNotNull('due_at');
-
-        if (!empty($projectIds)) {
-            $query->whereIn('project_id', $projectIds);
-        }
-        else {
-            return response()->json([]);
-        }
-
-        $tasks = $query->get();
-
-        return response()->json(
-            $tasks->map(fn ($task) => [
-                'id'    => $task->task_id,
-                'title' => $task->name,
-                'start' => $task->due_at->toDateString(),
-                'url'   => route('tasks.show', $task),
-            ])
-        );
+    if (empty($projectIds)) {
+        return response()->json([]);
     }
+
+    $tasks = Task::with('project:project_id,color')
+        ->whereHas('project.users', fn ($q) =>
+            $q->where('users.user_id', $user->user_id)
+        )
+        ->whereNotNull('due_at')
+        ->whereIn('project_id', $projectIds)
+        ->get();
+
+    return response()->json(
+        $tasks->map(fn ($task) => [
+            'id'    => $task->task_id,
+            'title' => $task->name,
+            'start' => $task->due_at->toDateString(),
+            'url'   => route('tasks.show', $task),
+
+            'backgroundColor' => $task->project->color,
+            'borderColor'     => $task->project->color,
+        ])
+    );
+}
+
 }
 

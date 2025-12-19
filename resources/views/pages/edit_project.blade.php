@@ -57,6 +57,29 @@
                     @enderror
                 </div>
 
+                <div>
+                    <label class="text-sm font-medium text-slate-900">
+                        Cor do projeto (Calendário)
+                    </label>
+
+                    <div class="mt-2 flex items-center gap-4">
+                        <input
+                            type="color"
+                            name="color"
+                            value="{{ old('color', $project->color) }}"
+                            class="h-10 w-16 rounded border border-slate-300 cursor-pointer"
+                        >
+
+                        <span class="text-sm text-slate-500">
+                            Esta cor será usada no calendário unificado
+                        </span>
+                    </div>
+
+                    @error('color')
+                        <p class="text-red-600 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <div class="flex justify-end">
                     <button type="submit"
                         class="px-6 py-2 rounded-2xl bg-atlas-500 text-white text-sm font-semibold hover:bg-atlas-900">

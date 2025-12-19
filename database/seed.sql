@@ -56,7 +56,9 @@ CREATE TABLE project (
     name varchar(80) NOT NULL,
     description varchar(256) NOT NULL,
     is_archived BOOL NOT NULL DEFAULT FALSE,
-    created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE)
+    created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+    color VARCHAR(7) NOT NULL DEFAULT '#3b82f6'
+        CHECK (color ~ '^#[0-9A-Fa-f]{6}$')
     --notification_id INT
 );
 
