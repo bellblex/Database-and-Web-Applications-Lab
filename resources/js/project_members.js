@@ -64,3 +64,49 @@ export function setupRemoveMemberPopup() {
         });
     });
 }
+
+export async function openUserProfile(userId) {
+    const res = await fetch(`/users/${userId}/profile`);
+    if (!res.ok) return;
+
+    const data = await res.json();
+
+    document.getElementById('up-username').textContent = data.username;
+    document.getElementById('up-email').textContent = data.email;
+    document.getElementById('up-status').textContent = data.status;
+    document.getElementById('up-joined').textContent = data.joined_at;
+
+    const avatar = document.getElementById('up-avatar');
+    avatar.src = data.profile_pic ? `/storage/${data.profile_pic}` : '/images/default-profile.svg';
+
+   const statusRow = document.getElementById('up-status-row');
+    const statusSpan = document.getElementById('up-status');
+    const custom = document.getElementById('up-custom-status');
+
+    if (data.status === 'customizável' && data.custom_status) {
+        statusSpan.textContent = `“${data.custom_status}”`;
+
+        custom.classList.add('hidden');
+        custom.textContent = '';
+    } else {
+        statusSpan.textContent = data.status;
+
+        custom.classList.add('hidden');
+        custom.textContent = '';
+    }
+
+    const trigger = document.getElementById('open-user-profile-trigger');
+    if (trigger) trigger.click();
+}
+
+export function setupMemberProfileView() {
+    document.querySelectorAll('.member-row').forEach(row => {
+        row.addEventListener('click', () => {
+            openUserProfile(row.dataset.memberId);
+        });
+    });
+
+    document.querySelectorAll('.removeMemberBtn, .promoteMemberBtn').forEach(btn => {
+        btn.addEventListener('click', (e) => e.stopPropagation());
+    });
+}

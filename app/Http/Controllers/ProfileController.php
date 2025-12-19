@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RegularUser;
+use App\Models\User; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -131,16 +132,30 @@ class ProfileController extends Controller
 
         return redirect()->route('profile')->with('status', 'Perfil atualizado com sucesso.');
     }
-public function destroy()
-{
-    $user = $this->user();
-    $this->authorize('delete', $user);
-    DB::transaction(function () use ($user) {
-        DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
-    });
-    //without this we would enter in the anonymus account
-    Auth::logout();
+    public function destroy()
+    {
+        $user = $this->user();
+        $this->authorize('delete', $user);
+        DB::transaction(function () use ($user) {
+            DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
+        });
+        //without this we would enter in the anonymus account
+        Auth::logout();
 
-    return redirect()->route('home')->with('status', 'Conta eliminada com sucesso');
-}
+        return redirect()->route('home')->with('status', 'Conta eliminada com sucesso');
+    }
+
+    public function showUserProfile(User $user)
+    {
+        $profile = $user->regularProfile;
+
+        return response()->json([
+            'username'       => $user->username,
+            'email'          => $user->email,
+            'status'         => $profile?->status ?? 'offline',
+            'custom_status'  => $profile?->custom_status,
+            'profile_pic'    => $profile?->profile_pic,
+            'joined_at'      => optional($user->created_at)->format('d M Y'),
+        ]);
+    }
 }

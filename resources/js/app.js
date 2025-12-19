@@ -11,7 +11,7 @@ import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
 import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
-import { setupMemberManagement, setupRemoveMemberPopup } from './project_members.js';
+import { setupMemberManagement, setupRemoveMemberPopup, setupMemberProfileView  } from './project_members.js';
 import { setupCalendar } from './calendar';
 
 
@@ -157,6 +157,16 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     );
 
+    safeInit('Profile Member Modal', () =>
+    setupModal({
+        modalId: 'user-profile-modal',
+        openSelector: '[data-open-user-profile]',
+        closeSelector: '[data-close-modal]',
+        lockScroll: true
+    })
+    );
+
+
     safeInit('Project Tags', setupTaskTags);
     safeInit('Profile modal', setupProfileModal);
     safeInit('Dashboard search', setupDashboardSearch);
@@ -169,6 +179,6 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Realtime notifications', setupRealtimeNotifications);
     safeInit('Flash toast', setupFlashToast);
     safeInit('Calendar', setupCalendar);
-
+    safeInit('Member Profile View', setupMemberProfileView);
 
 });

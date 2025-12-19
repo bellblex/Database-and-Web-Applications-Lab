@@ -177,4 +177,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/invitations/{invitation}/decline', [InvitationController::class, 'decline'])
     ->name('invitations.decline');
 
+    Route::get('/users/{user}/profile', [ProfileController::class, 'showUserProfile']);
+
+
 });

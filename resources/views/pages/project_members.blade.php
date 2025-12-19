@@ -57,6 +57,13 @@
                 <div class="flex items-center gap-2">
 
                     {{-- Hidden by default, only shows in management mode --}}
+                    <button
+                        type="button"
+                        id="open-user-profile-trigger"
+                        data-open-user-profile
+                        class="hidden">
+                        </button>
+
                    <button
                         id="addMemberBtn"
                         data-open-modal="add-member-modal"
@@ -81,9 +88,6 @@
             @foreach ($members as $member)
                 <li class="member-row flex items-center justify-between border border-slate-100 rounded-xl px-4 py-2"
                     data-member-id="{{ $member->user_id }}">
-
-
-                    <div class="flex items-center gap-3">
                         <img src="{{ $member->profilePictureUrl() }}"
                             class="h-10 w-10 rounded-full object-cover"
                             alt="Foto de {{ $member->username }}">
@@ -91,7 +95,6 @@
                             <p class="font-medium text-slate-900">{{ $member->username }}</p>
                             <p class="text-xs text-slate-500">{{ $member->email }}</p>
                         </div>
-                    </div>
                     <div>
                     {{-- Normal view badge --}}
                     <span class="role-badge
@@ -140,5 +143,7 @@
 @include('partials.modals.delete_member_modal')
 @include('partials.modals.add_members_modal')
 @include('partials.modals.make_coordinator_modal')
+@include('partials.modals.member_profile_modal')
+
 
 @endsection
