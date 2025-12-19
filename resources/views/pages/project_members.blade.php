@@ -71,6 +71,14 @@
                         <i class="bi bi-plus-lg text-purple-700"></i>
                         Adicionar membros
                     </button>
+                    <button
+                        type="button"
+                        id="inviteByEmailBtn"
+                        data-open-modal="invite-member-modal"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-100 border border-green-300 px-3 py-2 rounded-full hover:bg-green-200 hidden">
+                        <i class="bi bi-envelope-plus text-green-700"></i>
+                        Convidar por email
+                    </button>
 
                     {{-- Toggle management mode --}}
                     <button id="manageMembersBtn"
@@ -144,6 +152,6 @@
 @include('partials.modals.add_members_modal')
 @include('partials.modals.make_coordinator_modal')
 @include('partials.modals.member_profile_modal')
-
+@include('partials.modals.invite_email_modal')
 
 @endsection

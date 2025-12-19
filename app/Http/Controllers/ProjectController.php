@@ -157,17 +157,12 @@ class ProjectController extends Controller
     public function removeMember(Project $project, User $user)
     {
         $this->ensureProjectMembership($project);
-        $this->authorize('updateMembers',$project);
+        $this->authorize('update',$project);//Self remove
         $currentUserId = $this->userId();
         if ($user->user_id == $currentUserId && $project->roleOf($currentUserId)==='coordinator') {
             return back()->with('error', 'Não podes remover-te do projeto sendo coordenador.');
         }
         $this->authorize('update',$project);
-/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
-            abort(403);
-        } */
-         
-
         // -----------------------------------------------------
         // UNASSIGN tasks onde a pessoa era responsável / assignee
         // -----------------------------------------------------
@@ -192,6 +187,40 @@ class ProjectController extends Controller
             ->route('projects.members', $project)
             ->with('success', 'Membro removido e tarefas foram desatribuídas.');
     }
+
+  public function inviteMember(Request $request, Project $project)
+{
+    $this->authorize('coordinatorPermission', $project);
+
+    $request->validate([
+        'email' => ['required', 'email'],
+    ]);
+    $email = $request->email;
+    $user = User::where('email', $email)->first();
+            if (!$user) return; //Talvez  se der redirect
+
+            //$user->makeRegularUser();
+
+            // Create invitation
+            $invitation = Invitation::create([
+                'sender_id' => $this->userId(),
+                'receiver_id' => $user->user_id,
+                'project_id' => $project->project_id,
+                'is_accepted' => false,
+            ]);
+            $this->notifyInvitationReceived($project->project_id, $user->user_id);
+
+            // Assim é mais dinamico
+            $mailData = [
+                'receiver_name' => $user->username,
+                'project_name' => $project->name,
+                'accept_url' => route('invitations.accept', $invitation), 
+            ];
+
+            Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+
+    return back()->with('success', 'Convite enviado com sucesso!');
+}
 
     public function addMembers(Request $request, Project $project)
     {
@@ -219,13 +248,13 @@ class ProjectController extends Controller
             $this->notifyInvitationReceived($project->project_id, $user->user_id);
 
             // Assim é mais dinamico
-            $mailData = [
+/*             $mailData = [
                 'receiver_name' => $user->username,
                 'project_name' => $project->name,
                 'accept_url' => route('invitations.accept', $invitation), 
             ];
 
-            Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+            Mail::to($user->email)->send(new ProjectInvitationMail($mailData)); */
             }
 
         return back()->with('success', 'Todos os pedidos foram enviados!');}
@@ -298,7 +327,7 @@ class ProjectController extends Controller
         foreach ($members as $email) {
             $member = User::where('email', $email)->first();
             if (!$member) continue;
-            $member->makeRegularUser();
+            //$member->makeRegularUser();
             $project->users()->syncWithoutDetaching([
                 $member->user_id => [
                     'user_role'   => 'normal',

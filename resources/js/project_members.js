@@ -1,6 +1,7 @@
 export function setupMemberManagement() {
     const manageBtn = document.getElementById("manageMembersBtn");
     const addBtn = document.getElementById("addMemberBtn");
+    const inviteBtn = document.getElementById("inviteByEmailBtn");
     const rows = document.querySelectorAll(".member-row");
 
     const currentUserId = document.querySelector('meta[name="user-id"]').content;
@@ -18,7 +19,7 @@ export function setupMemberManagement() {
             : '<i class="bi bi-gear-fill text-amber-600"></i> Gerir membros';
 
         addBtn.classList.toggle("hidden", !managementMode);
-
+        inviteBtn.classList.toggle("hidden", !managementMode);
         rows.forEach(row => {
             const badge = row.querySelector(".role-badge");
             const removeBtn = row.querySelector(".removeMemberBtn");
@@ -45,6 +46,8 @@ export function setupMemberManagement() {
                 form.action = `/projects/${projectId}/members/${promoteBtn.dataset.memberId}/promote`;
             });
         });
+        
+
     });
 }
 

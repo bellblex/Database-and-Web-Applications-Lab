@@ -76,13 +76,27 @@ class InvitationController extends Controller
 
     public function accept(Invitation $invitation)
 {
+    if (!auth()->check()) {
+        return redirect()->route('login')->with('error', 'Precisas de estar logado para aceitar o convite.');
+    }
     $userId = auth()->id();
+
     // Only the invited user can accept
     //change later
     if ($userId !== $invitation->receiver_id) {
         abort(403);
     }
+    $project = $invitation->project;
 
+    // Attach the user to the project
+    $project->users()->syncWithoutDetaching([
+        $userId => [
+            'user_role'   => 'normal',
+            'is_favorite' => false,
+        ],
+    ]);
+    $invitation->is_accepted = true;
+    $invitation->save();
     $this->notifyInvitationAccepted($invitation);
         $invitation->project->users()->syncWithoutDetaching([
         $userId => [

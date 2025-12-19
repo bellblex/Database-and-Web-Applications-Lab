@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     );
 
+
     // model for profile edit
     safeInit('Profile modal', () =>
         setupModal({
@@ -90,6 +91,15 @@ document.addEventListener('DOMContentLoaded', () => {
             openSelector: '[data-open-modal="add-member-modal"]',
             closeSelector: '[data-close-modal]',
             focusSelector: '#addMemberEmailInput'
+        })
+    );
+    //add member via email
+    safeInit('Add member modal', () =>
+        setupModal({
+            modalId: 'invite-member-modal',
+            openSelector: '#inviteByEmailBtn',
+            closeSelector: '[data-close-modal]',
+            focusSelector: 'input[name="email"]'
         })
     );
 

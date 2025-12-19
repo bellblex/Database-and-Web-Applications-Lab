@@ -129,7 +129,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/projects/{project}/members/{user}/promote',
     [ProjectController::class, 'promoteMember']
     )->name('projects.members.promote');
-
+Route::post('/projects/{project}/members/invite', [ProjectController::class, 'inviteMember'])
+     ->name('projects.members.invite');
     // Tasks
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->name('tasks.index');
     Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
