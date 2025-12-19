@@ -20,6 +20,7 @@ class ProfileController extends Controller
         $user = $this->user();
         $profile = $user->regularProfile;
         $projectIds = $user->projectIds();
+        $this->authorize('view',$user);
 
         $stats = [
             'projects'        => $projectIds->count(),
