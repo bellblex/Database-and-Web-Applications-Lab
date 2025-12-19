@@ -49,6 +49,9 @@ class ProfileController extends Controller
         $user = $this->user();
         $this->authorize('update',$user);
         $profile = $user->regularProfile ?? new RegularUser(['user_id' => $user->user_id]);
+        if (! $profile->exists) {
+            $profile->save();
+        }
 
         // -----------------------------
         // VALIDATION
@@ -64,6 +67,13 @@ class ProfileController extends Controller
             ],
             'profile_pic'       => ['nullable', 'image', 'max:2048'],
             'remove_profile_pic'=> ['nullable', 'boolean'],
+            'status' => ['required', Rule::in(['disponível', 'offline', 'customizável'])],
+            'custom_status' => [
+                'nullable',
+                'string',
+                'max:60',
+                Rule::requiredIf($request->status === 'customizável'),
+            ],
         ]);
 
         // -----------------------------
@@ -105,6 +115,19 @@ class ProfileController extends Controller
             $path = $request->file('profile_pic')->store('profile_pictures', 'public');
             $profile->setProfilePicture($path);
         }
+
+        // -----------------------------
+        // STATUS UPDATE
+        // -----------------------------
+        $profile->status = $validated['status'];
+
+        if ($validated['status'] === 'customizável') {
+            $profile->custom_status = $validated['custom_status'];
+        } else {
+            $profile->custom_status = null;
+        }
+
+        $profile->save();
 
         return redirect()->route('profile')->with('status', 'Perfil atualizado com sucesso.');
     }

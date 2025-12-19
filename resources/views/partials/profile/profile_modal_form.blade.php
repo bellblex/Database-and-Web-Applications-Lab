@@ -264,8 +264,3 @@
         </button>
     </div>
 </form>
-
-{{-- Helper element to auto-open modal on validation error --}}
-@if ($errors->hasAny(['username', 'email', 'password', 'current_password', 'profile_pic']))
-    <span id="profile-modal-open-on-error" class="hidden"></span>
-@endif

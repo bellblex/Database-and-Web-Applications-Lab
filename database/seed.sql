@@ -10,6 +10,8 @@ CREATE TYPE roles AS ENUM ('normal', 'coordinator');
 CREATE TYPE task_effort AS ENUM ('High', 'Medium','Low');
 CREATE TYPE task_status AS ENUM ('Untouched', 'InProgress','Done');
 CREATE TYPE task_priority AS ENUM ('Urgent','High', 'Medium','Low');
+CREATE TYPE user_status AS ENUM ('disponível', 'offline', 'customizável');
+
 
 -----------------------------------------
 --  Tables
@@ -26,7 +28,9 @@ CREATE TABLE users (
 
 CREATE TABLE regular_user (
    user_id INT PRIMARY KEY  REFERENCES users(user_id),
-   profile_pic TEXT
+   profile_pic TEXT,
+    status user_status NOT NULL DEFAULT 'offline',
+   custom_status VARCHAR(60)
 );
 
 CREATE TABLE notification (
@@ -71,7 +75,7 @@ CREATE TABLE task (
     effort task_effort NOT NULL DEFAULT 'Low',
     nr_comment INT NOT NULL DEFAULT 0 CHECK(nr_comment >= 0),
     created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
-    completed_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= completed_at),
+    completed_at DATE CHECK (completed_at IS NULL OR created_at <= completed_at),
     due_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= due_at),
     project_id INT,
     task_list_id INT,
@@ -254,10 +258,12 @@ CREATE TABLE invitation (
 
 
 
-
-
-
-
+ALTER TABLE regular_user
+ADD CONSTRAINT chk_custom_status
+CHECK (
+    (status = 'customizável' AND custom_status IS NOT NULL AND length(trim(custom_status)) > 0)
+ OR (status <> 'customizável' AND custom_status IS NULL)
+);
 
 
 
@@ -266,9 +272,6 @@ ADD FOREIGN KEY (project_id) REFERENCES project(project_id),
 ADD FOREIGN KEY (task_list_id) REFERENCES task_list(task_list_id),
 ADD FOREIGN KEY (task_responsible_id) REFERENCES regular_user(user_id),
 ADD FOREIGN KEY (assignee_id) REFERENCES regular_user(user_id);
-
-
-
 
 
 
@@ -862,10 +865,10 @@ INSERT INTO users (email, username, password, created_at) VALUES
   ('bruno@example.com', 'bruno', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', CURRENT_DATE),
   ('carla@example.com', 'carla', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', CURRENT_DATE);
 
-INSERT INTO regular_user (user_id, profile_pic) VALUES
-  (2, 'alice.png' ),
-  (3, NULL        ), 
-  (4, 'carla.jpg');
+INSERT INTO regular_user (user_id, profile_pic, status, custom_status) VALUES
+  (2, 'alice.png', 'offline', NULL),
+  (3, NULL, 'offline', NULL),
+  (4, 'carla.jpg', 'customizável', 'working remotely');
 
 
 INSERT INTO admins (user_id) VALUES (1);

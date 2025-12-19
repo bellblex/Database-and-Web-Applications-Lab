@@ -89,4 +89,20 @@ export function setupProfileModal() {
             dot.classList.toggle("bg-slate-300", !passed);
         });
     });
+    const statusSelect = document.querySelector('[data-status-select]');
+    const customWrapper = document.querySelector('[data-custom-status-wrapper]');
+    const customInput = document.getElementById('profile-custom-status');
+
+    function updateCustomStatusVisibility() {
+        const isCustom = statusSelect.value === 'customizável';
+
+        customWrapper.classList.toggle('hidden', !isCustom);
+
+        if (!isCustom) {
+            customInput.value = '';
+        }
+    }
+
+    statusSelect?.addEventListener('change', updateCustomStatusVisibility);
+    updateCustomStatusVisibility();
 }
