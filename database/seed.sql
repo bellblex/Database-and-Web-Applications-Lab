@@ -379,7 +379,7 @@ EXECUTE FUNCTION trg_tag_lower();
 CREATE OR REPLACE FUNCTION trg_regular_user_default_pic() RETURNS trigger AS $$
 BEGIN
   IF NEW.profile_pic IS NULL OR NEW.profile_pic = '' THEN
-    NEW.profile_pic := 'default_profile.png';
+    NEW.profile_pic := 'default-profile.svg';
   END IF;
   RETURN NEW;
 END;
@@ -433,8 +433,8 @@ BEGIN
     -- Insert base notification
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
     VALUES (
-        'New Coordinator',
-        'The project "' || v_project_name || '" has a new coordinator!',
+        'Novo Coordenador',
+        'O projeto "' || v_project_name || '"tem um novo coordenador!',
         CURRENT_DATE,
         FALSE,
         p_user_id
@@ -464,8 +464,8 @@ BEGIN
 
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
     VALUES (
-        'New Invite',
-        'You were invited to "' || v_project_name || '"!',
+        'Novo Convite ',
+        'Foste convidado para : "' || v_project_name || '"!',
         CURRENT_DATE,
         FALSE,
         p_user_id
@@ -494,41 +494,54 @@ DECLARE
     v_project_id INT;
     v_coordinator_id INT;
     v_notification_id INT;
+    v_member_name TEXT;
+    v_project_name TEXT;
 BEGIN
-    
     UPDATE invitation
     SET is_accepted = TRUE
     WHERE invitation_id = p_invitation_id
-    RETURNING project_id INTO v_project_id;
+    RETURNING project_id, receiver_id INTO v_project_id, v_coordinator_id;
 
     IF NOT FOUND THEN
         RETURN;
     END IF;
 
-    FOR v_coordinator_id IN
-        SELECT user_id
-        FROM related_to
-        WHERE project_id = v_project_id
-          AND user_role = 'coordinator'
-    LOOP
-        INSERT INTO notification (
-            title, message_, created_at, is_read, receiver_id
-        )
-        VALUES (
-            'Invitation Accepted',
-            'A user accepted the invitation to your project.',
-            CURRENT_DATE,
-            FALSE,
-            v_coordinator_id
-        )
-        RETURNING notification_id INTO v_notification_id;
+    -- Obter o nome do membro que aceitou
+    SELECT username INTO v_member_name
+    FROM users
+    WHERE user_id = (SELECT receiver_id FROM invitation WHERE invitation_id = p_invitation_id);
 
-        INSERT INTO invitation_notification (notification_id)
-        VALUES (v_notification_id);
+    -- Obter o nome do projeto
+    SELECT name INTO v_project_name
+    FROM project
+    WHERE project_id = v_project_id;
 
-        INSERT INTO accepted_invitation_notification (notification_id, user_id)
-        VALUES (v_notification_id, v_coordinator_id);
-    END LOOP;
+    -- Obter o coordenador do projeto
+    SELECT user_id INTO v_coordinator_id
+    FROM related_to
+    WHERE project_id = v_project_id
+      AND user_role = 'coordinator';
+
+    -- Inserir a notificação
+    INSERT INTO notification (
+        title, message_, created_at, is_read, receiver_id
+    )
+    VALUES (
+        'Convite Aceite',
+        'O/A "' || v_member_name || '" aceitou o convite para o projeto "' || v_project_name || '"!',
+        NOW(),
+        FALSE,
+        v_coordinator_id
+    )
+    RETURNING notification_id INTO v_notification_id;
+
+  
+    INSERT INTO invitation_notification (notification_id)
+    VALUES (v_notification_id);
+
+    INSERT INTO accepted_invitation_notification (notification_id, user_id)
+    VALUES (v_notification_id, v_coordinator_id);
+
 END;
 $$;
 
@@ -545,7 +558,7 @@ DECLARE
 BEGIN
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
-    -- Mark task as done 
+    -- Marca a task como Done
     UPDATE task
     SET status = 'Done',
         completed_at = CURRENT_DATE
@@ -556,11 +569,12 @@ BEGIN
 
     IF FOUND THEN
 
+        -- Notificação para o assignee
         IF v_assignee_id IS NOT NULL THEN
             INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
             VALUES (
-                'Task Completed',
-                'Task completed: ' || v_task_name,
+                'Tarefa Concluída',
+                'A tarefa :"' || v_task_name ||'" foi marcada como concluída !',
                 CURRENT_DATE,
                 FALSE,
                 v_assignee_id
@@ -574,32 +588,34 @@ BEGIN
             VALUES (v_notification_id, p_task_id);
         END IF;
 
-        FOR v_coordinator_id IN
-            SELECT user_id
-            FROM related_to
-            WHERE project_id = v_project_id
-              AND user_role = 'coordinator'
-        LOOP
-            INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-            VALUES (
-                'Task Completed',
-                'Task completed: ' || v_task_name,
-                CURRENT_DATE,
-                FALSE,
-                v_coordinator_id
-            )
-            RETURNING notification_id INTO v_notification_id;
+        -- Obter o coordenador do projeto
+        SELECT user_id INTO v_coordinator_id
+        FROM related_to
+        WHERE project_id = v_project_id
+          AND user_role = 'coordinator'
+        LIMIT 1;
 
-            INSERT INTO task_notification (notification_id)
-            VALUES (v_notification_id);
+        -- Notificação para o coordenador
+        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+        VALUES (
+            'Tarefa Concluída',
+            'Tarefa concluída: ' || v_task_name,
+            CURRENT_DATE,
+            FALSE,
+            v_coordinator_id
+        )
+        RETURNING notification_id INTO v_notification_id;
 
-            INSERT INTO complete_notification (notification_id, task_id)
-            VALUES (v_notification_id, p_task_id);
-        END LOOP;
+        INSERT INTO task_notification (notification_id)
+        VALUES (v_notification_id);
+
+        INSERT INTO complete_notification (notification_id, task_id)
+        VALUES (v_notification_id, p_task_id);
 
     END IF;
 END;
 $$;
+
 
 
 
@@ -628,8 +644,8 @@ BEGIN
     IF p_assignee_id IS NOT NULL THEN
         INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
         VALUES (
-            'Task Assigned',
-            'You have been assigned to the task: ' || v_task_name,
+            'Tarefa Atribuída',
+            'Foste atribuido para : ' || v_task_name,
             CURRENT_DATE,
             FALSE,
             p_assignee_id
@@ -651,8 +667,8 @@ BEGIN
 
         INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
         VALUES (
-            'Task Responsibility',
-            'You are now responsible for the task: ' || v_task_name,
+            'Responsável por Tarefa',
+            'És responsável por :' || v_task_name,
             CURRENT_DATE,
             FALSE,
             v_task_responsible_id
@@ -695,7 +711,7 @@ BEGIN
 
     -- Insert notification
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-    VALUES ('New Thread Comment', 'A new comment was added to your thread', CURRENT_DATE, FALSE, v_thread_owner_id)
+    VALUES ('Novo comentário numa Thread', 'Um novo comentário foi adicionado', CURRENT_DATE, FALSE, v_thread_owner_id)
     RETURNING notification_id INTO v_notification_id;
 
     -- Insert into task_notification first (because comment_notification depends on it)
