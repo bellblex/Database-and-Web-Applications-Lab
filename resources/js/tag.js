@@ -1,69 +1,44 @@
 import axios from 'axios';
 
-export function setupTagsModal({
-    modalId = 'tags-modal',
-    openSelector = '[data-open-modal="tags-modal"]',
-    closeSelector = '[data-close-modal]',
-    listId = 'existingTags',
-    inputSelector = 'input[name="tag_name"]'
-} = {}) {
-    const modal = document.getElementById(modalId);
-    if (!modal) return;
+export function setupProjectTags() {
+    const form = document.getElementById('tagsForm');
+    const tagList = document.getElementById('existingTags');
 
-    const openButtons = document.querySelectorAll(openSelector);
-    const closeButtons = document.querySelectorAll(closeSelector);
-    const input = modal.querySelector(inputSelector);
-    const tagList = document.getElementById(listId);
+    if (!form || !tagList) return;
 
-    const open = (projectId) => {
-        if (!projectId) return console.error('projectId is required');
-        modal.dataset.projectId = projectId;
+    const projectId = form.querySelector('input[name="project_id"]')?.value;
+    const input = form.querySelector('input[name="tag_name"]');
 
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        loadTags(projectId);
+    if (!projectId) return;
 
-        if (input) input.focus();
-    };
-
-    const close = () => {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    };
-
-    openButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            const projectId = btn.dataset.projectId; 
-            open(projectId);
-        });
-    });
-
-    closeButtons.forEach(btn => btn.addEventListener('click', close));
-    modal.addEventListener('click', e => { if (e.target === modal) close(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-
-    async function loadTags(projectId) {
+    async function loadTags() {
         try {
-            const res = await axios.get('/tags', { params: { project_id: projectId } });
-            const tags = res.data;
+            const res = await axios.get('/tags', {
+                params: { project_id: projectId }
+            });
+
             tagList.innerHTML = '';
 
-            if (tags.length === 0) {
-                tagList.innerHTML = '<li class="text-sm text-gray-500">Nenhuma tag para este projeto.</li>';
+            if (res.data.length === 0) {
+                tagList.innerHTML =
+                    '<li class="text-slate-400">Nenhuma tag para este projeto.</li>';
                 return;
             }
 
-            tags.forEach(tag => {
+            res.data.forEach(tag => {
                 const li = document.createElement('li');
                 li.className = 'flex justify-between items-center';
+
                 li.innerHTML = `
                     <span>${tag.name}</span>
-                    <button data-id="${tag.tag_id}" class="text-red-500 text-sm">Delete</button>
+                    <button class="text-red-500 text-sm">Eliminar</button>
                 `;
+
                 li.querySelector('button').addEventListener('click', async () => {
                     await axios.delete(`/tags/${tag.tag_id}`);
-                    loadTags(projectId);
+                    loadTags();
                 });
+
                 tagList.appendChild(li);
             });
         } catch (err) {
@@ -71,44 +46,24 @@ export function setupTagsModal({
         }
     }
 
-    modal.querySelector('form')?.addEventListener('submit', async e => {
+    form.addEventListener('submit', async e => {
         e.preventDefault();
+
         const name = input.value.trim();
-        const projectId = modal.dataset.projectId;
-        if (!name || !projectId) return;
+        if (!name) return;
 
         try {
-            await axios.post('/tags', { name, project_id: projectId });
+            await axios.post('/tags', {
+                name,
+                project_id: projectId
+            });
+
             input.value = '';
-            loadTags(projectId);
+            loadTags();
         } catch (err) {
             console.error('Failed to add tag', err);
         }
     });
 
-    return { open, close };
-}
-export function setupTaskTags() {
-document.querySelectorAll('.tag-toggle').forEach(button => {
-    button.addEventListener('click', () => {
-        const tagId = button.dataset.tagId;
-        const container = button.closest('form');
-        const input = container.querySelector('input[name="tags"]');
-
-        let selectedTags = input.value ? input.value.split(',') : [];
-
-        if (selectedTags.includes(tagId)) {
-            selectedTags = selectedTags.filter(id => id !== tagId);
-            button.classList.remove('bg-atlas-500', 'text-white', 'border-atlas-600');
-            button.classList.add('bg-gray-50', 'text-gray-700', 'border-gray-300');
-        } else {
-            selectedTags.push(tagId);
-            button.classList.add('bg-atlas-500', 'text-white', 'border-atlas-600');
-            button.classList.remove('bg-gray-50', 'text-gray-700', 'border-gray-300');
-        }
-
-        input.value = selectedTags.join(',');
-    });
-});
-
+    loadTags();
 }

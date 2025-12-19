@@ -5,7 +5,7 @@ import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
 
 import { setupModal } from './modal.js';
-import { setupTagsModal,setupTaskTags } from './tag.js';
+import { setupProjectTags } from './tag.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
 
-    safeInit('Project Tags', setupTaskTags);
+    safeInit('Project Tags', setupProjectTags);
     safeInit('Profile modal', setupProfileModal);
     safeInit('Dashboard search', setupDashboardSearch);
     safeInit('Users page', setupUsersPage);
