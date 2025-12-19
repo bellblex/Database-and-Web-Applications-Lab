@@ -77,5 +77,4 @@
 </div>
 
 @include('partials.modals.new_task_modal', ['project' => $project])
-@include('partials.modals.tags_modal')
 @endsection
