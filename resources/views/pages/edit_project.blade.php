@@ -10,8 +10,13 @@
 
     {{-- MAIN CONTENT --}}
     <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12 space-y-10">
+  
 
         <div>
+        <a href="{{ route('projects.show', $project) }}"
+        class="inline-flex items-center gap-2 text-slate-500 hover:text-atlas-500">                
+        <span>&larr;</span> Voltar à overview
+            </a>
             <h1 class="text-2xl font-semibold text-slate-900">Configurações do Projeto</h1>
             <p class="text-slate-500">
                 Edita o nome, a descrição do projeto
@@ -80,6 +85,14 @@
                     @enderror
                 </div>
 
+                 <button
+                        type="button"
+                        data-open-modal="tags-modal"
+                        data-project-id="{{ $project->project_id }}"
+                        class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                        Gerir Tags
+                    </button>
+
                 <div class="flex justify-end">
                     <button type="submit"
                         class="px-6 py-2 rounded-2xl bg-atlas-500 text-white text-sm font-semibold hover:bg-atlas-900">
@@ -91,3 +104,4 @@
     </main>
 </div>
 @endsection
+@include('partials.modals.tags_modal')
