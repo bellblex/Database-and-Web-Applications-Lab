@@ -20,15 +20,8 @@
                         </h1>
                     </div>
 
-                    {{-- Create + Filters --}}
+                    {{-- Create --}}
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                        <button
-                            type="button"
-                            data-open-modal="create-modal"
-                            id="addMemberBtn"
-                            class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
-                            Adicionar projeto
-                        </button>
 
                         <form id="project-filter-form" method="GET"
                               class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -44,6 +37,7 @@
                                 data-project-search
                                 class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-atlas-500 sm:w-72"
                             >
+                    {{-- commenter because not implemented yet
 
                             <div class="flex gap-2 text-sm">
                                 <select name="sort"
@@ -58,8 +52,16 @@
                                     Filtrar
                                 </button>
                             </div>
+                             --}}
 
                         </form>
+                          <button
+                            type="button"
+                            data-open-modal="create-modal"
+                            id="addMemberBtn"
+                            class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
+                            Adicionar projeto
+                        </button>
                     </div>
                 </div>
 
