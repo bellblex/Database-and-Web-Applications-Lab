@@ -404,6 +404,7 @@ class ProjectController extends Controller
             'is_favorite' => !$current
         ]);
     }
+    
     public function workload(Project $project){
             $this->ensureProjectMembership($project);
             $project->load('users', 'tasks');
