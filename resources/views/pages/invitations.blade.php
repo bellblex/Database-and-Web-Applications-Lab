@@ -29,7 +29,7 @@
                         <div class="flex gap-3">
                             <form action="{{ route('invitations.accept', $invitation) }}" method="POST">
                                 @csrf
-                                <button type="submit" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                                <button type="submit" class="px-4 py-2 bg-atlas-500 text-white rounded-lg hover:bg-green-700">
                                     Aceitar
                                 </button>
                             </form>
