@@ -7,11 +7,15 @@ use App\Models\User;
 use App\Models\Project;
 use Illuminate\Support\Facades\Hash;
 use App\Http\Controllers\RegularUser;
+use Illuminate\Support\Facades\Gate;
+
+
 
 class AdminDashboardController extends Controller
 {
     public function __invoke()
     {
+        Gate::authorize('admin-access');
         $user = auth()->user();
 
         $stats = [
@@ -37,6 +41,7 @@ class AdminDashboardController extends Controller
         ]);
     }
     public function createNewUser(Request $request){
+        $this->authorize('admin-access');
     $info = $request->validate([
         'username' => 'required|string|max:250|unique:users,username',
         'email'    => 'required|email|max:250|unique:users,email',
@@ -71,6 +76,8 @@ class AdminDashboardController extends Controller
     // ============================================================
     public function update(Request $request)
     {
+        $this->authorize('admin-access');
+
         $admin = $this->user();
 
         $user = User::findOrFail($request->id);

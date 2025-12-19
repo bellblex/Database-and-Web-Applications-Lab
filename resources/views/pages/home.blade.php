@@ -26,7 +26,7 @@
     </header>
 
     <main class="mx-auto max-w-6xl px-6 py-12 space-y-16">
-        <section class="grid gap-8 rounded-3xl bg-gradient-to-br from-indigo-50 via-white to-rose-50 p-8 shadow-sm lg:grid-cols-[1.2fr_0.8fr]">
+    <section class="grid gap-8 rounded-3xl bg-gradient-to-br from-indigo-50 via-white to-rose-50 p-8 shadow-sm lg:grid-cols-[1.2fr_0.8fr]">
             <div class="space-y-4">
                 <p class="inline-flex items-center gap-2 rounded-full bg-white/60 px-4 py-2 text-xs font-semibold uppercase tracking-wide text-indigo-700">
                     <span class="h-2 w-2 rounded-full bg-indigo-500"></span>

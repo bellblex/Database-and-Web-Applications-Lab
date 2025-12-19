@@ -31,6 +31,10 @@ class Project extends BaseModel
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
+    public function tags()
+{
+    return $this->hasMany(Tag::class, 'project_id', 'project_id');
+}
     //This way it makes it easier to do policies :)
     public function getCoordinator(){
           return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')

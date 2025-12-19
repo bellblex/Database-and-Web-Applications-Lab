@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use App\Events\NotificationEvent;
 use App\Models\Notification;
+use App\Policies\ProjectPolicy;
 
 use App\Http\Controllers\Mail\MailModel;
 class ProjectController extends Controller
@@ -22,6 +23,8 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
+        $this->authorize('viewAny', Project::class);
+
         
         $search       = $request->input('search');
         $statusFilter = $request->input('status', 'all');
@@ -85,8 +88,9 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
-
+//redundante
         $this->ensureProjectMembership($project);
+        $this->authorize('view',$project);
 
         $userRole = $project->roleOf($userId);
 
@@ -116,6 +120,7 @@ class ProjectController extends Controller
     public function members(Project $project)
     {
         $this->ensureProjectMembership($project);
+        $this->authorize('view',$project);
 
         $user = $this->user();
         $summary = $project->computeSummary();
@@ -152,6 +157,7 @@ class ProjectController extends Controller
     public function removeMember(Project $project, User $user)
     {
         $this->ensureProjectMembership($project);
+        $this->authorize('updateMembers',$project);
         $currentUserId = $this->userId();
         if ($user->user_id == $currentUserId && $project->roleOf($currentUserId)==='coordinator') {
             return back()->with('error', 'Não podes remover-te do projeto sendo coordenador.');
@@ -190,7 +196,7 @@ class ProjectController extends Controller
     public function addMembers(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-        $this->authorize('update',$project);
+        $this->authorize('coordinatorPermission',$project);
 /*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);
         } */
@@ -227,11 +233,12 @@ class ProjectController extends Controller
     public function promoteMember(Project $project, User $user)
     {
         $this->ensureProjectMembership($project);
+        $this->authorize('updateMembers',$project);
 
         $currentUserId = $this->userId();
 
         // Only coordinators can promote
-        $this->authorize('update',$project);
+        $this->authorize('coordinatorPermission',$project);
 /*         if ($project->roleOf($currentUserId) !== 'coordinator') {
             abort(403);
         } */
@@ -267,7 +274,7 @@ class ProjectController extends Controller
         $user   = $this->user();
         $userId = $this->userId();
         $this->authorize('create',Project::class);
-        $user->makeRegularUser();
+       //$user->makeRegularUser();
         $validated = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
             'description' => ['required', 'string', 'max:256'],
@@ -311,7 +318,7 @@ class ProjectController extends Controller
 
         $user = $this->user();
         $userRole = $project->roleOf($this->userId());
-        $this->authorize('update',$project);//IDK
+        $this->authorize('coordinatorPermission',$project);//IDK
 /*         if ($userRole !== 'coordinator') {
             abort(403);
         } */
@@ -324,7 +331,7 @@ class ProjectController extends Controller
     public function updateSettings(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-        $this->authorize('update',$project);
+        $this->authorize('coordinatorPermission',$project);
      
 /*         if ($project->roleOf($this->userId()) !== 'coordinator') {
             abort(403);

@@ -18,7 +18,7 @@
 
         @if ($notifications->isEmpty())
             <div class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-slate-500">
-                You have no notifications.
+              Não tens notificações.
             </div>
         @else
            <ul id="notifications-list" class="space-y-3">

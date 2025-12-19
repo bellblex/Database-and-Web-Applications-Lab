@@ -16,7 +16,7 @@ class TaskController extends Controller
     {
         $user = $this->user();
         $this->ensureProjectMembership($project);
-
+        //Aqui o ensuremembership substitui a polic
         $base = Task::visibleTo($this->userId(), $project->project_id);
 
         $allowedSorts = ['name', 'status', 'priority', 'due_at', 'created_at', 'responsible', 'assignee'];
@@ -167,6 +167,7 @@ class TaskController extends Controller
             'due_at'      => ['required', 'date'],
             'responsible' => ['nullable', 'integer'],
             'assignee'    => ['nullable', 'integer'],
+            'tags'=> 'nullable|string'
         ]);
 
         $project = $task->project;
@@ -200,7 +201,12 @@ class TaskController extends Controller
                     'assignee' => 'O assignee não pode ser coordenador.'
                 ]);
             }
-
+                if (isset($data['tags'])) {
+            $tagIds = array_filter(explode(',', $data['tags']));
+            $task->tags()->sync($tagIds);
+        } else {
+            $task->tags()->detach();
+        }
             $task->task_responsible_id = $data['responsible'];
             $task->assignee_id         = $data['assignee'] ?: null;
         }

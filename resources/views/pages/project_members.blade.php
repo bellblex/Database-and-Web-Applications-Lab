@@ -106,7 +106,7 @@
                      <div>
 
                     <button
-                        class="promoteMemberBtn hidden text-xs font-semibold text-blue-600 hover:text-blue-800 px-4"
+                        class="promoteMemberBtn hidden text-xs font-semibold text-atlas-500 hover:text-purple-700 px-4"
                         data-member-id="{{ $member->user_id }}"
                         data-member-name="{{ $member->username }}"
                         data-open-modal= "make-coordinator-modal"
