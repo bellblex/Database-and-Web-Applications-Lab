@@ -10,6 +10,8 @@ CREATE TYPE roles AS ENUM ('normal', 'coordinator');
 CREATE TYPE task_effort AS ENUM ('High', 'Medium','Low');
 CREATE TYPE task_status AS ENUM ('Untouched', 'InProgress','Done');
 CREATE TYPE task_priority AS ENUM ('Urgent','High', 'Medium','Low');
+CREATE TYPE user_status AS ENUM ('disponível', 'offline', 'customizável');
+
 
 -----------------------------------------
 --  Tables
@@ -26,7 +28,9 @@ CREATE TABLE users (
 
 CREATE TABLE regular_user (
    user_id INT PRIMARY KEY  REFERENCES users(user_id),
-   profile_pic TEXT
+   profile_pic TEXT,
+    status user_status NOT NULL DEFAULT 'offline',
+   custom_status VARCHAR(60)
 );
 
 CREATE TABLE notification (
@@ -53,7 +57,9 @@ CREATE TABLE project (
     name varchar(80) NOT NULL,
     description varchar(256) NOT NULL,
     is_archived BOOL NOT NULL DEFAULT FALSE,
-    created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE)
+    created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+    color VARCHAR(7) NOT NULL DEFAULT '#3b82f6'
+        CHECK (color ~ '^#[0-9A-Fa-f]{6}$')
     --notification_id INT
 );
 
@@ -72,7 +78,7 @@ CREATE TABLE task (
     effort task_effort NOT NULL DEFAULT 'Low',
     nr_comment INT NOT NULL DEFAULT 0 CHECK(nr_comment >= 0),
     created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
-    completed_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= completed_at),
+    completed_at DATE CHECK (completed_at IS NULL OR created_at <= completed_at),
     due_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= due_at),
     project_id INT,
     task_list_id INT,
@@ -81,7 +87,16 @@ CREATE TABLE task (
     --notification_id INT
 );
 
+CREATE TABLE task_dependency (
+    task_dependency_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    predecessor_task_id INT NOT NULL REFERENCES task(task_id) ON DELETE CASCADE,
+    successor_task_id INT NOT NULL REFERENCES task(task_id) ON DELETE CASCADE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT task_dependency_unique UNIQUE (predecessor_task_id, successor_task_id)
+);
 
+CREATE INDEX task_dependency_successor_idx
+    ON task_dependency (successor_task_id);
 
 CREATE TABLE task_group (
     task_group_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
@@ -137,15 +152,17 @@ CREATE TABLE commentary (
 
 CREATE TABLE tag (
     tag_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    project_id INT , 
+    FOREIGN KEY (project_id) REFERENCES project(project_id),
     name varchar(50) NOT NULL 
 );
 
 CREATE TABLE has_tags (
     tag_id INT,
-    project_id INT,
-    FOREIGN KEY (tag_id) REFERENCES tag(tag_id),
-    FOREIGN KEY (project_id) REFERENCES project(project_id),
-    PRIMARY KEY (tag_id, project_id)
+    task_id INT,
+    FOREIGN KEY (tag_id) REFERENCES tag(tag_id) ON DELETE CASCADE,
+    FOREIGN KEY (task_id) REFERENCES task(task_id) ON DELETE CASCADE,
+    PRIMARY KEY (tag_id, task_id)
 );
 
 CREATE TABLE assigned_notification (
@@ -285,7 +302,19 @@ CREATE TABLE invitation (
 
 
 
+ALTER TABLE regular_user
+ADD CONSTRAINT chk_custom_status
+CHECK (
+    (status = 'customizável' AND custom_status IS NOT NULL AND length(trim(custom_status)) > 0)
+ OR (status <> 'customizável' AND custom_status IS NULL)
+);
 
+CREATE TABLE password_reset_tokens (
+    email TEXT NOT NULL,
+    token TEXT NOT NULL,
+    created_at TIMESTAMP(0) WITHOUT TIME ZONE,
+    CONSTRAINT password_reset_tokens_email_index UNIQUE (email)
+);
 
 
 
@@ -297,9 +326,6 @@ ADD FOREIGN KEY (project_id) REFERENCES project(project_id),
 ADD FOREIGN KEY (task_list_id) REFERENCES task_list(task_list_id),
 ADD FOREIGN KEY (task_responsible_id) REFERENCES regular_user(user_id),
 ADD FOREIGN KEY (assignee_id) REFERENCES regular_user(user_id);
-
-
-
 
 
 
@@ -410,7 +436,7 @@ EXECUTE FUNCTION trg_tag_lower();
 CREATE OR REPLACE FUNCTION trg_regular_user_default_pic() RETURNS trigger AS $$
 BEGIN
   IF NEW.profile_pic IS NULL OR NEW.profile_pic = '' THEN
-    NEW.profile_pic := 'default_profile.png';
+    NEW.profile_pic := 'default-profile.svg';
   END IF;
   RETURN NEW;
 END;
@@ -464,8 +490,8 @@ BEGIN
     -- Insert base notification
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
     VALUES (
-        'New Coordinator',
-        'The project "' || v_project_name || '" has a new coordinator!',
+        'Novo Coordenador',
+        'O projeto "' || v_project_name || '"tem um novo coordenador!',
         CURRENT_DATE,
         FALSE,
         p_user_id
@@ -477,7 +503,6 @@ BEGIN
     VALUES (v_notification_id, p_project_id);
 END;
 $$;
-
 CREATE OR REPLACE PROCEDURE proc_tran02(
     p_project_id INT,
     p_user_id INT
@@ -485,69 +510,98 @@ CREATE OR REPLACE PROCEDURE proc_tran02(
 LANGUAGE plpgsql
 AS $$
 DECLARE
-    v_notification_id INT;
     v_project_name TEXT;
+    v_notification_id INT;
 BEGIN
-    -- Get the project name for the message
     SELECT name INTO v_project_name
     FROM project
     WHERE project_id = p_project_id;
 
-    -- Insert base notification
+    RAISE NOTICE 'project_id = %, user_id = %, project_name = %', p_project_id, p_user_id, v_project_name;
+
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
     VALUES (
-        'New Invite',
-        'You were envited to "' || v_project_name || '!',
+        'Novo Convite ',
+        'Foste convidado para : "' || v_project_name || '"!',
         CURRENT_DATE,
         FALSE,
         p_user_id
     )
     RETURNING notification_id INTO v_notification_id;
 
-    -- Insert into subclass
-    INSERT INTO coordinate_change_notification (notification_id, project_id)
+    RAISE NOTICE 'notification_id = %', v_notification_id;
+
+    INSERT INTO invitation_notification (notification_id)
+    VALUES (v_notification_id);
+
+    INSERT INTO sent_invitation_notification (notification_id, project_id)
     VALUES (v_notification_id, p_project_id);
 END;
 $$;
 
+
+
+
 CREATE OR REPLACE PROCEDURE proc_tran03(
-    p_invitation_id INT,
-    p_user_id INT
+    p_invitation_id INT
 )
 LANGUAGE plpgsql
 AS $$
 DECLARE
+    v_project_id INT;
+    v_coordinator_id INT;
     v_notification_id INT;
-    v_inv_id INT;
+    v_member_name TEXT;
+    v_project_name TEXT;
 BEGIN
-    -- Mark invitation as accepted
     UPDATE invitation
     SET is_accepted = TRUE
     WHERE invitation_id = p_invitation_id
-      AND receiver_id = p_user_id
-    RETURNING invitation_id INTO v_inv_id;
+    RETURNING project_id, receiver_id INTO v_project_id, v_coordinator_id;
 
-    -- Only proceed if invitation exists and was updated
-    IF FOUND THEN
-        -- Insert base notification
-        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-        VALUES (
-            'Project Invitation Accepted',
-            'User accepted the invitation to join the project.',
-            CURRENT_DATE,
-            FALSE,
-            p_user_id
-        )
-        RETURNING notification_id INTO v_notification_id;
-        INSERT INTO invitation_notification (notification_id)
-        VALUES (v_notification_id);
-
-        -- Insert into subclass
-        INSERT INTO accepted_invitation_notification (notification_id, user_id)
-        VALUES (v_notification_id, p_user_id);
+    IF NOT FOUND THEN
+        RETURN;
     END IF;
+
+    -- Obter o nome do membro que aceitou
+    SELECT username INTO v_member_name
+    FROM users
+    WHERE user_id = (SELECT receiver_id FROM invitation WHERE invitation_id = p_invitation_id);
+
+    -- Obter o nome do projeto
+    SELECT name INTO v_project_name
+    FROM project
+    WHERE project_id = v_project_id;
+
+    -- Obter o coordenador do projeto
+    SELECT user_id INTO v_coordinator_id
+    FROM related_to
+    WHERE project_id = v_project_id
+      AND user_role = 'coordinator';
+
+    -- Inserir a notificação
+    INSERT INTO notification (
+        title, message_, created_at, is_read, receiver_id
+    )
+    VALUES (
+        'Convite Aceite',
+        'O/A "' || v_member_name || '" aceitou o convite para o projeto "' || v_project_name || '"!',
+        NOW(),
+        FALSE,
+        v_coordinator_id
+    )
+    RETURNING notification_id INTO v_notification_id;
+
+  
+    INSERT INTO invitation_notification (notification_id)
+    VALUES (v_notification_id);
+
+    INSERT INTO accepted_invitation_notification (notification_id, user_id)
+    VALUES (v_notification_id, v_coordinator_id);
+
 END;
 $$;
+
 
 CREATE OR REPLACE PROCEDURE proc_tran04(p_task_id INT)
 LANGUAGE plpgsql
@@ -561,7 +615,7 @@ DECLARE
 BEGIN
     SET TRANSACTION ISOLATION LEVEL READ COMMITTED;
 
-    -- Mark task as done 
+    -- Marca a task como Done
     UPDATE task
     SET status = 'Done',
         completed_at = CURRENT_DATE
@@ -572,11 +626,12 @@ BEGIN
 
     IF FOUND THEN
 
+        -- Notificação para o assignee
         IF v_assignee_id IS NOT NULL THEN
             INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
             VALUES (
-                'Task Completed',
-                'Task completed: ' || v_task_name,
+                'Tarefa Concluída',
+                'A tarefa :"' || v_task_name ||'" foi marcada como concluída !',
                 CURRENT_DATE,
                 FALSE,
                 v_assignee_id
@@ -590,32 +645,34 @@ BEGIN
             VALUES (v_notification_id, p_task_id);
         END IF;
 
-        FOR v_coordinator_id IN
-            SELECT user_id
-            FROM related_to
-            WHERE project_id = v_project_id
-              AND user_role = 'coordinator'
-        LOOP
-            INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-            VALUES (
-                'Task Completed',
-                'Task completed: ' || v_task_name,
-                CURRENT_DATE,
-                FALSE,
-                v_coordinator_id
-            )
-            RETURNING notification_id INTO v_notification_id;
+        -- Obter o coordenador do projeto
+        SELECT user_id INTO v_coordinator_id
+        FROM related_to
+        WHERE project_id = v_project_id
+          AND user_role = 'coordinator'
+        LIMIT 1;
 
-            INSERT INTO task_notification (notification_id)
-            VALUES (v_notification_id);
+        -- Notificação para o coordenador
+        INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
+        VALUES (
+            'Tarefa Concluída',
+            'Tarefa concluída: ' || v_task_name,
+            CURRENT_DATE,
+            FALSE,
+            v_coordinator_id
+        )
+        RETURNING notification_id INTO v_notification_id;
 
-            INSERT INTO complete_notification (notification_id, task_id)
-            VALUES (v_notification_id, p_task_id);
-        END LOOP;
+        INSERT INTO task_notification (notification_id)
+        VALUES (v_notification_id);
+
+        INSERT INTO complete_notification (notification_id, task_id)
+        VALUES (v_notification_id, p_task_id);
 
     END IF;
 END;
 $$;
+
 
 
 
@@ -644,8 +701,8 @@ BEGIN
     IF p_assignee_id IS NOT NULL THEN
         INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
         VALUES (
-            'Task Assigned',
-            'You have been assigned to the task: ' || v_task_name,
+            'Tarefa Atribuída',
+            'Foste atribuido para : ' || v_task_name,
             CURRENT_DATE,
             FALSE,
             p_assignee_id
@@ -667,8 +724,8 @@ BEGIN
 
         INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
         VALUES (
-            'Task Responsibility',
-            'You are now responsible for the task: ' || v_task_name,
+            'Responsável por Tarefa',
+            'És responsável por :' || v_task_name,
             CURRENT_DATE,
             FALSE,
             v_task_responsible_id
@@ -711,7 +768,7 @@ BEGIN
 
     -- Insert notification
     INSERT INTO notification (title, message_, created_at, is_read, receiver_id)
-    VALUES ('New Thread Comment', 'A new comment was added to your thread', CURRENT_DATE, FALSE, v_thread_owner_id)
+    VALUES ('Novo comentário numa Thread', 'Um novo comentário foi adicionado', CURRENT_DATE, FALSE, v_thread_owner_id)
     RETURNING notification_id INTO v_notification_id;
 
     -- Insert into task_notification first (because comment_notification depends on it)
@@ -807,7 +864,6 @@ BEGIN
     DELETE FROM thread
     WHERE task_id IN (SELECT task_id FROM task WHERE project_id = p_project_id);
     DELETE FROM task WHERE project_id = p_project_id;
-    DELETE FROM has_tags WHERE project_id = p_project_id;
     DELETE FROM invitation WHERE project_id = p_project_id;
     DELETE FROM sent_invitation_notification WHERE project_id = p_project_id;
     DELETE FROM coordinate_change_notification WHERE project_id = p_project_id;
@@ -863,10 +919,10 @@ INSERT INTO users (email, username, password, created_at) VALUES
   ('bruno@example.com', 'bruno', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', CURRENT_DATE),
   ('carla@example.com', 'carla', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', CURRENT_DATE);
 
-INSERT INTO regular_user (user_id, profile_pic) VALUES
-  (2, 'alice.png' ),
-  (3, NULL        ), 
-  (4, 'carla.jpg');
+INSERT INTO regular_user (user_id, profile_pic, status, custom_status) VALUES
+  (2, 'alice.png', 'offline', NULL),
+  (3, NULL, 'offline', NULL),
+  (4, 'carla.jpg', 'customizável', 'working remotely');
 
 
 INSERT INTO admins (user_id) VALUES (1);
@@ -889,10 +945,9 @@ INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES
   (3, 1, 'normal',      FALSE),
   (4, 2, 'coordinator', TRUE);
 
-INSERT INTO tag (name) VALUES ('backend'), ('frontend'), ('mobile'), ('urgent');
 
-INSERT INTO has_tags (tag_id, project_id) VALUES
-  (1, 1), (2, 1), (3, 2);
+
+
 
 INSERT INTO invitation (sender_id, receiver_id, project_id, is_accepted) VALUES
   (2, 3, 1, TRUE),
@@ -911,12 +966,17 @@ VALUES
   ('CI pipeline',       'Tests & coverage',        'Done',       'Low',    'Low',    0,
     CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 1, 3, 4);
 
+INSERT INTO tag (name,project_id) VALUES ('backend',1), ('frontend',1), ('mobile',2), ('urgent',2);
+INSERT INTO has_tags (tag_id,task_id) VALUES (1,1), (2,2);
+
+INSERT INTO task_dependency (predecessor_task_id, successor_task_id, created_at) VALUES
+  (1, 2, CURRENT_TIMESTAMP),
+  (3, 4, CURRENT_TIMESTAMP);
+
 INSERT INTO thread (message_, likes, created_at, task_id, user_id) VALUES
   ('Analisar EXPLAIN plans.', 0, CURRENT_DATE, 1, 2),
   ('Precisamos de social login?', 0, CURRENT_DATE, 2, 3),
   ('Header apertado em mobile.', 0, CURRENT_DATE, 3, 4);
-
-
 
 INSERT INTO like_thread (user_id, thread_id, liked_at) VALUES
   (2, 1, CURRENT_DATE);
