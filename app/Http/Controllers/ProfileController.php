@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\RegularUser;
+use App\Models\User; 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
@@ -12,9 +13,11 @@ class ProfileController extends Controller
 {
     public function show()
     {
+        
         $user = $this->user();
         $profile = $user->regularProfile;
         $projectIds = $user->projectIds();
+        $this->authorize('view',$user);
 
         $stats = [
             'projects'        => $projectIds->count(),
@@ -45,6 +48,9 @@ class ProfileController extends Controller
         $user = $this->user();
         $this->authorize('update',$user);
         $profile = $user->regularProfile ?? new RegularUser(['user_id' => $user->user_id]);
+        if (! $profile->exists) {
+            $profile->save();
+        }
 
         // -----------------------------
         // VALIDATION
@@ -60,6 +66,13 @@ class ProfileController extends Controller
             ],
             'profile_pic'       => ['nullable', 'image', 'max:2048', 'mimes:png,jpg,jpeg,gif,webp,svg'],
             'remove_profile_pic'=> ['nullable', 'boolean'],
+            'status' => ['required', Rule::in(['disponível', 'offline', 'customizável'])],
+            'custom_status' => [
+                'nullable',
+                'string',
+                'max:60',
+                Rule::requiredIf($request->status === 'customizável'),
+            ],
         ]);
 
         // -----------------------------
@@ -97,19 +110,45 @@ class ProfileController extends Controller
             $profile->setProfilePicture($path);
         }
 
-        return redirect()->route('profile')->with('success', 'Perfil atualizado com sucesso.');
-    }
-public function destroy()
-{
-    $user = $this->user();
-    $this->authorize('delete', $user);
-    $connection = $user->getConnection();
-    $connection->transaction(function () use ($connection, $user) {
-        $connection->statement('CALL proc_anonymize_user(?)', [$user->user_id]);
-    });
-    //without this we would enter in the anonymus account
-    Auth::logout();
+        // -----------------------------
+        // STATUS UPDATE
+        // -----------------------------
+        $profile->status = $validated['status'];
 
-    return redirect()->route('home')->with('success', 'Conta eliminada com sucesso');
-}
+        if ($validated['status'] === 'customizável') {
+            $profile->custom_status = $validated['custom_status'];
+        } else {
+            $profile->custom_status = null;
+        }
+
+        $profile->save();
+
+        return redirect()->route('profile')->with('status', 'Perfil atualizado com sucesso.');
+    }
+    public function destroy()
+    {
+        $user = $this->user();
+        $this->authorize('delete', $user);
+        DB::transaction(function () use ($user) {
+            DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
+        });
+        //without this we would enter in the anonymus account
+        Auth::logout();
+
+        return redirect()->route('home')->with('status', 'Conta eliminada com sucesso');
+    }
+
+    public function showUserProfile(User $user)
+    {
+        $profile = $user->regularProfile;
+
+        return response()->json([
+            'username'       => $user->username,
+            'email'          => $user->email,
+            'status'         => $profile?->status ?? 'offline',
+            'custom_status'  => $profile?->custom_status,
+            'profile_pic'    => $profile?->profile_pic,
+            'joined_at'      => optional($user->created_at)->format('d M Y'),
+        ]);
+    }
 }

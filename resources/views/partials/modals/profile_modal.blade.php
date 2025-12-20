@@ -74,6 +74,50 @@
                         class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2"
                     >
                 </div>
+                
+                {{-- STATUS --}}
+                <div>
+                    <label class="text-sm font-medium text-slate-900" for="profile-status">
+                        Estado
+                    </label>
+
+                    <select
+                        id="profile-status"
+                        name="status"
+                        class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2"
+                        data-status-select
+                    >
+                        <option value="disponível" {{ old('status', $user->status) === 'disponível' ? 'selected' : '' }}>
+                            Disponível
+                        </option>
+                        <option value="offline" {{ old('status', $user->status) === 'offline' ? 'selected' : '' }}>
+                            Offline
+                        </option>
+                        <option value="customizável" {{ old('status', $user->status) === 'customizável' ? 'selected' : '' }}>
+                            Personalizado
+                        </option>
+                    </select>
+                </div>
+
+                {{-- CUSTOM STATUS --}}
+                <div
+                    data-custom-status-wrapper
+                    class="{{ old('status', $user->status) === 'customizável' ? '' : 'hidden' }}"
+                >
+                    <label class="text-sm font-medium text-slate-900" for="profile-custom-status">
+                        Estado personalizado
+                    </label>
+
+                    <input
+                        id="profile-custom-status"
+                        type="text"
+                        name="custom_status"
+                        maxlength="60"
+                        value="{{ old('custom_status', $user->custom_status) }}"
+                        class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2"
+                    >
+                </div>
+
 
                 {{-- BOTÃO PARA IR PARA A SECÇÃO DE PASSWORD --}}
                 <button

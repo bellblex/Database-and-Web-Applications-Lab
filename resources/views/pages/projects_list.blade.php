@@ -20,66 +20,41 @@
                         </h1>
                     </div>
 
-                    {{-- Create + Filters --}}
+                    {{-- Create --}}
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                        @unless($archivedView)
-                            <button
-                                type="button"
-                                data-open-modal="create-modal"
-                                id="addMemberBtn"
-                                class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
-                                Adicionar projeto
-                            </button>
-                        @endunless
+                        <input
+                            type="text"
+                            name="search"
+                            data-project-search
+                            placeholder="Pesquisar projetos..."
+                            class="w-full rounded-2xl border px-4 py-2 sm:w-72"
+                        />
 
-                        <form id="project-filter-form" method="GET"
-                              class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                              
-
-                            <input type="hidden" name="status" value="{{ $filters['statusFilter'] }}" data-status-field>
-
-                            <input
-                                type="text"
-                                name="search"
-                                value="{{ $filters['search'] }}"
-                                placeholder="Pesquisar projetos..."
-                                data-project-search
-                                class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-atlas-500 sm:w-72"
-                            >
-
-                            <div class="flex gap-2 text-sm">
-                                <select name="sort"
-                                        class="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-slate-700 focus:outline-none focus:ring-2 focus:ring-atlas-500">
-                                    <option value="recent" @selected($filters['sort'] === 'recent')>Mais recente</option>
-                                    <option value="oldest" @selected($filters['sort'] === 'oldest')>Mais antigos</option>
-                                    <option value="progress" @selected($filters['sort'] === 'progress')>Maior progresso</option>
-                                </select>
-
-                                <button type="submit"
-                                        class="h-12 rounded-2xl bg-slate-900 px-4 text-white">
-                                    Filtrar
-                                </button>
-                            </div>
-
-                        </form>
-                        @if ($archivedView)
-                            <a href="{{ route('projects') }}"
-                               class="inline-flex h-12 items-center justify-center rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                                Ver projetos ativos
-                            </a>
-                        @else
-                            <a href="{{ route('projects.archived') }}"
-                               class="inline-flex h-12 items-center justify-center rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-                                Ver arquivados
-                            </a>
-                        @endif
+                        <select name="sort" class="h-12 rounded-2xl border px-4">
+                            <option value="newest">Mais recentes</option>
+                            <option value="oldest">Mais antigos</option>
+                            <option value="favorites">Favoritos</option>
+                        </select>
+                          <button
+                            type="button"
+                            data-open-modal="create-modal"
+                            id="addMemberBtn"
+                            class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
+                            Adicionar projeto
+                        </button>
                     </div>
                 </div>
+
+                @if (session('success'))
+                    <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                        {{ session('success') }}
+                    </div>
+                @endif
 
                 <div id="projectsGrid" class="{{ $projects->isEmpty() ? 'hidden' : '' }}">
                     <div class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
                         @foreach ($projects as $project)
-                            @include('partials.projects.project_card', ['project' => $project, 'archivedView' => $archivedView])
+                            @include('partials.projects.project_card', ['project' => $project])
                         @endforeach
                     </div>
                 </div>

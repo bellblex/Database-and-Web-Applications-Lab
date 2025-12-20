@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use App\Models\Admin;
 use App\Models\Project;
@@ -17,17 +18,17 @@ use Illuminate\Support\Str;
 
 class AdminDashboardController extends Controller
 {
-    public function __invoke(Request $request)
+    public function __invoke()
     {
+        Gate::authorize('admin-access');
         $user = auth()->user();
-        $activeTab = $request->get('tab', 'projects');
 
         // Statistics
         $stats = [
             'total_projects'    => Project::count(),
             'active_projects'   => Project::active()->count(),
             'archived_projects' => Project::archived()->count(),
-            'suspended_projects'=> Project::whereHas('suspensionEntries')->count(),
+           'suspended_projects' => Project::archived()->count(),
             'total_users'       => User::count(),
             'admin_users'       => User::whereHas('adminEntry')->count(),
             'blocked_users'     => User::whereHas('latestBlock')->count(),
@@ -69,9 +70,9 @@ class AdminDashboardController extends Controller
             ->toArray();
 
         return view('pages.admin_dashboard', [
-            'user'       => $user,
-            'stats'      => $stats,
-            'users'      => $users,
+            'user'  => $user,
+            'stats' => $stats,
+            'users' => $users,
             'projects'   => $projects,
             'activeTab'  => $activeTab,
         ]);
@@ -82,6 +83,8 @@ class AdminDashboardController extends Controller
     // Update user fields + admin role
     public function update(Request $request)
     {
+        $this->authorize('admin-access');
+
         $admin = $this->user();
         $user = User::findOrFail($request->id);
 
@@ -227,10 +230,6 @@ class AdminDashboardController extends Controller
             RegularUser::create(['user_id' => $u->user_id]);
             return $u;
         });
-
-        if (!empty($data['isAdmin'])) {
-            $user->makeAdmin();
-        }
 
         return redirect()->route('admin.dashboard', ['tab' => 'users'])
             ->with('success', 'Utilizador criado com sucesso.');

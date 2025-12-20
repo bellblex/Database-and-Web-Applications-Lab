@@ -8,11 +8,6 @@ export function setupUsersPage() {
     const modalSave = document.getElementById('modalSave');
     const modalCancel = document.getElementById('modalCancel');
     const modalIsAdmin = document.getElementById('modalIsAdmin');
-    const modalBlockStatus = document.getElementById('modalBlockStatus');
-    const modalBlockReason = document.getElementById('modalBlockReason');
-    const modalBlockBtn = document.getElementById('modalBlock');
-    const modalUnblockBtn = document.getElementById('modalUnblock');
-    const modalDeleteBtn = document.getElementById('modalDelete');
 
     if (!searchInput || tableRows.length === 0 || !modalIsAdmin || !modalBlockStatus || !modalBlockReason || !modalBlockBtn || !modalUnblockBtn || !modalDeleteBtn) {
         console.warn('[admin_users] Required DOM elements not found, skipping setup.');
@@ -20,36 +15,6 @@ export function setupUsersPage() {
     }
 
     let selectedUserId = null;
-    let selectedRow = null;
-
-    const buildRoute = (template, userId) => template.replace('__USER__', userId);
-
-    const openUserModal = (row) => {
-        if (!row) return;
-
-        selectedUserId = row.dataset.id;
-        selectedRow = row;
-
-        modalUsername.value = row.dataset.username;
-        modalEmail.value = row.dataset.email;
-        modalIsAdmin.checked = row.dataset.isAdmin === '1';
-        updateBlockUI(row.dataset.blocked === '1', row.dataset.blockReason);
-
-        if (window.open_admin_user_modal) {
-            window.open_admin_user_modal();
-        }
-    };
-
-    const updateBlockUI = (blocked, reason) => {
-        modalBlockStatus.textContent = blocked ? 'Blocked' : 'Active';
-        modalBlockStatus.className = blocked
-            ? 'inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-rose-50 text-rose-600'
-            : 'inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold bg-emerald-50 text-emerald-600';
-
-        modalBlockReason.value = reason || '';
-        modalBlockBtn.disabled = blocked;
-        modalUnblockBtn.disabled = !blocked;
-    };
 
     // ===============================
     // SEARCH FILTER
@@ -71,19 +36,17 @@ export function setupUsersPage() {
     // OPEN MODAL WHEN CLICKING A USER ROW
     // ===============================
     tableRows.forEach(row => {
-        const editBtn = row.querySelector('.edit-user-btn');
+        row.addEventListener('click', () => {
+            selectedUserId = row.dataset.id;
 
-        if (editBtn) {
-            editBtn.addEventListener('click', (event) => {
-                event.preventDefault();
-                event.stopPropagation();
-                openUserModal(row);
-            });
-        }
+            modalUsername.value = row.dataset.username;
+            modalEmail.value = row.dataset.email;
+            modalIsAdmin.checked = row.dataset.isAdmin === '1';
 
-        row.addEventListener('click', (event) => {
-            if (event.target.closest('.edit-user-btn')) return;
-            openUserModal(row);
+            // use the generic modal system
+            if (window.open_admin_user_modal) {
+                window.open_admin_user_modal();
+            }
         });
     });
 

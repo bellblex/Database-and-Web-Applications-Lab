@@ -7,9 +7,10 @@ use App\Models\User;
 use App\Models\Project;
 use App\Policies\UserPolicy;
 use App\Policies\ProjectPolicy;
+use App\Policies\AdminPolicy;
 use App\Policies\TaskPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
-
+use Illuminate\Support\Facades\Gate;
 class AuthServiceProvider extends ServiceProvider
 {
     /**
@@ -18,7 +19,8 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         Task::class => TaskPolicy::class,
         User::class=>UserPolicy::class,
-        Project::class=>ProjectPolicy::class
+        Project::class=>ProjectPolicy::class,
+        Admin::class=>AdminPolicy::class
     ];
 
     /**
@@ -27,5 +29,8 @@ class AuthServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->registerPolicies();
+        Gate::define('admin-access', function (User $user) {
+            return $user->isAdmin();
+        });
     }
 }

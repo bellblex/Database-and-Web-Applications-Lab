@@ -8,6 +8,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TagController;
+
 use App\Http\Controllers\TaskDependencyController;
 use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\ProfileController;
@@ -21,6 +23,8 @@ use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
+use App\Http\Controllers\Auth\ResetPasswordController;
+
 
 use App\Http\Controllers\AdminDashboardController;
 use \App\Http\Controllers\CalendarController;
@@ -35,15 +39,25 @@ Route::get('/', HomeController::class)->name('home');
 Route::view('/about', 'pages.about')->name('about');
 Route::view('/features', 'pages.features')->name('features');
 Route::view('/contact', 'pages.contact')->name('contact');
-
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
+    ->name('password.update');
 
 // ---------------------------------------------
 // Emails
 // ---------------------------------------------
 
 Route::post('/send', [MailController::class, 'send']);
+Route::get('/forgot-password', [ResetPasswordController::class, 'showForgotForm'])
+    ->name('password.request');
 
+Route::post('/forgot-password', [ResetPasswordController::class, 'sendResetLink'])
+    ->name('password.email');
 
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetForm'])
+    ->name('password.reset');
+
+Route::post('/reset-password', [ResetPasswordController::class, 'reset'])
+    ->name('password.update');
 // ---------------------------------------------
 // Authentication
 // ---------------------------------------------
@@ -60,6 +74,13 @@ Route::controller(RegisterController::class)->group(function () {
     Route::get('/register', 'showRegistrationForm')->name('register');
     Route::post('/register', 'register');
 });
+// ---------------------------------------------
+// Google
+// ---------------------------------------------
+Route::controller(GoogleController::class)->group(function () {
+    Route::get('auth/google', 'redirect')->name('google-auth');
+    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
+});
 
 Route::get('/invite/accept', [InvitationController::class, 'accept'])
     ->name('invites.accept')
@@ -74,18 +95,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
 
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
-    Route::post('/admin/users/{user}/block', [AdminDashboardController::class, 'block'])->name('admin.users.block');
-    Route::post('/admin/users/{user}/unblock', [AdminDashboardController::class, 'unblock'])->name('admin.users.unblock');
-    Route::delete('/admin/users/{user}', [AdminDashboardController::class, 'destroy'])->name('admin.users.destroy');
-    Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
-    Route::post('/admin/projects/{project}/suspend', [AdminProjectController::class, 'suspend'])->name('admin.projects.suspend');
-    Route::post('/admin/projects/{project}/unsuspend', [AdminProjectController::class, 'unsuspend'])->name('admin.projects.unsuspend');
-    Route::delete('/admin/projects/{project}', [AdminProjectController::class, 'destroy'])->name('admin.projects.destroy');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/admin/users/create', [AdminDashboardController::class, 'createNewUser'])->name('admin.users.create');
     // Projects
     Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
-    Route::get('/projects/archived', [ProjectController::class, 'archived'])->name('projects.archived');
     Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
@@ -120,19 +133,22 @@ Route::middleware('auth')->group(function () {
     //mark as favorite
     Route::post('/projects/{project}/favorite', [ProjectController::class, 'toggleFavorite'])
     ->name('projects.favorite');
-
-    
+    //ANAlytic
+    Route::get('/projects/{project}/analytics', [ProjectController::class, 'workload'])
+    ->name('projects.analytics');
     //members page
     Route::get('/projects/{project}/members', [ProjectController::class, 'members'])
     ->name('projects.members');
     Route::delete('/projects/{project}/members/{user}', 
     [ProjectController::class, 'removeMember'])->name('projects.members.remove');
+
     Route::post('/projects/{project}/members/add', [ProjectController::class, 'addMembers'])
     ->name('projects.members.add');
     Route::patch('/projects/{project}/members/{user}/promote',
     [ProjectController::class, 'promoteMember']
     )->name('projects.members.promote');
-
+Route::post('/projects/{project}/members/invite', [ProjectController::class, 'inviteMember'])
+     ->name('projects.members.invite');
     // Tasks
     Route::get('/projects/{project}/tasks', [TaskController::class, 'index'])->name('tasks.index');
     Route::get('/tasks/{task}', [TaskController::class, 'show'])->name('tasks.show');
@@ -140,6 +156,14 @@ Route::middleware('auth')->group(function () {
     
     Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+
+    //Tags
+    Route::get('/tags', [TagController::class, 'index'])->name('tags.index');
+    Route::post('/tags', [TagController::class, 'store'])->name('tags.store');
+    Route::delete('/tags/{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
+    Route::get('/tags/task', [TagController::class, 'taskTags']);
+    Route::post('/tags/task', [TagController::class, 'attachTag']);
+    Route::delete('/tags/task/{tag}', [TagController::class, 'detachTag']);
     Route::get('/tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
     Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
     Route::delete('/tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
@@ -167,6 +191,27 @@ Route::middleware('auth')->group(function () {
     //notifications
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications');
+
+    //calendar
+    Route::get('/calendar', [CalendarController::class, 'calendar'])
+    ->middleware('auth')
+    ->name('calendar');
+
+    Route::get('/calendar/events', [CalendarController::class, 'events'])
+    ->name('calendar.events');
+    //Invitations
+    Route::get('/invitations/{invitation}/accept', [InvitationController::class, 'accept'])
+    ->name('invitations.accept');
+    Route::get('/invitations', [InvitationController::class, 'index'])
+        ->name('invitations');
+    Route::post('/invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
+
+    Route::post('/invitations/{invitation}/decline', [InvitationController::class, 'decline'])
+    ->name('invitations.decline');
+
+    Route::get('/users/{user}/profile', [ProfileController::class, 'showUserProfile']);
+
+
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
         ->name('notifications.read');
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])

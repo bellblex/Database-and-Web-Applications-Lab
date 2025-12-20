@@ -7,6 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Mail\Mailables\Address; 
 use Illuminate\Queue\SerializesModels;
 
 class MailModel extends Mailable
@@ -14,9 +15,11 @@ class MailModel extends Mailable
     use Queueable, SerializesModels;
 
     /**
-     * Create a new message instance.
+     * Create a new messag
+     * e instance.
      */
-    public function __construct()
+    public $mailData;
+    public function __construct(array $mailData)
     {
              $this->mailData = $mailData;
     }
@@ -28,18 +31,31 @@ class MailModel extends Mailable
     {
         return new Envelope(
             from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
-            subject: 'Recover your Atlas account',
+            subject: 'Mail Model',
         );
 
+    }
+    public function addMembersEnvelope():Envelope{
+        return new Envelope(
+            from: new Address(env('MAIL_FROM_ADDRESS'), env('MAIL_FROM_NAME')),
+            subject: 'Convite para projeto',
+        );
     }
 
     /**
      * Get the message content definition.
      */
+    public function addMembersContent():Content{
+        return new Content(
+            view: 'emails.project_invitation',
+            with:  ['mailData' => $this->mailData],
+        );
+    }
     public function content(): Content
     {
         return new Content(
             view: 'emails.example',
+            with:  ['mailData' => $this->mailData],
         );
 
     }

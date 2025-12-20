@@ -55,9 +55,7 @@
             @error('password')
                 <p id="password-error" class="mt-2 text-sm text-rose-600" role="alert">{{ $message }}</p>
             @enderror
-        </div>
-
-        <div>
+                    <div>
             <label for="password-confirm" class="text-sm font-semibold text-slate-900">Confirmar password</label>
             <input
                 id="password-confirm"
@@ -69,12 +67,20 @@
                 placeholder="Repete a password"
             >
         </div>
-
-      
-
+        
         <button type="submit" class="w-full rounded-full bg-gradient-to-r from-indigo-600 to-rose-500 px-6 py-3 text-base font-semibold text-white transition hover:from-indigo-500 hover:to-rose-400">
             Trocar Password
     </button>
+    
+    <p class="mt-6 text-center text-sm text-slate-600">
+            Ainda não tens acesso? <a href="{{ route('register') }}" class="font-semibold text-indigo-700 hover:text-indigo-900">Cria uma conta gratuita</a>
+    </p>
+        </div>
+
+
+
+      
+
              
         @if (session('status'))
             <p class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
@@ -83,8 +89,6 @@
         @endif
     </form>
 
-    <p class="mt-6 text-center text-sm text-slate-600">
-        Ainda não tens acesso? <a href="{{ route('register') }}" class="font-semibold text-indigo-700 hover:text-indigo-900">Cria uma conta gratuita</a>
-    </p>
+
 
 @endsection

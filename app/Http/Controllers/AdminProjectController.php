@@ -5,12 +5,14 @@ namespace App\Http\Controllers;
 use App\Models\Project;
 use App\Models\SuspendProject;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class AdminProjectController extends Controller
 {
     // List all projects for the admin panel
     public function index()
     {
+    Gate::authorize('admin-access');
         $projects = Project::withTaskStats()
             ->withMemberCount()
             ->orderByDesc('created_at')
@@ -35,6 +37,9 @@ class AdminProjectController extends Controller
         ]);
     }
 
+    // public function show(Project $project)
+    // {
+    //     return view('admin.projects.show', compact('project'));
     // Detailed project view
     public function show(Project $project)
     {
