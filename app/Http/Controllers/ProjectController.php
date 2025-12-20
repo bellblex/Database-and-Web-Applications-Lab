@@ -270,9 +270,11 @@ class ProjectController extends Controller
             abort(403);
         } */
 
+        // Lista de emails (string JSON) vindo do formulário
         $emails = json_decode($request->members, true) ?? [];
 
         foreach ($emails as $email) {
+            // Se já existe utilizador com este email
             $user = User::where('email', $email)->first();
             if ($user) {
                 // Já existe na plataforma: envia notificação para aceitar/rejeitar
@@ -280,6 +282,7 @@ class ProjectController extends Controller
                     continue;
                 }
 
+                // Cria notificação interna
                 $notification = Notification::create([
                     'title'       => 'Convite para projeto',
                     'message_'    => '',
@@ -300,6 +303,7 @@ class ProjectController extends Controller
                     'message_' => substr($payload, 0, 248),
                 ]);
             } else {
+                // Não existe conta: gera link assinado de 3 dias e envia email
                 $inviteLink = URL::temporarySignedRoute(
                     'invites.accept',
                     now()->addDays(3),
@@ -361,15 +365,19 @@ class ProjectController extends Controller
     // ============================================================
     public function acceptInvite(Request $request)
     {
+        // Link tem de ser assinado e válido
         abort_unless($request->hasValidSignature(), 401);
         $user = $this->user();
 
+        // Segurança: o link tem o id do utilizador destino
         if ((int) $request->query('u') !== $user->user_id) {
             abort(403);
         }
 
+        // Projeto a que se refere o convite
         $project = Project::findOrFail((int) $request->query('p'));
 
+        // Se ainda não é membro, adiciona como normal
         if (!$project->hasMember($user->user_id)) {
             $project->users()->syncWithoutDetaching([
                 $user->user_id => [
@@ -392,15 +400,19 @@ class ProjectController extends Controller
 
     public function rejectInvite(Request $request)
     {
+        // Link tem de ser assinado e válido
         abort_unless($request->hasValidSignature(), 401);
         $user = $this->user();
 
+        // Segurança: confirma se o link corresponde ao utilizador autenticado
         if ((int) $request->query('u') !== $user->user_id) {
             abort(403);
         }
 
+        // Projeto a que se refere o convite
         $project = Project::findOrFail((int) $request->query('p'));
 
+        // Marca notificação como lida, se existir
         if ($notificationId = $request->query('n')) {
             Notification::where('notification_id', $notificationId)
                 ->where('receiver_id', $user->user_id)

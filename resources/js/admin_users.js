@@ -166,6 +166,7 @@ export function setupUsersPage() {
     // BLOCK USER
     // ===============================
     modalBlockBtn.addEventListener('click', () => {
+        // Precisa de um utilizador selecionado e de uma razão preenchida
         if (!selectedUserId) return;
         const reason = modalBlockReason.value.trim();
         if (!reason) {
@@ -177,6 +178,7 @@ export function setupUsersPage() {
             return;
         }
 
+        // Envia POST para a rota de bloqueio com razão e token CSRF
         fetch(buildRoute(window.blockUserRouteTemplate, selectedUserId), {
             method: 'POST',
             headers: {
@@ -191,6 +193,7 @@ export function setupUsersPage() {
                     showToast(res.message || 'Não foi possível bloquear o utilizador.', 'error');
                     return;
                 }
+                // Atualiza modal e linha da tabela para estado "Blocked"
                 updateBlockUI(true, res.block_reason);
 
                 if (selectedRow) {
@@ -214,12 +217,14 @@ export function setupUsersPage() {
     // UNBLOCK USER
     // ===============================
     modalUnblockBtn.addEventListener('click', () => {
+        // Necessita de utilizador selecionado e rota de desbloqueio válida
         if (!selectedUserId) return;
         if (!window.unblockUserRouteTemplate) {
             alert('Rota de desbloqueio não definida.');
             return;
         }
 
+        // Envia pedido POST de desbloqueio
         fetch(buildRoute(window.unblockUserRouteTemplate, selectedUserId), {
             method: 'POST',
             headers: {
@@ -233,6 +238,7 @@ export function setupUsersPage() {
                     showToast(res.message || 'Não foi possível desbloquear o utilizador.', 'error');
                     return;
                 }
+                // Atualiza UI para ativo: limpa razão e volta a badge verde
                 updateBlockUI(false, null);
 
                 if (selectedRow) {
@@ -256,14 +262,17 @@ export function setupUsersPage() {
     // DELETE USER
     // ===============================
     modalDeleteBtn.addEventListener('click', () => {
+        // Precisa de utilizador selecionado e rota de delete definida
         if (!selectedUserId) return;
         if (!window.deleteUserRouteTemplate) {
             alert('Rota de eliminação não definida.');
             return;
         }
+        // Confirmação explícita antes de prosseguir
         const proceed = confirm('Tens a certeza que queres eliminar este utilizador?');
         if (!proceed) return;
 
+        // Envia POST com override para DELETE (servidores podem bloquear DELETE direto)
         fetch(buildRoute(window.deleteUserRouteTemplate, selectedUserId), {
             method: 'POST', // some servers block DELETE; use method override
             headers: {

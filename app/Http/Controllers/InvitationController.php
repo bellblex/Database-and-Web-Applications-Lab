@@ -13,9 +13,11 @@ class InvitationController extends Controller
      */
     public function accept(Request $request)
     {
+        // Dados vindos do link assinado (project id + email)
         $projectId = $request->query('project');
         $email = $request->query('email');
 
+        // Guarda convite na sessão para ser usado no registo
         if ($projectId && $email) {
             Session::put('pending_project_invite', [
                 'project_id' => (int) $projectId,
@@ -23,6 +25,7 @@ class InvitationController extends Controller
             ]);
         }
 
+        // Redireciona para o registo já com email/projeto preenchidos
         return redirect()->route('register', [
             'email'          => $email,
             'invite_project' => $projectId,
