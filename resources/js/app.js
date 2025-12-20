@@ -23,166 +23,151 @@ console.log('VITE LOADED');
 
 // axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-// function safeInit(name, fn) {
-//     try {
-//         fn();
-//         console.log(`${name} initialized`);
-//     } catch (err) {
-//         console.error(`${name} failed`, err);
-//     }
-// }
+const safeInit = (name, fn) => {
+    try {
+        fn();
+        // console.log(`${name} initialized`);
+    } catch (err) {
+        console.error(`${name} failed`, err);
+    }
+};
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
 
     //Models
-    // Generic modals for project creation, any modal using the default IDs
-    setupModal({
-        modalId: 'create-modal',
-        openSelector: '[data-open-modal="create-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
+    safeInit('modal:create-project', () =>
+        setupModal({
+            modalId: 'create-modal',
+            openSelector: '[data-open-modal="create-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
 
-    // admin modal
-    setupModal({
-        modalId: 'admin_user_modal',
-        openSelector: '[data-open-modal="admin-user-modal"]',
-        closeSelector: '[data-close-modal]',
-        focusSelector: '[data-focus]',
-        lockScroll: true
-    });
+    safeInit('modal:admin-user', () =>
+        setupModal({
+            modalId: 'admin_user_modal',
+            openSelector: '[data-open-modal="admin-user-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: '[data-focus]',
+            lockScroll: true
+        })
+    );
 
-    setupModal({
-        modalId: 'admin_suspend_modal',
-        openSelector: '[data-open-modal="admin-suspend-modal"]',
-        closeSelector: '[data-close-modal]',
-        focusSelector: '#suspendReasonInput',
-        lockScroll: true
-    });
+    safeInit('modal:admin-suspend', () =>
+        setupModal({
+            modalId: 'admin_suspend_modal',
+            openSelector: '[data-open-modal="admin-suspend-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: '#suspendReasonInput',
+            lockScroll: true
+        })
+    );
 
-    //model for task creation
-    setupModal({
-        modalId: 'task-modal',
-        openSelector: '[data-open-modal="task-modal"]',
-        closeSelector: '[data-close-modal]',
-        focusSelector: '[data-focus]',
-        lockScroll: true
-    });
+    safeInit('modal:task', () =>
+        setupModal({
+            modalId: 'task-modal',
+            openSelector: '[data-open-modal="task-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: '[data-focus]',
+            lockScroll: true
+        })
+    );
 
-    setupModal({
-        modalId: 'task-edit-modal',
-        openSelector: '[data-open-modal="task-edit-modal"]',
-        closeSelector: '[data-close-modal]',
-        focusSelector: '[name="name"]',
-        lockScroll: true
-    });
+    safeInit('modal:task-edit', () =>   
+        setupModal({
+            modalId: 'task-edit-modal',
+            openSelector: '[data-open-modal="task-edit-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: '[name="name"]',
+            lockScroll: true
+        })
+    );
 
-    //model for profile edit
-    setupModal({
-        modalId: "profile-modal",
-        openSelector: '[data-open-modal="profile-modal"]',
-        closeSelector: "[data-close-modal]",
-        focusSelector: "#profile-username",
-    });
 
-    //models for members page
-    //add member
-    setupModal({
-        modalId: 'add-member-modal',
-        openSelector: '[data-open-modal="add-member-modal"]',
-        closeSelector: '[data-close-modal]',
-        focusSelector: '#addMemberEmailInput'
-    });
-    //remove member
-    setupModal({
-        modalId: 'remove-member-modal',
-        openSelector: '[data-open-modal="remove-member-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
+    safeInit('modal:profile', () =>
+        setupModal({
+            modalId: 'profile-modal',
+            openSelector: '[data-open-modal="profile-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: '#profile-username',
+        })
+    );
 
-    setupModal({
-        modalId: 'make-coordinator-modal',
-        openSelector: '[data-open-modal="make-coordinator-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
+    safeInit('modal:forum-topic', () =>
+        setupModal({
+            modalId: 'forum-topic-modal',
+            openSelector: '[data-open-modal="forum-topic-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: 'input[name="title"]'
+        })
+    );
 
-    //adding members logic
-    addMembersProject({
-        modalId: "create-modal",
-        inputId: "memberEmailInput",
-        listId: "memberList",
-        hiddenId: "members",
-        addBtnId: "addMemberBtn"
-    });
+    safeInit('modal:add-member', () =>
+        setupModal({
+            modalId: 'add-member-modal',
+            openSelector: '[data-open-modal="add-member-modal"]',
+            closeSelector: '[data-close-modal]',
+            focusSelector: '#addMemberEmailInput'
+        })
+    );
 
-    // Add members after project is created
-    addMembersProject({
-        modalId: "add-member-modal",
-        inputId: "addMemberEmailInput",
-        listId: "addMemberList",
-        hiddenId: "addMembersHidden",
-        addBtnId: "addMemberToListBtn"
-    });
+    safeInit('modal:remove-member', () =>
+        setupModal({
+            modalId: 'remove-member-modal',
+            openSelector: '[data-open-modal="remove-member-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
+
+    safeInit('modal:make-coordinator', () =>
+        setupModal({
+            modalId: 'make-coordinator-modal',
+            openSelector: '[data-open-modal="make-coordinator-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
+
+    safeInit('modal:delete-task', () =>
+        setupModal({
+            modalId: 'delete-task-modal',
+            openSelector: '[data-open-modal="delete-task-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
+
+    safeInit('modal:profile-delete', () =>
+        setupModal({
+            modalId: 'profile_delete_confirmation',
+            openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
+            closeSelector: '[data-close-modal]',
+            lockScroll: true
+        })
+    );
     
-    //delete task modal
-    setupModal({
-        modalId: 'delete-task-modal',
-        openSelector: '[data-open-modal="delete-task-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
-
-    setupModal({
-        modalId:'profile_delete_confirmation',
-        openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
-        closeSelector: "[data-close-modal]",
-        lockScroll:true
-    });
-    
-    setupModal({
-        modalId: 'admin_new_account_modal',
-        openSelector: '[data-open-modal="addNewAccount"]',
-        closeSelector: '[data-close-modal]'
-    });
-
-    // Flash toast available globally for other modules
-    setupFlashToast();
-
-    //change status automatically
-    setupTaskStatusUpdater();
-    //editing users
-    setupUsersPage();
-    
-    setupDashboardSearch();
-
-    //logic for modal
-    setupProfileModal();
-
-    //these need to come first than
-    setupProjectSearch();
-    setupFavoriteToggle();
-    //this
-    setupMemberManagement();
-    setupMemberSearch();
-    
-    setupRemoveMemberPopup();
-    setupContextualHelp();
-    setupAdminActions();
-    setupTaskComments();
-    setupTaskDependencies();
+    safeInit('modal:admin-new-account', () =>
+        setupModal({
+            modalId: 'admin_new_account_modal',
+            openSelector: '[data-open-modal="addNewAccount"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
 
 
 
-    // safeInit('Profile modal', setupProfileModal);
-    // safeInit('Dashboard search', setupDashboardSearch);
-    // safeInit('Users page', setupUsersPage);
-    // safeInit('Task status updater', setupTaskStatusUpdater);
-    // safeInit('Project search', setupProjectSearch);
-    // safeInit('Favorite toggle', setupFavoriteToggle);
-    // safeInit('Member management', setupMemberManagement);
-    // safeInit('Remove member popup', setupRemoveMemberPopup);
-    // safeInit('Realtime notifications', setupRealtimeNotifications);
-    // safeInit('Flash toast', setupFlashToast);
-    // safeInit('Calendar', setupCalendar);
-
-
+    safeInit('flash-toast', setupFlashToast);
+    safeInit('tasks-status', setupTaskStatusUpdater);
+    safeInit('task-comments', setupTaskComments);
+    safeInit('task-dependencies', setupTaskDependencies);
+    safeInit('users-page', setupUsersPage);
+    safeInit('dashboard-search', setupDashboardSearch);
+    safeInit('profile-modal-logic', setupProfileModal);
+    safeInit('project-search', setupProjectSearch);
+    safeInit('favorite-toggle', setupFavoriteToggle);
+    safeInit('member-management', setupMemberManagement);
+    safeInit('remove-member-popup', setupRemoveMemberPopup);
+    safeInit('contextual-help', setupContextualHelp);
+    safeInit('admin-actions', setupAdminActions);
+    safeInit('member-search', setupMemberSearch);
+    safeInit('calendar', setupCalendar);
 });

@@ -6,6 +6,12 @@
         </a>
 
         <div class="flex gap-2">
+            <a
+                href="{{ route('projects.forum', $project) }}"
+                class="rounded-2xl border border-atlas-200 px-4 py-2 text-sm font-semibold text-atlas-600 hover:bg-atlas-50"
+            >
+                Fórum
+            </a>
         @if ($userRole === 'coordinator')
                     <a
                         href="{{ route('projects.settings', $project) }}"

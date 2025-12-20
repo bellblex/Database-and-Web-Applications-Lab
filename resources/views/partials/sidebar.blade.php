@@ -5,7 +5,9 @@
         || request()->routeIs('tasks.index')
         || request()->routeIs('tasks.show')
         || request()->routeIs('projects.members')
-        || request()->routeIs('projects.settings');
+        || request()->routeIs('projects.settings')
+        || request()->routeIs('projects.forum')
+        || request()->routeIs('projects.forum.topic');
 
     // Get current project id safely
     $currentProjectId = $project->project_id
@@ -67,6 +69,16 @@
                 <a href="#"
                    class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100">
                     Analytics
+                </a>
+
+                {{-- Forum --}}
+                <a href="{{ route('projects.forum', $currentProjectId) }}"
+                   class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                          {{ request()->routeIs('projects.forum') || request()->routeIs('projects.forum.topic') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                    @if (request()->routeIs('projects.forum') || request()->routeIs('projects.forum.topic'))
+                        <span class="h-2 w-2 rounded-full bg-atlas-500"></span>
+                    @endif
+                    Fórum
                 </a>
 
                 {{-- Back to Projects --}}

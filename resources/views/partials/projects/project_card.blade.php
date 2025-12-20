@@ -66,6 +66,11 @@
     </a>
 
     <div class="flex items-center justify-end gap-2 px-6 pb-4">
+        <a href="{{ route('projects.forum', $project['id']) }}"
+           class="inline-flex items-center gap-2 rounded-xl border border-atlas-200 px-3 py-2 text-xs font-semibold text-atlas-600 hover:bg-atlas-50">
+            <i class="bi bi-chat-left-text"></i>
+            Fórum
+        </a>
         @if (!$isArchived && $isCoordinator)
             <form method="POST"
                   action="{{ route('projects.archive', $project['id']) }}">

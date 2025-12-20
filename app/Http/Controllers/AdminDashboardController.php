@@ -115,6 +115,8 @@ class AdminDashboardController extends Controller
 
 
 
+
+
     // Update user fields + admin role
     public function update(Request $request)
     {
@@ -143,8 +145,10 @@ class AdminDashboardController extends Controller
     public function block(Request $request, User $user)
     {
         $admin = $this->user();
+        // Only admins can block accounts
         abort_unless($admin->isAdmin(), 403);
 
+        // Avoid duplicate block entries for the same user
         if ($user->isBlocked()) {
             return response()->json([
                 'success' => false,
@@ -152,10 +156,12 @@ class AdminDashboardController extends Controller
             ], 400);
         }
 
+        // Reason is mandatory and short
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:250'],
         ]);
 
+        // Persist block record with timestamps and actor
         $block = BlockUser::create([
             'reason'       => $validated['reason'],
             'blocked_at'   => now(),
@@ -176,8 +182,10 @@ class AdminDashboardController extends Controller
     public function unblock(User $user)
     {
         $admin = $this->user();
+        // Only admins can unblock accounts
         abort_unless($admin->isAdmin(), 403);
 
+        // Fetch latest block; if none, nothing to do
         $block = $user->latestBlock()->first();
         if (!$block) {
             return response()->json([
@@ -186,6 +194,7 @@ class AdminDashboardController extends Controller
             ], 400);
         }
 
+        // Removing the block entry reactivates the account
         $block->delete();
 
         return response()->json([

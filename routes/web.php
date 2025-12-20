@@ -8,16 +8,14 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 
 use App\Http\Controllers\TaskController;
-use App\Http\Controllers\TaskCommentController;
-use App\Http\Controllers\TaskDependencyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AdminProjectController;
+use App\Http\Controllers\ForumController;
 
 use App\Http\Controllers\Auth\LoginController;
-use App\Http\Controllers\GoogleController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Auth\LogoutController;
 
@@ -64,7 +62,6 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
     ->name('invites.accept')
     ->middleware('signed');
 
-
 // ---------------------------------------------
 // Authenticated
 // ---------------------------------------------
@@ -90,6 +87,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/projects/{project}/forum', [ForumController::class, 'index'])->name('projects.forum');
+    Route::post('/projects/{project}/forum', [ForumController::class, 'store'])->name('projects.forum.store');
+    Route::get('/projects/{project}/forum/{topic}', [ForumController::class, 'show'])->name('projects.forum.topic');
+    Route::post('/projects/{project}/forum/{topic}/reply', [ForumController::class, 'reply'])->name('projects.forum.reply');
+    Route::post('/projects/{project}/forum/{topic}/like', [ForumController::class, 'like'])->name('projects.forum.like');
     Route::post('/projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive'])->name('projects.unarchive');
     Route::get('/i/a', [ProjectController::class, 'acceptInvite'])
@@ -136,14 +138,6 @@ Route::middleware('auth')->group(function () {
     Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
 
-    Route::get('/tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
-    Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
-    Route::delete('/tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
-
-    Route::get('/tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->name('tasks.dependencies.index');
-    Route::post('/tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->name('tasks.dependencies.store');
-    Route::delete('/tasks/{task}/dependencies/{dependency}', [TaskDependencyController::class, 'destroy'])->name('tasks.dependencies.destroy');
-
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
@@ -162,4 +156,17 @@ Route::middleware('auth')->group(function () {
         ->name('notifications.read');
     Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
         ->name('notifications.delete');
+
+    //calendar
+    Route::get('/calendar', [CalendarController::class, 'calendar'])
+    ->middleware('auth')
+    ->name('calendar');
+
+    Route::get('/calendar/events', [CalendarController::class, 'events'])
+    ->name('calendar.events');
+
+});
+
+Route::fallback(function () {
+    return response()->view('errors.404', [], 404);
 });

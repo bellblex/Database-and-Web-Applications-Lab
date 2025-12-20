@@ -72,10 +72,6 @@
         <button type="submit" class="w-full rounded-full bg-gradient-to-r from-indigo-600 to-rose-500 px-6 py-3 text-base font-semibold text-white transition hover:from-indigo-500 hover:to-rose-400">
             Entrar no Atlas
         </button>
-                <a href="{{ route('google-auth') }}" 
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-gray-300 bg-white text-sm font-medium hover:bg-gray-50">
-            <span>Entrar com o Google</span>
-        </a><!--Meter a logo-->
         @if (session('status'))
             <p class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">
                 {{ session('status') }}
