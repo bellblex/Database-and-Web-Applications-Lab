@@ -207,4 +207,10 @@ class Project extends BaseModel
         return $this->users()->wherePivot('user_role','coordinator')->first()->user_id;
     }
 
+
+    public function isSuspended(): bool
+    {
+        return (bool) $this->is_archived;
+    }
+
 }

@@ -63,6 +63,8 @@ class ProjectController extends Controller
             'date'        => $p->formatted_date,
             'members'     => $p->members,
             'is_favorite' => $p->users->first()?->pivot?->is_favorite ?? false,
+            'is_coordinator' => $p->isCoordinatorFor($this->userId()),
+
         ]);
 
         if ($request->ajax()) {
@@ -74,6 +76,7 @@ class ProjectController extends Controller
         return view('pages.projects_list', [
             'user'     => $user,
             'projects' => $projects,
+            'archivedView' => false,
             'filters'  => [
                 'sort'   => $sort,
                 'search' => $search,

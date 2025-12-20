@@ -1,8 +1,8 @@
 import './bootstrap';
-// import axios from 'axios';
-// import './echo'; 
-// import { setupRealtimeNotifications } from './notifications.js';
-import { setupFlashToast } from './flash_toast.js';
+import axios from 'axios';
+import './echo'; 
+import { setupRealtimeNotifications } from './notifications.js';
+import { setupFlashToast } from './flash_toast';
 
 import { setupModal } from './modal.js';
 import { setupProjectTags } from './tag.js';
@@ -18,31 +18,29 @@ import { setupCalendar } from './calendar';
 import { setupContextualHelp } from './contextual_help.js';
 import { setupAdminActions } from './admin_actions.js';
 
-
-
 console.log('VITE LOADED');
 
-// axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-// function safeInit(name, fn) {
-//     try {
-//         fn();
-//         console.log(`${name} initialized`);
-//     } catch (err) {
-//         console.error(`${name} failed`, err);
-//     }
-// }
+function safeInit(name, fn) {
+    try {
+        fn();
+        console.log(`${name} initialized`);
+    } catch (err) {
+        console.error(`${name} failed`, err);
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
-
-    //Models
-    // Generic modals for project creation, any modal using the default IDs
-    setupModal({
-        modalId: 'create-modal',
-        openSelector: '[data-open-modal="create-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
+    // Models
+    safeInit('Create modal', () =>
+        setupModal({
+            modalId: 'create-modal',
+            openSelector: '[data-open-modal="create-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
 
     // admin modal
     safeInit('Admin modal', () =>
@@ -78,13 +76,15 @@ document.addEventListener('DOMContentLoaded', () => {
     );
 
 
-    //model for profile edit
-    setupModal({
-        modalId: "profile-modal",
-        openSelector: '[data-open-modal="profile-modal"]',
-        closeSelector: "[data-close-modal]",
-        focusSelector: "#profile-username",
-    });
+    // model for profile edit
+    safeInit('Profile modal', () =>
+        setupModal({
+            modalId: "profile-modal",
+            openSelector: '[data-open-modal="profile-modal"]',
+            closeSelector: "[data-close-modal]",
+            focusSelector: "#profile-username",
+        })
+    );
 
     // models for members page
     // add member
@@ -106,75 +106,69 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     );
 
-    setupModal({
-        modalId: 'make-coordinator-modal',
-        openSelector: '[data-open-modal="make-coordinator-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
+    // remove member
+    safeInit('Remove member modal', () =>
+        setupModal({
+            modalId: 'remove-member-modal',
+            openSelector: '[data-open-modal="remove-member-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
 
-    //adding members logic
-    addMembersProject({
-        modalId: "create-modal",
-        inputId: "memberEmailInput",
-        listId: "memberList",
-        hiddenId: "members",
-        addBtnId: "addMemberBtn"
-    });
+    safeInit('Make coordinator modal', () =>
+        setupModal({
+            modalId: 'make-coordinator-modal',
+            openSelector: '[data-open-modal="make-coordinator-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
+
+    // adding members logic
+    safeInit('Add members (create modal)', () =>
+        addMembersProject({
+            modalId: "create-modal",
+            inputId: "memberEmailInput",
+            listId: "memberList",
+            hiddenId: "members",
+            addBtnId: "addMemberBtn"
+        })
+    );
 
     // Add members after project is created
-    addMembersProject({
-        modalId: "add-member-modal",
-        inputId: "addMemberEmailInput",
-        listId: "addMemberList",
-        hiddenId: "addMembersHidden",
-        addBtnId: "addMemberToListBtn"
-    });
-    
-    //delete task modal
-    setupModal({
-        modalId: 'delete-task-modal',
-        openSelector: '[data-open-modal="delete-task-modal"]',
-        closeSelector: '[data-close-modal]'
-    });
+    safeInit('Add members (add-member modal)', () =>
+        addMembersProject({
+            modalId: "add-member-modal",
+            inputId: "addMemberEmailInput",
+            listId: "addMemberList",
+            hiddenId: "addMembersHidden",
+            addBtnId: "addMemberToListBtn"
+        })
+    );
 
+    // delete task modal
+    safeInit('Delete task modal', () =>
+        setupModal({
+            modalId: 'delete-task-modal',
+            openSelector: '[data-open-modal="delete-task-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
+
+    safeInit('Delete User', () =>
     setupModal({
         modalId:'profile_delete_confirmation',
         openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
         closeSelector: "[data-close-modal]",
         lockScroll:true
-    });
-    
-    setupModal({
+    })
+    );
+    safeInit('Admin New Account Modal', () =>
+        setupModal({
         modalId: 'admin_new_account_modal',
         openSelector: '[data-open-modal="addNewAccount"]',
         closeSelector: '[data-close-modal]'
-    });
-
-    // Flash toast available globally for other modules
-    setupFlashToast();
-
-    //change status automatically
-    setupTaskStatusUpdater();
-    //editing users
-    setupUsersPage();
-    
-    setupDashboardSearch();
-
-    //logic for modal
-    setupProfileModal();
-
-    //these need to come first than
-    setupProjectSearch();
-    setupFavoriteToggle();
-    //this
-    setupMemberManagement();
-    setupMemberSearch();
-    
-    setupRemoveMemberPopup();
-    setupContextualHelp();
-    setupAdminActions();
-    setupTaskComments();
-    setupTaskDependencies();
+    })
+    );
 
     safeInit('Profile Member Modal', () =>
     setupModal({
@@ -199,5 +193,13 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Flash toast', setupFlashToast);
     safeInit('Calendar', setupCalendar);
     safeInit('Member Profile View', setupMemberProfileView);
+    setupContextualHelp();
+    setupAdminActions();
+    setupTaskComments();
+    setupTaskDependencies();
+
+
+
+
 
 });
