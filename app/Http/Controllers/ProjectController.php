@@ -23,63 +23,65 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
+
         $this->authorize('viewAny', Project::class);
 
-        
-        $search       = $request->input('search');
-        $statusFilter = $request->input('status', 'all');
-        $sort         = $request->input('sort', 'recent');
-        
+        $sort   = $request->input('sort', 'newest');
+        $search = $request->input('search', '');
+
         $projectsQuery = Project::query()
             ->forUser($userId)
             ->withTaskStats()
             ->withMemberCount()
-            ->withUserPivotFor($userId);  
+            ->withUserPivotFor($userId);
 
-        // === SEARCH ===
-        if ($search) {
-            $projectsQuery->where(function ($q) use ($search) {
-                $q->where('name', 'ILIKE', "%$search%")
-                  ->orWhere('description', 'ILIKE', "%$search%");
-            });
+        if ($sort === 'favorites') {
+            $projectsQuery
+                ->leftJoin('related_to as rt', function ($join) use ($userId) {
+                    $join->on('rt.project_id', '=', 'project.project_id')
+                        ->where('rt.user_id', $userId);
+                })
+                ->orderByRaw('COALESCE(rt.is_favorite, false) DESC')
+                ->orderBy('project.created_at', 'desc')
+                ->orderBy('project.project_id', 'desc')
+                ->select('project.*');
+        } elseif ($sort === 'oldest') {
+            $projectsQuery
+                ->orderBy('project.created_at', 'asc')
+                ->orderBy('project.project_id', 'asc');
+        } else {
+            $projectsQuery
+                ->orderBy('project.created_at', 'desc')
+                ->orderBy('project.project_id', 'desc');
         }
 
-        // === SORTING ===
-        $sortMap = [
-            'recent'   => ['created_at', 'desc'],
-            'oldest'   => ['created_at', 'asc'],
-            'progress' => ['completed_tasks', 'desc'],
-        ];
-
-        [$column, $direction] = $sortMap[$sort];
-        $projectsQuery->orderBy($column, $direction);
-
-        $projects = $projectsQuery->get()->map(fn($p) => [
-            'id'             => $p->project_id,
-            'name'           => $p->name,
-            'description'    => $p->description,
-            'progress'       => $p->progress,
-            'status'         => $p->status_label,
-            'date'           => $p->formatted_date,
-            'members'        => $p->members,
-            'is_coordinator' => $p->isCoordinatorFor($userId),
-            'is_favorite'    => $p->users->first()?->pivot?->is_favorite ?? false,
-
+        $projects = $projectsQuery->get()->map(fn ($p) => [
+            'id'          => $p->project_id,
+            'name'        => $p->name,
+            'description' => $p->description,
+            'progress'    => $p->progress,
+            'date'        => $p->formatted_date,
+            'members'     => $p->members,
+            'is_favorite' => $p->users->first()?->pivot?->is_favorite ?? false,
         ]);
 
-        // === STATUS FILTER ===
-        if ($statusFilter !== 'all') {
-            $projects = $projects->filter(fn($p) =>
-                strtolower($p['status']) === strtolower($statusFilter)
-            );
+        if ($request->ajax()) {
+            return $projects->map(fn ($project) =>
+                view('partials.projects.project_card', ['project' => $project])->render()
+            )->implode('');
         }
 
         return view('pages.projects_list', [
             'user'     => $user,
             'projects' => $projects,
-            'filters'  => compact('search', 'statusFilter', 'sort'),
+            'filters'  => [
+                'sort'   => $sort,
+                'search' => $search,
+            ],
         ]);
     }
+
+
 
     // ============================================================
     // INDIVIDUAL PROJECT PAGE
@@ -404,7 +406,7 @@ class ProjectController extends Controller
             'is_favorite' => !$current
         ]);
     }
-    
+
     public function workload(Project $project){
             $this->ensureProjectMembership($project);
             $project->load('users', 'tasks');

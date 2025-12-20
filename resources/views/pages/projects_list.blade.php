@@ -22,39 +22,19 @@
 
                     {{-- Create --}}
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                        <input
+                            type="text"
+                            name="search"
+                            data-project-search
+                            placeholder="Pesquisar projetos..."
+                            class="w-full rounded-2xl border px-4 py-2 sm:w-72"
+                        />
 
-                        <form id="project-filter-form" method="GET"
-                              class="flex w-full flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
-                              
-
-                            <input type="hidden" name="status" value="{{ $filters['statusFilter'] }}" data-status-field>
-
-                            <input
-                                type="text"
-                                name="search"
-                                value="{{ $filters['search'] }}"
-                                placeholder="Pesquisar projetos..."
-                                data-project-search
-                                class="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-atlas-500 sm:w-72"
-                            >
-                    {{-- commenter because not implemented yet
-
-                            <div class="flex gap-2 text-sm">
-                                <select name="sort"
-                                        class="h-12 rounded-2xl border border-slate-200 bg-white px-4 text-slate-700 focus:outline-none focus:ring-2 focus:ring-atlas-500">
-                                    <option value="recent" @selected($filters['sort'] === 'recent')>Mais recente</option>
-                                    <option value="oldest" @selected($filters['sort'] === 'oldest')>Mais antigos</option>
-                                    <option value="progress" @selected($filters['sort'] === 'progress')>Maior progresso</option>
-                                </select>
-
-                                <button type="submit"
-                                        class="h-12 rounded-2xl bg-slate-900 px-4 text-white">
-                                    Filtrar
-                                </button>
-                            </div>
-                             --}}
-
-                        </form>
+                        <select name="sort" class="h-12 rounded-2xl border px-4">
+                            <option value="newest">Mais recentes</option>
+                            <option value="oldest">Mais antigos</option>
+                            <option value="favorites">Favoritos</option>
+                        </select>
                           <button
                             type="button"
                             data-open-modal="create-modal"
