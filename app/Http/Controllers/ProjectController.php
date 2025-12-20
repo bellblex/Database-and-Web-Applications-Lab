@@ -11,7 +11,6 @@ use App\Mail\ProjectInvitationMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\DB;
 use App\Events\NotificationEvent;
-use App\Models\Notification;
 use App\Policies\ProjectPolicy;
 
 use App\Http\Controllers\Mail\MailModel;
