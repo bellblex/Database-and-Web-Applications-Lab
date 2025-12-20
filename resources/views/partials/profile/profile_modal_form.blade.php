@@ -59,7 +59,7 @@
                data-remove-profile-picture-input>
 
         <p class="mt-2 text-xs text-slate-500">
-            Formatos permitidos: JPG, PNG, SVG ou WebP até 2MB.
+            Formatos permitidos: JPG, PNG, GIF, SVG ou WebP até 2MB.
         </p>
 
         @error('profile_pic')
