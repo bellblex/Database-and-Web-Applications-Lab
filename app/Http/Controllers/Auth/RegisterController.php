@@ -46,13 +46,16 @@ class RegisterController extends Controller
             'password' => 'required|min:8|confirmed'
         ]);
 
-        // Create the new user.
-        $user=User::create([
-            'username' => $request->username,
-            'email' => $request->email,
-            'password' => Hash::make($request->password)
-        ]);
-        $user->makeRegularUser();
+        // Create the new user with regular profile in a transaction.
+        $user = \DB::transaction(function () use ($request) {
+            $u = User::create([
+                'username' => $request->username,
+                'email' => $request->email,
+                'password' => Hash::make($request->password)
+            ]);
+            RegularUser::create(['user_id' => $u->user_id]);
+            return $u;
+        });
 
         // Attempt login for the newly registered user.
         $credentials = $request->only('email', 'password');

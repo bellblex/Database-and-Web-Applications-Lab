@@ -64,13 +64,6 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
     ->name('invites.accept')
     ->middleware('signed');
 
-// ---------------------------------------------
-// Google
-// ---------------------------------------------
-Route::controller(GoogleController::class)->group(function () {
-    Route::get('auth/google', 'redirect')->name('google-auth');
-    Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
-});
 
 // ---------------------------------------------
 // Authenticated
@@ -99,6 +92,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
     Route::post('/projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive'])->name('projects.unarchive');
+    Route::get('/i/a', [ProjectController::class, 'acceptInvite'])
+        ->middleware('signed')
+        ->name('projects.invites.accept');
+    Route::get('/i/r', [ProjectController::class, 'rejectInvite'])
+        ->middleware('signed')
+        ->name('projects.invites.reject');
 
 
 
@@ -159,17 +158,8 @@ Route::middleware('auth')->group(function () {
     //notifications
     Route::get('/notifications', [NotificationController::class, 'index'])
         ->name('notifications');
-
-    //calendar
-    Route::get('/calendar', [CalendarController::class, 'calendar'])
-    ->middleware('auth')
-    ->name('calendar');
-
-    Route::get('/calendar/events', [CalendarController::class, 'events'])
-    ->name('calendar.events');
-
-});
-
-Route::fallback(function () {
-    return response()->view('errors.404', [], 404);
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
+        ->name('notifications.delete');
 });
