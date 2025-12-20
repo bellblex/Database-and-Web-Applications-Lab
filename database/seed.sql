@@ -104,14 +104,19 @@ CREATE TABLE task_group (
     description varchar(256),
     label varchar(80),
     project_id INT NOT NULL,
-    FOREIGN KEY (project_id) REFERENCES project(project_id)
+    created_by INT NOT NULL,
+    FOREIGN KEY (project_id) REFERENCES project(project_id),
+    FOREIGN KEY (created_by) REFERENCES users(user_id)
 );
 
 CREATE TABLE task_list (
     task_list_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name varchar(80) NOT NULL,
     description varchar(256),
-    task_group_id INT ,FOREIGN KEY (task_group_id) REFERENCES task_group(task_group_id)
+    task_group_id INT ,
+    created_by INT NOT NULL,
+    FOREIGN KEY (task_group_id) REFERENCES task_group(task_group_id),
+    FOREIGN KEY (created_by) REFERENCES users(user_id)
 );
 
 CREATE TABLE task_notification (
@@ -934,14 +939,14 @@ INSERT INTO project (name, description, is_archived, created_at) VALUES
   ('Apollo', 'Mobile companion app',         FALSE, CURRENT_DATE);
 
 
-INSERT INTO task_group (name, description, label, project_id) VALUES
-  ('Estrutura Orion', 'Grupo por omissão do projeto Orion', 'general', 1),
-  ('Estrutura Apollo', 'Grupo por omissão do projeto Apollo', 'general', 2);
+INSERT INTO task_group (name, description, label, project_id, created_by) VALUES
+  ('Estrutura Orion', 'Grupo por omissão do projeto Orion', 'general', 1, 2),
+  ('Estrutura Apollo', 'Grupo por omissão do projeto Apollo', 'general', 2, 4);
 
-INSERT INTO task_list (name, description, task_group_id) VALUES
-  ('Backlog', 'Itens por fazer', 1),
-  ('Sprint',  'Em curso',        1),
-  ('Mobile Backlog', 'Tarefas mobile', 2);
+INSERT INTO task_list (name, description, task_group_id, created_by) VALUES
+  ('Backlog', 'Itens por fazer', 1, 2),
+  ('Sprint',  'Em curso',        1, 2),
+  ('Mobile Backlog', 'Tarefas mobile', 2, 4);
 
 
 INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES

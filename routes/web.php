@@ -150,6 +150,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects/{project}/task-lists', [TaskListController::class, 'storeList'])->name('projects.task-lists.store');
     Route::post('/projects/{project}/task-lists/{taskList}/assign', [TaskListController::class, 'assign'])->name('projects.task-lists.assign');
     Route::post('/projects/{project}/tasks/{task}/task-list', [TaskListController::class, 'assignFromCard'])->name('projects.task-lists.assign-card');
+    Route::delete('/projects/{project}/task-groups/{taskGroup}', [TaskListController::class, 'destroyGroup'])->name('projects.task-groups.destroy');
+    Route::delete('/projects/{project}/task-lists/{taskList}', [TaskListController::class, 'destroyList'])->name('projects.task-lists.destroy');
 
 
     // Profile

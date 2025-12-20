@@ -15,6 +15,7 @@ class TaskGroup extends BaseModel
         'description',
         'label',
         'project_id',
+        'created_by',
     ];
 
     public function project(): BelongsTo
@@ -26,5 +27,10 @@ class TaskGroup extends BaseModel
     {
         return $this->hasMany(TaskList::class, 'task_group_id', 'task_group_id')
             ->orderBy('name');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by', 'user_id');
     }
 }

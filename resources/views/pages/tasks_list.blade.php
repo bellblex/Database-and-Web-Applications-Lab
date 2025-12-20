@@ -21,11 +21,14 @@
         {{-- ======================================
             TASK GROUPS & LISTS (COORDINATOR)
         ======================================= --}}
-        @if ($isCoordinator)
+        @if ($isCoordinator || $taskGroups->isNotEmpty())
             @include('partials.tasks.task_groups', [
                 'taskGroups'      => $taskGroups,
                 'project'         => $project,
                 'assignableTasks' => $assignableTasks,
+                'user'            => $user,
+                'userRole'        => $userRole,
+                'isCoordinator'   => $isCoordinator,
             ])
         @endif
 

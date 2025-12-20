@@ -53,7 +53,11 @@ class TaskController extends Controller
                 ->map(fn($t) => $t->toArrayForProject($user));
 
         $taskGroups = $project->taskGroups()
-            ->with(['lists.tasks' => fn($q) => $q->with(['responsible', 'assignee'])->orderBy('due_at')])
+            ->with([
+                'creator',
+                'lists.creator',
+                'lists.tasks' => fn($q) => $q->with(['responsible', 'assignee'])->orderBy('due_at')
+            ])
             ->get()
             ->map(function ($group) use ($user) {
                 $group->lists->transform(function ($list) use ($user) {

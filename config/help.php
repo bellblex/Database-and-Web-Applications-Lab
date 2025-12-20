@@ -37,9 +37,7 @@ return [
                     'body' => 'Marca um projeto como favorito para o destacar no painel inicial.',
                 ],
             ],
-            'links' => [
-                ['label' => 'Criar novo projeto', 'route' => 'projects.create'],
-            ],
+            
         ],
         'projects.show' => [
             'title' => 'Detalhes do projeto',

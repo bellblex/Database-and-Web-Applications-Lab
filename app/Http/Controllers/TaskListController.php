@@ -26,6 +26,7 @@ class TaskListController extends Controller
             'description' => $data['description'] ?? null,
             'label'       => $data['label'] ?? null,
             'project_id'  => $project->project_id,
+            'created_by'  => $this->userId(),
         ]);
 
         return back()->with('success', 'Grupo de listas criado com sucesso.');
@@ -50,6 +51,7 @@ class TaskListController extends Controller
             'name'          => $data['name'],
             'description'   => $data['description'] ?? null,
             'task_group_id' => $group->task_group_id,
+            'created_by'    => $this->userId(),
         ]);
 
         return back()->with('success', 'Lista criada com sucesso.');
@@ -96,5 +98,46 @@ class TaskListController extends Controller
         }
 
         return back()->with('success', 'Lista da tarefa atualizada.');
+    }
+
+    public function destroyGroup(Project $project, TaskGroup $taskGroup)
+    {
+        $this->ensureProjectMembership($project);
+        abort_unless($taskGroup->project_id === $project->project_id, 404);
+
+        $userId = $this->userId();
+        $role = $project->roleOf($userId);
+        if ($role !== 'coordinator' && $taskGroup->created_by !== $userId) {
+            abort(403);
+        }
+
+        $taskGroup->load('lists.tasks');
+
+        foreach ($taskGroup->lists as $list) {
+            $list->tasks()->update(['task_list_id' => null]);
+            $list->delete();
+        }
+
+        $taskGroup->delete();
+
+        return back()->with('success', 'Grupo removido com sucesso.');
+    }
+
+    public function destroyList(Project $project, TaskList $taskList)
+    {
+        $this->ensureProjectMembership($project);
+        $taskList->load('group');
+        abort_unless($taskList->group?->project_id === $project->project_id, 404);
+
+        $userId = $this->userId();
+        $role = $project->roleOf($userId);
+        if ($role !== 'coordinator' && $taskList->created_by !== $userId) {
+            abort(403);
+        }
+
+        $taskList->tasks()->update(['task_list_id' => null]);
+        $taskList->delete();
+
+        return back()->with('success', 'Lista removida com sucesso.');
     }
 }
