@@ -102,7 +102,9 @@ CREATE TABLE task_group (
     task_group_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
     name varchar(80) NOT NULL,
     description varchar(256),
-    label varchar(80)
+    label varchar(80),
+    project_id INT NOT NULL,
+    FOREIGN KEY (project_id) REFERENCES project(project_id)
 );
 
 CREATE TABLE task_list (
@@ -932,12 +934,14 @@ INSERT INTO project (name, description, is_archived, created_at) VALUES
   ('Apollo', 'Mobile companion app',         FALSE, CURRENT_DATE);
 
 
-INSERT INTO task_group (name, description, label) VALUES
-  ('General', 'Grupo por omissão', 'general');
+INSERT INTO task_group (name, description, label, project_id) VALUES
+  ('Estrutura Orion', 'Grupo por omissão do projeto Orion', 'general', 1),
+  ('Estrutura Apollo', 'Grupo por omissão do projeto Apollo', 'general', 2);
 
 INSERT INTO task_list (name, description, task_group_id) VALUES
   ('Backlog', 'Itens por fazer', 1),
-  ('Sprint',  'Em curso',        1);
+  ('Sprint',  'Em curso',        1),
+  ('Mobile Backlog', 'Tarefas mobile', 2);
 
 
 INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES
@@ -962,9 +966,9 @@ VALUES
   ('Implement login',   'OAuth2 com PKCE',         'Untouched',  'Urgent', 'High',   0,
     CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 1, 1, 2, 3),
   ('React shell',       'Navegação e layout',      'InProgress', 'Medium', 'Medium', 0,
-    CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 2, 3, 4),
+    CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 3, 3, 4),
   ('CI pipeline',       'Tests & coverage',        'Done',       'Low',    'Low',    0,
-    CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 1, 3, 4);
+    CURRENT_DATE, CURRENT_DATE, CURRENT_DATE, 2, 3, 3, 4);
 
 INSERT INTO tag (name,project_id) VALUES ('backend',1), ('frontend',1), ('mobile',2), ('urgent',2);
 INSERT INTO has_tags (tag_id,task_id) VALUES (1,1), (2,2);

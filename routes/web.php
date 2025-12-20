@@ -8,12 +8,15 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProjectController;
 
 use App\Http\Controllers\TaskController;
+use App\Http\Controllers\TaskDependencyController;
+use App\Http\Controllers\TaskCommentController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AdminProjectController;
 use App\Http\Controllers\ForumController;
+use App\Http\Controllers\TaskListController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -137,6 +140,16 @@ Route::middleware('auth')->group(function () {
     
     Route::patch('/tasks/{task}', [TaskController::class, 'update'])->name('tasks.update');
     Route::delete('/tasks/{task}', [TaskController::class, 'destroy'])->name('tasks.destroy');
+    Route::get('/tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
+    Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
+    Route::delete('/tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
+    Route::get('/tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->name('tasks.dependencies.index');
+    Route::post('/tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->name('tasks.dependencies.store');
+    Route::delete('/tasks/{task}/dependencies/{dependency}', [TaskDependencyController::class, 'destroy'])->name('tasks.dependencies.destroy');
+    Route::post('/projects/{project}/task-groups', [TaskListController::class, 'storeGroup'])->name('projects.task-groups.store');
+    Route::post('/projects/{project}/task-lists', [TaskListController::class, 'storeList'])->name('projects.task-lists.store');
+    Route::post('/projects/{project}/task-lists/{taskList}/assign', [TaskListController::class, 'assign'])->name('projects.task-lists.assign');
+    Route::post('/projects/{project}/tasks/{task}/task-list', [TaskListController::class, 'assignFromCard'])->name('projects.task-lists.assign-card');
 
 
     // Profile

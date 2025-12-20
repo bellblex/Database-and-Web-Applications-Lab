@@ -52,6 +52,36 @@ class TaskController extends Controller
                 ->get()
                 ->map(fn($t) => $t->toArrayForProject($user));
 
+        $taskGroups = $project->taskGroups()
+            ->with(['lists.tasks' => fn($q) => $q->with(['responsible', 'assignee'])->orderBy('due_at')])
+            ->get()
+            ->map(function ($group) use ($user) {
+                $group->lists->transform(function ($list) use ($user) {
+                    $list->tasks_for_display = $list->tasks->map(fn($task) => $task->toArrayForProject($user));
+                    return $list;
+                });
+                return $group;
+            });
+
+        $taskListOptions = $project->taskLists()
+            ->with('group')
+            ->get()
+            ->map(fn($list) => [
+                'id'        => $list->task_list_id,
+                'name'      => $list->name,
+                'group'     => $list->group?->name,
+            ]);
+
+        $assignableTasks = $project->tasks()
+            ->with('taskList')
+            ->orderBy('name')
+            ->get()
+            ->map(fn($task) => [
+                'id'    => $task->task_id,
+                'name'  => $task->name,
+                'list'  => $task->taskList?->name,
+            ]);
+
         $viewData = [
             'user'              => $user,
             'project'           => $project,
@@ -66,6 +96,9 @@ class TaskController extends Controller
             'taskSortOptions'   => $allowedSorts,
             'searchAll'         => $request->search_all,
             'searchMine'        => $request->search_mine,
+            'taskGroups'        => $taskGroups,
+            'taskListOptions'   => $taskListOptions,
+            'assignableTasks'   => $assignableTasks,
         ];
 
         if ($request->ajax() && $request->boolean('only_tasks')) {
