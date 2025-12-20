@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Models;
-use App\Models\Notification;
+
 use App\Events\NotificationEvent;
 use App\Models\Project;
 use App\Models\User;
@@ -42,6 +42,35 @@ class Task extends BaseModel
         return $this->belongsTo(Project::class, 'project_id', 'project_id');
     }
 
+    public function discussionThread()
+    {
+        return $this->hasOne(TaskThread::class, 'task_id', 'task_id');
+    }
+
+    public function taskComments()
+    {
+        return $this->hasManyThrough(
+            TaskComment::class,
+            TaskThread::class,
+            'task_id',
+            'thread_id',
+            'task_id',
+            'thread_id'
+        )->orderBy('commentary.created_at');
+    }
+
+    public function predecessorLinks()
+    {
+        return $this->hasMany(TaskDependency::class, 'successor_task_id', 'task_id')
+            ->with('predecessor');
+    }
+
+    public function successorLinks()
+    {
+        return $this->hasMany(TaskDependency::class, 'predecessor_task_id', 'task_id')
+            ->with('successor');
+    }
+
     public function responsible()
     {
         return $this->belongsTo(User::class, 'task_responsible_id', 'user_id');
@@ -59,6 +88,23 @@ class Task extends BaseModel
     // -------------------------------------------------------------
     // AUTHORIZATION HELPERS
     // -------------------------------------------------------------
+
+    public function ensureDiscussionThread(int $userId): TaskThread
+    {
+        $thread = $this->discussionThread()->first();
+
+        if ($thread) {
+            return $thread;
+        }
+
+        return TaskThread::create([
+            'message_'  => 'Discussão da tarefa ' . $this->name,
+            'likes'     => 0,
+            'created_at'=> now()->toDateString(),
+            'task_id'   => $this->task_id,
+            'user_id'   => $userId,
+        ]);
+    }
 
     public function roleOf($userId)
     {

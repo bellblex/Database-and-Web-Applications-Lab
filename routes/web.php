@@ -10,11 +10,13 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\TaskController;
 use App\Http\Controllers\TagController;
 
+use App\Http\Controllers\TaskCommentController;
+use App\Http\Controllers\TaskDependencyController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SearchController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\InvitationController;
-
+use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\AdminProjectController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\GoogleController;
@@ -24,7 +26,6 @@ use App\Http\Controllers\Auth\ResetPasswordController;
 
 
 use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\AdminProjectController;
 use \App\Http\Controllers\CalendarController;
 
 
@@ -80,6 +81,11 @@ Route::controller(GoogleController::class)->group(function () {
     Route::get('auth/google/call-back', 'callbackGoogle')->name('google-call-back');
 });
 
+Route::get('/invite/accept', [InvitationController::class, 'accept'])
+    ->name('invites.accept')
+    ->middleware('signed');
+
+
 // ---------------------------------------------
 // Authenticated
 // ---------------------------------------------
@@ -87,7 +93,6 @@ Route::middleware('auth')->group(function () {
     //Admin 
     Route::get('/admin/dashboard', [AdminDashboardController::class,'__invoke'])->name('admin.dashboard');
     Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
-    Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
 
     Route::post('/admin/users/update', [AdminDashboardController::class, 'update'])->name('admin.users.update');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
@@ -98,6 +103,14 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::post('/projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
+    Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive'])->name('projects.unarchive');
+    Route::get('/i/a', [ProjectController::class, 'acceptInvite'])
+        ->middleware('signed')
+        ->name('projects.invites.accept');
+    Route::get('/i/r', [ProjectController::class, 'rejectInvite'])
+        ->middleware('signed')
+        ->name('projects.invites.reject');
 
 
 
@@ -146,11 +159,19 @@ Route::post('/projects/{project}/members/invite', [ProjectController::class, 'in
     Route::get('/tags/task', [TagController::class, 'taskTags']);
     Route::post('/tags/task', [TagController::class, 'attachTag']);
     Route::delete('/tags/task/{tag}', [TagController::class, 'detachTag']);
+    Route::get('/tasks/{task}/comments', [TaskCommentController::class, 'index'])->name('tasks.comments.index');
+    Route::post('/tasks/{task}/comments', [TaskCommentController::class, 'store'])->name('tasks.comments.store');
+    Route::delete('/tasks/{task}/comments/{comment}', [TaskCommentController::class, 'destroy'])->name('tasks.comments.destroy');
+
+    Route::get('/tasks/{task}/dependencies', [TaskDependencyController::class, 'index'])->name('tasks.dependencies.index');
+    Route::post('/tasks/{task}/dependencies', [TaskDependencyController::class, 'store'])->name('tasks.dependencies.store');
+    Route::delete('/tasks/{task}/dependencies/{dependency}', [TaskDependencyController::class, 'destroy'])->name('tasks.dependencies.destroy');
+
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::post('/profile',[ProfileController::class,'destroy'])->name('profile.destroy');
+    Route::post('/profile',[ProfileController::class,'destroy'])->name('profile.delete');
 
     //searches
     Route::get('/search', SearchController::class)->name('search');
@@ -181,4 +202,8 @@ Route::post('/projects/{project}/members/invite', [ProjectController::class, 'in
     Route::get('/users/{user}/profile', [ProfileController::class, 'showUserProfile']);
 
 
+    Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])
+        ->name('notifications.read');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])
+        ->name('notifications.delete');
 });

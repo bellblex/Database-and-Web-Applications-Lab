@@ -9,7 +9,10 @@ export function setupUsersPage() {
     const modalCancel = document.getElementById('modalCancel');
     const modalIsAdmin = document.getElementById('modalIsAdmin');
 
-    //if (!searchInput || !modal || tableRows.length === 0 || !modalIsAdmin) return;
+    if (!searchInput || tableRows.length === 0 || !modalIsAdmin || !modalBlockStatus || !modalBlockReason || !modalBlockBtn || !modalUnblockBtn || !modalDeleteBtn) {
+        console.warn('[admin_users] Required DOM elements not found, skipping setup.');
+        return;
+    }
 
     let selectedUserId = null;
 
@@ -56,6 +59,14 @@ export function setupUsersPage() {
         }
     });
 
+    const showToast = (message, type = 'success') => {
+        if (window.showFlashToast) {
+            window.showFlashToast({ message, type });
+        } else {
+            console[type === 'error' ? 'error' : 'log'](message);
+        }
+    };
+
     // ===============================
     // SAVE USER
     // ===============================
@@ -78,10 +89,10 @@ export function setupUsersPage() {
         })
         .then(res => res.json())
         .then(res => {
-            if (!res.success) {
-                alert("Failed to update user.");
-                return;
-            }
+                if (!res.success) {
+                    showToast(res.message || 'Não foi possível atualizar o utilizador.', 'error');
+                    return;
+                }
 
             // Update the table row
             const row = tableRows.find(r => r.dataset.id === selectedUserId);
@@ -106,7 +117,142 @@ export function setupUsersPage() {
             if (window.close_admin_user_modal) {
                 window.close_admin_user_modal();
             }
+            showToast('Utilizador atualizado com sucesso.');
         })
-        .catch(console.error);
+        .catch(error => {
+            console.error(error);
+            showToast('Ocorreu um erro ao atualizar o utilizador.', 'error');
+        });
+    });
+
+    // ===============================
+    // BLOCK USER
+    // ===============================
+    modalBlockBtn.addEventListener('click', () => {
+        if (!selectedUserId) return;
+        const reason = modalBlockReason.value.trim();
+        if (!reason) {
+            alert('Indica a razão do bloqueio.');
+            return;
+        }
+        if (!window.blockUserRouteTemplate) {
+            alert('Rota de bloqueio não definida.');
+            return;
+        }
+
+        fetch(buildRoute(window.blockUserRouteTemplate, selectedUserId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken
+            },
+            body: JSON.stringify({ reason })
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    showToast(res.message || 'Não foi possível bloquear o utilizador.', 'error');
+                    return;
+                }
+                updateBlockUI(true, res.block_reason);
+
+                if (selectedRow) {
+                    selectedRow.dataset.blocked = '1';
+                    selectedRow.dataset.blockReason = res.block_reason || '';
+                    const badge = selectedRow.cells[3]?.querySelector('span');
+                    if (badge) {
+                        badge.textContent = 'Blocked';
+                        badge.className = 'bg-rose-50 text-rose-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
+                    }
+                }
+                showToast('Utilizador bloqueado com sucesso.');
+            })
+            .catch(error => {
+                console.error(error);
+                showToast('Erro inesperado ao bloquear o utilizador.', 'error');
+            });
+    });
+
+    // ===============================
+    // UNBLOCK USER
+    // ===============================
+    modalUnblockBtn.addEventListener('click', () => {
+        if (!selectedUserId) return;
+        if (!window.unblockUserRouteTemplate) {
+            alert('Rota de desbloqueio não definida.');
+            return;
+        }
+
+        fetch(buildRoute(window.unblockUserRouteTemplate, selectedUserId), {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken
+            }
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    showToast(res.message || 'Não foi possível desbloquear o utilizador.', 'error');
+                    return;
+                }
+                updateBlockUI(false, null);
+
+                if (selectedRow) {
+                    selectedRow.dataset.blocked = '0';
+                    selectedRow.dataset.blockReason = '';
+                    const badge = selectedRow.cells[3]?.querySelector('span');
+                    if (badge) {
+                        badge.textContent = 'Active';
+                        badge.className = 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
+                    }
+                }
+                showToast('Utilizador desbloqueado com sucesso.');
+            })
+            .catch(error => {
+                console.error(error);
+                showToast('Erro inesperado ao desbloquear o utilizador.', 'error');
+            });
+    });
+
+    // ===============================
+    // DELETE USER
+    // ===============================
+    modalDeleteBtn.addEventListener('click', () => {
+        if (!selectedUserId) return;
+        if (!window.deleteUserRouteTemplate) {
+            alert('Rota de eliminação não definida.');
+            return;
+        }
+        const proceed = confirm('Tens a certeza que queres eliminar este utilizador?');
+        if (!proceed) return;
+
+        fetch(buildRoute(window.deleteUserRouteTemplate, selectedUserId), {
+            method: 'POST', // some servers block DELETE; use method override
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': window.csrfToken
+            },
+            body: JSON.stringify({ _method: 'DELETE' })
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (!res.success) {
+                    showToast(res.message || 'Não foi possível eliminar o utilizador.', 'error');
+                    return;
+                }
+                if (selectedRow) {
+                    selectedRow.remove();
+                }
+                if (window.close_admin_user_modal) {
+                    window.close_admin_user_modal();
+                }
+                showToast('Conta eliminada com sucesso.');
+            })
+            .catch(error => {
+                console.error(error);
+                showToast('Erro inesperado ao eliminar o utilizador.', 'error');
+            });
     });
 }

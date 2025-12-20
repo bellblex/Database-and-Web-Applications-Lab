@@ -16,7 +16,7 @@
                     <div>
                         <p class="text-sm text-slate-500">Central de projetos</p>
                         <h1 class="text-3xl font-semibold text-slate-900">
-                            Projetos em andamento
+                            {{ $archivedView ? 'Projetos arquivados' : 'Todos os projetos em andamento' }}
                         </h1>
                     </div>
 

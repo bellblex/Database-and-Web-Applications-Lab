@@ -64,6 +64,8 @@ class TaskController extends Controller
             'taskSortField'     => $sortField,
             'taskSortDirection' => $sortDirection,
             'taskSortOptions'   => $allowedSorts,
+            'searchAll'         => $request->search_all,
+            'searchMine'        => $request->search_mine,
         ];
 
         if ($request->ajax() && $request->boolean('only_tasks')) {
@@ -254,21 +256,65 @@ class TaskController extends Controller
     // ============================================================
     // SHOW TASK PAGE
     // ============================================================
-  public function show(Task $task)
+    public function show(Task $task)
     {
         $this->ensureProjectMembership($task->project);
 
         $user = $this->user();
 
-        $task->load(['project', 'responsible', 'assignee']);
-        $task->project->load(['tasks', 'users']);
+        $task->load([
+            'responsible',
+            'assignee',
+            'predecessorLinks.predecessor',
+            'successorLinks.successor',
+            'taskComments.author',
+            'project.tasks',
+            'project.users',
+        ]);
+
+        $role = $task->roleOf($user->user_id);
+
+        $initialComments = $task->taskComments->map(function ($comment) use ($user, $role) {
+            return [
+                'id'         => $comment->comment_id,
+                'message'    => $comment->message_,
+                'author'     => $comment->author?->username ?? 'Utilizador removido',
+                'created_at' => optional($comment->created_at)->format('d/m/Y'),
+                'can_delete' => $comment->user_id === $user->user_id || $role === 'coordinator',
+            ];
+        })->values()->all();
+
+        $initialDependencies = [
+            'predecessors' => $task->predecessorLinks->map(fn($link) => [
+                'id'      => $link->task_dependency_id,
+                'task_id' => $link->predecessor?->task_id,
+                'name'    => $link->predecessor?->name,
+                'status'  => $link->predecessor?->status,
+            ])->values()->all(),
+            'successors' => $task->successorLinks->map(fn($link) => [
+                'id'      => $link->task_dependency_id,
+                'task_id' => $link->successor?->task_id,
+                'name'    => $link->successor?->name,
+                'status'  => $link->successor?->status,
+            ])->values()->all(),
+        ];
+
+        $availableTasks = $task->project->tasks
+            ->where('task_id', '!=', $task->task_id)
+            ->sortBy('name')
+            ->values();
 
         return view('pages.individual_task', [
-            'user'    => $user,
-            'task'    => $task->toArrayForProject($user),
-            'project' => $task->project,
-            'members' => $task->project->users, 
-            'summary' => $task->project->computeSummary(),
+            'user'                   => $user,
+            'task'                   => $task->toArrayForProject($user),
+            'taskModel'              => $task,
+            'project'                => $task->project,
+            'members'                => $task->project->users,
+            'summary'                => $task->project->computeSummary(),
+            'initialComments'        => $initialComments,
+            'initialDependencies'    => $initialDependencies,
+            'availableTasks'         => $availableTasks,
+            'canManageDependencies'  => $role === 'coordinator' || $task->task_responsible_id === $user->user_id,
         ]);
     }
 }

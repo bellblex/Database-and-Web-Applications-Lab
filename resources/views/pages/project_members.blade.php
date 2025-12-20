@@ -95,7 +95,12 @@
         <ul id="membersList" class="space-y-3">
             @foreach ($members as $member)
                 <li class="member-row flex items-center justify-between border border-slate-100 rounded-xl px-4 py-2"
-                    data-member-id="{{ $member->user_id }}">
+                    data-member-id="{{ $member->user_id }}"
+                    data-member-name="{{ strtolower($member->username) }}"
+                    data-member-email="{{ strtolower($member->email) }}">
+
+
+                    <div class="flex items-center gap-3">
                         <img src="{{ $member->profilePictureUrl() }}"
                             class="h-10 w-10 rounded-full object-cover"
                             alt="Foto de {{ $member->username }}">
@@ -141,6 +146,10 @@
                 </li>
             @endforeach
         </ul>
+        <p id="membersSearchEmpty"
+           class="hidden text-center text-sm text-slate-500">
+            Nenhum membro corresponde à pesquisa.
+        </p>
 
     </div>
 

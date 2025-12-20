@@ -5,7 +5,7 @@
     </div>
     <p class="mt-4 text-sm text-gray-600">Esta ação é irreversível. Toda a sua interação será anonimizada.</p>
     
-    <form method="POST" action="{{ route('profile.destroy') }}">
+    <form method="POST" action="{{ route('profile.delete') }}">
       @csrf
       <div class="mt-6 flex justify-end gap-2">
         <!-- Cancel just closes the modal -->

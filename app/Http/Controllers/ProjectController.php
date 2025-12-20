@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Project;
 use App\Models\User;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use App\Models\Invitation;
 use App\Mail\ProjectInvitationMail;
@@ -248,6 +249,49 @@ class ProjectController extends Controller
                 'is_accepted' => false,
             ]);
             $this->notifyInvitationReceived($project->project_id, $user->user_id);
+        //     if ($user) {
+        //         // Já existe na plataforma: envia notificação para aceitar/rejeitar
+        //         if ($project->hasMember($user->user_id)) {
+        //             continue;
+        //         }
+
+        //         $notification = Notification::create([
+        //             'title'       => 'Convite para projeto',
+        //             'message_'    => '',
+        //             'created_at'  => now(),
+        //             'receiver_id' => $user->user_id,
+        //             'is_read'     => false,
+        //         ]);
+
+        //         // Guarda um payload JSON compacto; os links são gerados na view
+        //         $payload = json_encode([
+        //             't'   => 'invite',
+        //             's'   => $this->user()->username,   // sender
+        //             'pn'  => $project->name,            // project name
+        //             'pid' => $project->project_id,      // project id
+        //         ]);
+
+        //         $notification->update([
+        //             'message_' => substr($payload, 0, 248),
+        //         ]);
+        //     } else {
+        //         $inviteLink = URL::temporarySignedRoute(
+        //             'invites.accept',
+        //             now()->addDays(3),
+        //             [
+        //                 'project' => $project->project_id,
+        //                 'email'   => $email,
+        //             ]
+        //         );
+
+        //         Mail::to($email)->send(new ProjectInvitation(
+        //             $project->name,
+        //             $this->user()->username,
+        //             $inviteLink
+        //         ));
+        //     }
+            
+        // }
 
             // Assim é mais dinamico
 /*             $mailData = [
@@ -289,12 +333,68 @@ class ProjectController extends Controller
             'user_role' => 'coordinator'
         ]);
         
-        
+
         $project->notifyCoordinatorChange();
 
         return redirect()
             ->route('projects.members', $project)
             ->with('success', "{$user->username} agora é o coordenador do projeto.");
+    }
+
+    // ============================================================
+    // RESPONDER A CONVITES (UTILIZADOR JÁ EXISTENTE)
+    // ============================================================
+    public function acceptInvite(Request $request)
+    {
+        abort_unless($request->hasValidSignature(), 401);
+        $user = $this->user();
+
+        if ((int) $request->query('u') !== $user->user_id) {
+            abort(403);
+        }
+
+        $project = Project::findOrFail((int) $request->query('p'));
+
+        if (!$project->hasMember($user->user_id)) {
+            $project->users()->syncWithoutDetaching([
+                $user->user_id => [
+                    'user_role'  => 'normal',
+                    'is_favorite'=> false,
+                ]
+            ]);
+        }
+
+        if ($notificationId = $request->query('n')) {
+            Notification::where('notification_id', $notificationId)
+                ->where('receiver_id', $user->user_id)
+                ->update(['is_read' => true]);
+        }
+
+        return redirect()
+            ->route('projects.show', $project)
+            ->with('success', 'Convite aceite. Já fazes parte do projeto.');
+    }
+
+    public function rejectInvite(Request $request)
+    {
+        abort_unless($request->hasValidSignature(), 401);
+        $user = $this->user();
+
+        if ((int) $request->query('u') !== $user->user_id) {
+            abort(403);
+        }
+
+        $project = Project::findOrFail((int) $request->query('p'));
+
+        if ($notificationId = $request->query('n')) {
+            Notification::where('notification_id', $notificationId)
+                ->where('receiver_id', $user->user_id)
+                ->update(['is_read' => true]);
+        }
+
+        return redirect()
+            ->route('notifications')
+            ->with('success', 'Convite rejeitado.');
     }
 
     // ============================================================

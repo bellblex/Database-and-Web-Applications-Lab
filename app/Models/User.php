@@ -63,7 +63,7 @@ class User extends Authenticatable
             return Storage::url($path);
         }
 
-        return asset('images/' . ltrim($path, '/'));
+        return asset('images/default-profile.svg');
     }
 
     // --------------------------
