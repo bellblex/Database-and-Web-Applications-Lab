@@ -183,28 +183,62 @@ class Project extends BaseModel
         ]);
     }
 
-
-    public function notifyCoordinatorChange(): void
-    {
-        foreach ($this->users as $member) {
-
-            $this->getConnection()->statement(
-                'CALL proc_tran01(?, ?)',
-                [$this->project_id, $member->user_id]
-            );
-
-            $notification = Notification::where('receiver_id', $member->user_id)
-                ->latest('notification_id')
-                ->first();
-
-            if ($notification) {
-                event(new NotificationEvent($notification));
-            }
-        }
-    }
-
     public function getCoordinatorId(){
         return $this->users()->wherePivot('user_role','coordinator')->first()->user_id;
     }
+
+    public function removeMember(User $user): void
+    {
+        // Unassign tasks
+        $this->tasks()
+            ->where(fn ($q) =>
+                $q->where('task_responsible_id', $user->user_id)
+                ->orWhere('assignee_id', $user->user_id)
+            )
+            ->update([
+                'task_responsible_id' => null,
+                'assignee_id' => null,
+            ]);
+
+        // Detach user
+        $this->users()->detach($user->user_id);
+    }
+    
+    public function workload()
+    {
+        $this->loadMissing('users', 'tasks');
+
+        return $this->users->map(function ($user) {
+            $assigned = $this->tasks->where('assignee_id', $user->user_id);
+            $responsible = $this->tasks->where('task_responsible_id', $user->user_id);
+
+            $index = 0;
+
+            foreach ($assigned as $t) {
+                $index += match ($t->status) {
+                    'Untouched' => 1.5,
+                    'InProgress' => 1,
+                    default => 0,
+                };
+            }
+
+            foreach ($responsible as $t) {
+                $index += match ($t->status) {
+                    'Untouched' => 0.5,
+                    'InProgress' => 0.1,
+                    default => 0,
+                };
+            }
+
+            return [
+                'user' => $user->username,
+                'assigned_count' => $assigned->count(),
+                'responsible_count' => $responsible->count(),
+                'total_tasks' => $assigned->count() + $responsible->count(),
+                'workload_index' => $index,
+            ];
+        });
+    }
+
 
 }

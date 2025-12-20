@@ -15,9 +15,9 @@ class ProjectPolicy
 
     public function viewAny(User $user): bool
     {
-        return true;
-
+        return $user !== null;
     }
+
 
     /**
      * Determine whether the user can view the model.
@@ -72,11 +72,35 @@ class ProjectPolicy
     {
         return false;
     }
-    public function coordinatorPermission(User $user, Project $project): bool
+    public function coordinate(User $user, Project $project): bool
     {
         if ($user->isAdmin()) {return true; }
           $coordinator = $project->getCoordinator(); 
               return $coordinator && $coordinator->user_id === $user->user_id;
 
+    }
+
+    public function invite(User $user, Project $project): bool
+    {
+        return $this->coordinate($user, $project);
+    }
+
+    public function promote(User $user, Project $project): bool
+    {
+        return $this->coordinate($user, $project);
+    }
+
+   public function removeMember(User $user, Project $project, User $target): bool
+    {
+        if ($user->isAdmin()) return true;
+
+        if (
+            $user->user_id === $target->user_id &&
+            $project->isCoordinatorFor($user->user_id)
+        ) {
+            return false;
+        }
+
+        return $project->isCoordinatorFor($user->user_id);
     }
 }

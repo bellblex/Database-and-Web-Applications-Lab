@@ -47,8 +47,4 @@ class UserPolicy
         //we can delete our account.
         return $user->user_id==$model->user_id||$user->isAdmin();
     }
-
-
-
-
 }
