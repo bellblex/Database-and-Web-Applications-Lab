@@ -13,6 +13,7 @@ use App\Http\Controllers\SearchController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\AdminProjectController;
+use App\Http\Controllers\ForumController;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -86,6 +87,11 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
     //individual project page
     Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
+    Route::get('/projects/{project}/forum', [ForumController::class, 'index'])->name('projects.forum');
+    Route::post('/projects/{project}/forum', [ForumController::class, 'store'])->name('projects.forum.store');
+    Route::get('/projects/{project}/forum/{topic}', [ForumController::class, 'show'])->name('projects.forum.topic');
+    Route::post('/projects/{project}/forum/{topic}/reply', [ForumController::class, 'reply'])->name('projects.forum.reply');
+    Route::post('/projects/{project}/forum/{topic}/like', [ForumController::class, 'like'])->name('projects.forum.like');
     Route::post('/projects/{project}/archive', [ProjectController::class, 'archive'])->name('projects.archive');
     Route::post('/projects/{project}/unarchive', [ProjectController::class, 'unarchive'])->name('projects.unarchive');
     Route::get('/i/a', [ProjectController::class, 'acceptInvite'])

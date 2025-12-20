@@ -35,7 +35,8 @@ CREATE TABLE notification (
     message_ varchar(250) NOT NULL,
     created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
     is_read BOOLEAN DEFAULT FALSE NOT NULL,
-    receiver_id INT, FOREIGN KEY (receiver_id) REFERENCES regular_user(user_id)
+    receiver_id INT, FOREIGN KEY (receiver_id) REFERENCES regular_user(user_id),
+    link TEXT
 );
 
 CREATE TABLE invitation_notification (
@@ -195,6 +196,38 @@ CREATE TABLE like_notification (
     thread_id INT ,
     FOREIGN KEY (user_id, thread_id) REFERENCES like_thread(user_id, thread_id),
     FOREIGN KEY (notification_id) REFERENCES comment_notification(notification_id) ON DELETE CASCADE
+);
+
+CREATE TABLE forum_topic (
+    forum_topic_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    title varchar(120) NOT NULL,
+    body varchar(2000) NOT NULL,
+    created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+    project_id INT NOT NULL,
+    user_id INT NOT NULL,
+    task_id INT,
+    FOREIGN KEY (project_id) REFERENCES project(project_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (task_id) REFERENCES task(task_id)
+);
+
+CREATE TABLE forum_reply (
+    forum_reply_id INT PRIMARY KEY GENERATED ALWAYS AS IDENTITY,
+    body varchar(2000) NOT NULL,
+    created_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(created_at <= CURRENT_DATE),
+    topic_id INT NOT NULL,
+    user_id INT NOT NULL,
+    FOREIGN KEY (topic_id) REFERENCES forum_topic(forum_topic_id) ON DELETE CASCADE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE forum_like (
+    user_id INT,
+    topic_id INT,
+    liked_at DATE NOT NULL DEFAULT CURRENT_DATE CHECK(liked_at <= CURRENT_DATE),
+    PRIMARY KEY (user_id, topic_id),
+    FOREIGN KEY (user_id) REFERENCES users(user_id),
+    FOREIGN KEY (topic_id) REFERENCES forum_topic(forum_topic_id) ON DELETE CASCADE
 );
 
 CREATE TABLE admins (

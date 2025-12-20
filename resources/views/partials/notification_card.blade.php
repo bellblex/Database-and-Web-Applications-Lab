@@ -75,6 +75,12 @@
                 <p class="text-sm text-slate-700 leading-relaxed">
                     {!! $notification->message_ !!}
                 </p>
+                @if (!empty($notification->link))
+                    <a href="{{ $notification->link }}"
+                       class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-atlas-600 hover:text-atlas-800">
+                        <i class="bi bi-arrow-right"></i> Ver detalhes
+                    </a>
+                @endif
             </div>
         @endif
 
