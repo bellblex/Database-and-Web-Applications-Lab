@@ -81,11 +81,6 @@ class Task extends BaseModel
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
 
-    public function taskList()
-    {
-        return $this->belongsTo(TaskList::class, 'task_list_id', 'task_list_id');
-    }
-
     public function tags()
     {
         return $this->belongsToMany(

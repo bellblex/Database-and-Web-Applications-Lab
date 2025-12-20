@@ -78,8 +78,8 @@ export function setupFavoriteToggle() {
 
             if (data.success) {
                 btn.innerHTML = data.is_favorite
-                    ? `<i class="bi bi-heart-fill text-pink-500 text-xl"></i>`
-                    : `<i class="bi bi-heart text-slate-400 text-xl"></i>`;
+                    ? `<i class="bi bi-heart-fill text-pink-500 text-lg"></i><span>Favorito</span>`
+                    : `<i class="bi bi-heart text-slate-400 text-lg"></i><span>Favoritar</span>`;
             }
         } catch (err) {
             console.error('Favorite toggle error:', err);
