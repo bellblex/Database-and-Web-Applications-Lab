@@ -5,10 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\RegularUser;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Auth;
 
 class ProfileController extends Controller
@@ -34,8 +31,8 @@ class ProfileController extends Controller
             'stats'               => $stats,
             'recentProjects'      => $user->recentProjects(),
             'profilePicUrl'       => $user->profilePictureUrl(),
-            'canRemoveProfilePic' => (bool)$profile?->profile_pic,
-            'defaultProfilePicUrl'  => asset('images/default-profile.svg'),
+            'canRemoveProfilePic' => FileController::hasCustomProfile($profile?->profile_pic ?? null),
+            'defaultProfilePicUrl'  => FileController::defaultProfile(),
             'hasPendingProfilePic'  => false,
             'joinedAt' => $joinedAt,
             'showPasswordFields' => false,
@@ -61,7 +58,7 @@ class ProfileController extends Controller
                 'required', 'email', 'max:250',
                 Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
             ],
-            'profile_pic'       => ['nullable', 'image', 'max:2048'],
+            'profile_pic'       => ['nullable', 'image', 'max:2048', 'mimes:png,jpg,jpeg,gif,webp,svg'],
             'remove_profile_pic'=> ['nullable', 'boolean'],
         ]);
 
@@ -88,20 +85,15 @@ class ProfileController extends Controller
         // -----------------------------
         if ($request->boolean('remove_profile_pic')) {
 
-            if ($profile->profile_pic && Storage::disk('public')->exists($profile->profile_pic)) {
-                Storage::disk('public')->delete($profile->profile_pic);
-            }
-
+            FileController::deleteProfile($profile->profile_pic);
             $profile->setProfilePicture(null);
 
         } elseif ($request->hasFile('profile_pic')) {
 
             // Delete old file
-            if ($profile->profile_pic && Storage::disk('public')->exists($profile->profile_pic)) {
-                Storage::disk('public')->delete($profile->profile_pic);
-            }
+            FileController::deleteProfile($profile->profile_pic);
 
-            $path = $request->file('profile_pic')->store('profile_pictures', 'public');
+            $path = FileController::storeProfile($request->file('profile_pic'));
             $profile->setProfilePicture($path);
         }
 

@@ -5,8 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Support\Facades\Storage;
 use App\Models\BlockUser;
+use App\Http\Controllers\FileController;
 
 class User extends Authenticatable
 {
@@ -49,21 +49,7 @@ class User extends Authenticatable
 
     public function profilePictureUrl(): string
     {
-        $path = $this->regularProfile?->profile_pic;
-
-        if (!$path) {
-            return asset('images/default-profile.svg');
-        }
-
-        if (filter_var($path, FILTER_VALIDATE_URL)) {
-            return $path;
-        }
-
-        if (Storage::disk('public')->exists($path)) {
-            return Storage::url($path);
-        }
-
-        return asset('images/default-profile.svg');
+        return FileController::get('profile', $this->user_id);
     }
 
     // --------------------------
