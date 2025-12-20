@@ -81,10 +81,14 @@ class Task extends BaseModel
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
     public function tags()
-{
-    return $this->belongsToMany(Tag::class, 'has_tags', 'task_id', 'tag_id');
-}
-
+    {
+        return $this->belongsToMany(
+            Tag::class,
+            'has_tags',
+            'task_id', 
+            'tag_id',
+        )->withPivot('task_id', 'tag_id');
+    }
     // -------------------------------------------------------------
     // AUTHORIZATION HELPERS
     // -------------------------------------------------------------

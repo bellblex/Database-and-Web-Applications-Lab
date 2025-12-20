@@ -28,7 +28,7 @@ class AdminDashboardController extends Controller
             'total_projects'    => Project::count(),
             'active_projects'   => Project::active()->count(),
             'archived_projects' => Project::archived()->count(),
-            'suspended_projects'=> Project::whereHas('suspensionEntries')->count(),
+           'suspended_projects' => Project::archived()->count(),
             'total_users'       => User::count(),
             'admin_users'       => User::whereHas('adminEntry')->count(),
             'blocked_users'     => User::whereHas('latestBlock')->count(),

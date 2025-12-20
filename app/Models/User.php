@@ -147,4 +147,15 @@ class User extends Authenticatable
                                  ->get();;
     }
 
+    public function blockEntries()
+    {
+        return $this->hasMany(BlockUser::class, 'user_id', 'user_id');
+    }
+
+    public function latestBlock()
+    {
+        return $this->hasOne(BlockUser::class, 'user_id', 'user_id')
+            ->latest('blocked_at');
+    }
+
 }

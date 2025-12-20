@@ -179,11 +179,10 @@ class TaskController extends Controller
             && ($data['status'] ?? null) === 'Done'
         );
 
-        if ($task->roleOf($this->userId()) !== 'coordinator') {
-            unset($data['responsible'], $data['assignee']);
-        } else {
+        if ($task->roleOf($this->userId()) === 'coordinator') {
 
             if (
+                array_key_exists('responsible', $data) &&
                 ! $project->users
                     ->where('pivot.user_role', '!=', 'coordinator')
                     ->contains('user_id', $data['responsible'])
@@ -194,6 +193,7 @@ class TaskController extends Controller
             }
 
             if (
+                array_key_exists('assignee', $data) &&
                 $data['assignee'] &&
                 ! $project->users
                     ->where('pivot.user_role', '!=', 'coordinator')
@@ -203,15 +203,16 @@ class TaskController extends Controller
                     'assignee' => 'O assignee não pode ser coordenador.'
                 ]);
             }
-                if (isset($data['tags'])) {
-            $tagIds = array_filter(explode(',', $data['tags']));
-            $task->tags()->sync($tagIds);
-        } else {
-            $task->tags()->detach();
+
+            if (array_key_exists('responsible', $data)) {
+                $task->task_responsible_id = $data['responsible'];
+            }
+
+            if (array_key_exists('assignee', $data)) {
+                $task->assignee_id = $data['assignee'] ?: null;
+            }
         }
-            $task->task_responsible_id = $data['responsible'];
-            $task->assignee_id         = $data['assignee'] ?: null;
-        }
+
 
         if ($markingAsDone) {
             unset($data['status']);

@@ -18,42 +18,30 @@
                 </h1>
                 <p class="text-sm text-slate-500">Estado atual: {{ $task['status'] }} · Prioridade {{ $task['priority'] }}</p>
             </div>
-            <div class="flex flex-wrap gap-3">
-                <span class="inline-flex items-center rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
-                    Responsável: <strong class="ml-1 text-slate-900">{{ $task['responsible_name'] ?? '—' }}</strong>
-                </span>
-                <span class="inline-flex items-center rounded-full bg-slate-100 px-4 py-2 text-sm text-slate-600">
-                    Atribuída a: <strong class="ml-1 text-slate-900">{{ $task['assignee_name'] ?? '—' }}</strong>
-                </span>
-                @if ($task['can_edit'])
-                    <button
-                        type="button"
-                        data-open-modal="task-edit-modal"
-                        class="inline-flex items-center gap-2 rounded-full bg-atlas-500 px-4 py-2 text-sm font-semibold text-white hover:bg-atlas-600">
-                        <i class="bi bi-pencil-square"></i> Editar tarefa
-                    </button>
-                @endif
-            </div>
+
         </div>
 
         {{-- Main layout --}}
         <section class="grid gap-8 lg:grid-cols-[2fr,1fr]">
             <div class="space-y-6">
                 @include('partials.tasks.task_details', ['task' => $task])
-                @include('partials.tasks.task_dependencies', [
+                @include('partials.tasks.edit_form', ['task' => $task, 'project' => $project])
+               
+            </div>
+
+            <div class="space-y-6">
+                
+                @include('partials.tasks.task_comments', [
+                    'taskModel'       => $taskModel,
+                    'task'            => $task,
+                    'initialComments' => $initialComments,
+                ])
+                 @include('partials.tasks.task_dependencies', [
                     'taskModel'             => $taskModel,
                     'task'                  => $task,
                     'initialDependencies'   => $initialDependencies,
                     'availableTasks'        => $availableTasks,
                     'canManageDependencies' => $canManageDependencies,
-                ])
-            </div>
-
-            <div class="space-y-6">
-                @include('partials.tasks.task_comments', [
-                    'taskModel'       => $taskModel,
-                    'task'            => $task,
-                    'initialComments' => $initialComments,
                 ])
             </div>
         </section>
@@ -64,4 +52,3 @@
 @endsection
 
 @include('partials.modals.task_delete_modal', ['task' => $task])
-@include('partials.modals.task_edit_modal', ['task' => $task, 'taskModel' => $taskModel, 'project' => $project])

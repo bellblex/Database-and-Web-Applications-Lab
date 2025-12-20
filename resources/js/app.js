@@ -3,7 +3,6 @@ import axios from 'axios';
 import './echo'; 
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
-
 import { setupModal } from './modal.js';
 import { setupProjectTags } from './tag.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
@@ -193,12 +192,13 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Flash toast', setupFlashToast);
     safeInit('Calendar', setupCalendar);
     safeInit('Member Profile View', setupMemberProfileView);
-    setupContextualHelp();
-    setupAdminActions();
-    setupTaskComments();
-    setupTaskDependencies();
 
 
+    safeInit('Realtime setupContextualHelp', setupContextualHelp);
+    safeInit('Flash setupTaskDependencies', setupTaskDependencies);
+    safeInit('setupTaskComments', setupTaskComments);
+    safeInit('Member setupAdminActions', setupAdminActions);
+    
 
 
 

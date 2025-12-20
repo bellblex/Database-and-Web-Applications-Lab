@@ -213,4 +213,14 @@ class Project extends BaseModel
         return (bool) $this->is_archived;
     }
 
+    public function scopeActive($query)
+    {
+        return $query->where('is_archived', false);
+    }
+
+    public function scopeArchived($query)
+    {
+        return $query->where('is_archived', true);
+    }
+
 }
