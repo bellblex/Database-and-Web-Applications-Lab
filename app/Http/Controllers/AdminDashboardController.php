@@ -76,44 +76,6 @@ class AdminDashboardController extends Controller
             'activeTab'  => $activeTab,
         ]);
     }
-    
-
-
-    // ============================================================
-    // UPDATE USER (USERNAME, EMAIL, ADMIN ROLE)
-    // ============================================================
-    // public function update(Request $request)
-    // {
-    //     $admin = $this->user();
-
-    //     $user = User::findOrFail($request->id);
-
-    //     // -----------------------------
-    //     // UPDATE BASIC USER FIELDS
-    //     // -----------------------------
-    //     $user->update([
-    //         'username' => $request->username,
-    //         'email'    => $request->email,
-    //     ]);
-
-    //     // -----------------------------
-    //     // UPDATE ADMIN ROLE USING ELOQUENT
-    //     // -----------------------------
-    //     $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
-
-    //     if ($requestedAdmin) {
-    //         $user->makeAdmin();
-    //     } else {
-    //         $user->removeAdmin();
-    //     }
-        
-    //     return response()->json([
-    //         'success'  => true,
-    //         'is_admin' => $user->isAdmin(),
-    //     ]);
-    // }
-
-
 
 
 
@@ -205,7 +167,9 @@ class AdminDashboardController extends Controller
         ]);
     }
 
-    // Delete user (non-admin)
+    // ============================================================
+    // DELETE USER (non-admin only)
+    // ============================================================
     public function destroy(User $user)
     {
         $admin = $this->user();
@@ -218,33 +182,18 @@ class AdminDashboardController extends Controller
             ], 400);
         }
 
-        $connection = $user->getConnection();
-        $connectionName = $user->getConnectionName();
+        DB::transaction(function () use ($user) {
+            // Anonymize data to keep FK integrity and prevent reuse
+            DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
 
-        $connection->transaction(function () use ($user, $connectionName) {
-            TaskComment::on($connectionName)->where('user_id', $user->user_id)->update(['user_id' => null]);
-            TaskThread::on($connectionName)->where('user_id', $user->user_id)->update([
-                'user_id' => null,
-                'message_' => '[removed]',
-            ]);
-            Task::on($connectionName)
-                ->where(function ($q) use ($user) {
-                    $q->where('task_responsible_id', $user->user_id)
-                      ->orWhere('assignee_id', $user->user_id);
-                })
-                ->update([
-                    'task_responsible_id' => null,
-                    'assignee_id' => null,
-                ]);
-
-            $user->projects()->detach();
+            // Remove block history for this user
             $user->blockEntries()->delete();
+
+            // Remove admin record if any stray exists
             $user->removeAdmin();
 
-            $uniqueSuffix = '-deleted-' . $user->user_id . '-' . now()->timestamp;
+            // Set a random password to disable login attempts on anonymized account
             $user->update([
-                'email'    => 'anonymous+' . $user->user_id . '@example.invalid',
-                'username' => 'Anonymous' . $uniqueSuffix,
                 'password' => Hash::make(Str::random(40)),
             ]);
         });
@@ -254,6 +203,7 @@ class AdminDashboardController extends Controller
             'deleted' => true,
         ]);
     }
+
 
     // Create new user (admin action)
     public function createNewUser(Request $request)
