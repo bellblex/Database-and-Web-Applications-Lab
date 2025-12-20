@@ -55,14 +55,15 @@ class ProjectController extends Controller
                 ->orderBy('project.project_id', 'desc');
         }
 
-        $projects = $projectsQuery->get()->map(fn ($p) => [
-            'id'          => $p->project_id,
-            'name'        => $p->name,
-            'description' => $p->description,
-            'progress'    => $p->progress,
-            'date'        => $p->formatted_date,
-            'members'     => $p->members,
-            'is_favorite' => $p->users->first()?->pivot?->is_favorite ?? false,
+        $projects = $projectsQuery->get()->map(fn ($project) => [
+            'id'          => $project->project_id,
+            'name'        => $project->name,
+            'description' => $project->description,
+            'progress'    => $project->progress,
+            'date'        => $project->formatted_date,
+            'members'     => $project->members,
+            'is_favorite' => $project->users->first()?->pivot?->is_favorite ?? false,
+            'is_coordinator' => $project->isCoordinatorFor($this->userId()),
         ]);
 
         if ($request->ajax()) {
@@ -90,7 +91,7 @@ class ProjectController extends Controller
     {
         $user   = $this->user();
         $userId = $this->userId();
-//redundante
+        //redundante
         $this->ensureProjectMembership($project);
         $this->authorize('view',$project);
 
@@ -140,19 +141,18 @@ class ProjectController extends Controller
         ]);
     }
 
-        public function notifyInvitationReceived( $project_id,$userId): void {
-            //$coordinatorId=$project->getCoordinatorId();
+    public function notifyInvitationReceived( $project_id,$userId): void {
 
-            DB::statement('CALL proc_tran02(?, ?)', [$project_id, $userId]);
-            $notification = Notification::where('receiver_id', $userId)
-                            ->latest('notification_id')
-                            ->first();
-            if($notification)
-           { event(new NotificationEvent($notification));}
+        DB::statement('CALL proc_tran02(?, ?)', [$project_id, $userId]);
+        $notification = Notification::where('receiver_id', $userId)
+                        ->latest('notification_id')
+                        ->first();
+        if($notification)
+       { event(new NotificationEvent($notification));}
 
-                
             
-        }
+        
+    }
 
 
 
@@ -190,39 +190,39 @@ class ProjectController extends Controller
             ->with('success', 'Membro removido e tarefas foram desatribuídas.');
     }
 
-  public function inviteMember(Request $request, Project $project)
-{
-    $this->authorize('coordinatorPermission', $project);
+    public function inviteMember(Request $request, Project $project)
+    {
+        $this->authorize('coordinatorPermission', $project);
 
-    $request->validate([
-        'email' => ['required', 'email'],
-    ]);
-    $email = $request->email;
-    $user = User::where('email', $email)->first();
-            if (!$user) return; //Talvez  se der redirect
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+        $email = $request->email;
+        $user = User::where('email', $email)->first();
+                if (!$user) return; //Talvez  se der redirect
 
-            //$user->makeRegularUser();
+                //$user->makeRegularUser();
 
-            // Create invitation
-            $invitation = Invitation::create([
-                'sender_id' => $this->userId(),
-                'receiver_id' => $user->user_id,
-                'project_id' => $project->project_id,
-                'is_accepted' => false,
-            ]);
-            $this->notifyInvitationReceived($project->project_id, $user->user_id);
+                // Create invitation
+                $invitation = Invitation::create([
+                    'sender_id' => $this->userId(),
+                    'receiver_id' => $user->user_id,
+                    'project_id' => $project->project_id,
+                    'is_accepted' => false,
+                ]);
+                $this->notifyInvitationReceived($project->project_id, $user->user_id);
 
-            // Assim é mais dinamico
-            $mailData = [
-                'receiver_name' => $user->username,
-                'project_name' => $project->name,
-                'accept_url' => route('invitations.accept', $invitation), 
-            ];
+                // Assim é mais dinamico
+                $mailData = [
+                    'receiver_name' => $user->username,
+                    'project_name' => $project->name,
+                    'accept_url' => route('invitations.accept', $invitation), 
+                ];
 
-            Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+                Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
 
-    return back()->with('success', 'Convite enviado com sucesso!');
-}
+        return back()->with('success', 'Convite enviado com sucesso!');
+    }
 
     public function addMembers(Request $request, Project $project)
     {
@@ -259,7 +259,8 @@ class ProjectController extends Controller
             Mail::to($user->email)->send(new ProjectInvitationMail($mailData)); */
             }
 
-        return back()->with('success', 'Todos os pedidos foram enviados!');}
+        return back()->with('success', 'Todos os pedidos foram enviados!');
+    }
 
     public function promoteMember(Project $project, User $user)
     {
@@ -362,14 +363,11 @@ class ProjectController extends Controller
             'summary' => $project->computeSummary(),
         ]);
     }
+
     public function updateSettings(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
         $this->authorize('coordinatorPermission',$project);
-     
-/*         if ($project->roleOf($this->userId()) !== 'coordinator') {
-            abort(403);
-        } */
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:80'],
@@ -391,9 +389,6 @@ class ProjectController extends Controller
 
         $relation = $project->users()->where('users.user_id', $userId)->first();
         $this->authorize('view',$project);
-/*         if (!$relation) {
-            return response()->json(['error' => 'Not in project'], 403);
-        } */
 
         $current = $relation->pivot->is_favorite;
 
@@ -408,9 +403,9 @@ class ProjectController extends Controller
     }
 
     public function workload(Project $project){
-            $this->ensureProjectMembership($project);
-            $project->load('users', 'tasks');
-    $workload = $project->users->map(function($user) use ($project) {
+        $this->ensureProjectMembership($project);
+        $project->load('users', 'tasks');
+        $workload = $project->users->map(function($user) use ($project) {
         $assignedTasks = $project->tasks->where('assignee_id', $user->user_id);
         $responsibleTasks = $project->tasks->where('task_responsible_id', $user->user_id);
 
@@ -448,6 +443,4 @@ class ProjectController extends Controller
         'workload' => $workload,
     ]);
     }
-
-    
 }
