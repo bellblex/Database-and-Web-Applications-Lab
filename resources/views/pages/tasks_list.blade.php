@@ -19,6 +19,17 @@
     </div>    
 
         {{-- ======================================
+            TASK GROUPS & LISTS (COORDINATOR)
+        ======================================= --}}
+        @if ($isCoordinator)
+            @include('partials.tasks.task_groups', [
+                'taskGroups'      => $taskGroups,
+                'project'         => $project,
+                'assignableTasks' => $assignableTasks,
+            ])
+        @endif
+
+        {{-- ======================================
             MY TASKS (NON-coordinators only)
         ======================================= --}}
         @if ($userRole !== 'coordinator')
@@ -31,7 +42,9 @@
                     @forelse ($myTasks as $task)
                         @include('partials.tasks.task_card', [
                             'task' => $task,
-                            'canEdit' => $task['can_edit']
+                            'canEdit' => $task['can_edit'],
+                            'project' => $project,
+                            'taskListOptions' => $taskListOptions,
                         ])
                     @empty
                         <p class="px-6 py-8 text-center text-sm text-slate-500">
@@ -54,7 +67,9 @@
                     @foreach ($responsibleTasks as $task)
                         @include('partials.tasks.task_card', [
                             'task' => $task,
-                            'canEdit' => $task['can_edit']
+                            'canEdit' => $task['can_edit'],
+                            'project' => $project,
+                            'taskListOptions' => $taskListOptions,
                         ])
                     @endforeach
                 </div>
@@ -110,7 +125,10 @@
             </div>
 
             <div id="allTasksList">
-                @include('partials.tasks.tasks_list')
+                @include('partials.tasks.tasks_list', [
+                    'project' => $project,
+                    'taskListOptions' => $taskListOptions,
+                ])
             </div>
         </section>
 

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Events\NotificationEvent;
 use App\Models\Notification;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Project extends BaseModel
 {
@@ -40,6 +41,24 @@ class Project extends BaseModel
     public function tasks()
     {
         return $this->hasMany(Task::class, 'project_id', 'project_id');
+    }
+
+    public function taskGroups(): HasMany
+    {
+        return $this->hasMany(TaskGroup::class, 'project_id', 'project_id')
+            ->orderBy('name');
+    }
+
+    public function taskLists()
+    {
+        return $this->hasManyThrough(
+            TaskList::class,
+            TaskGroup::class,
+            'project_id',
+            'task_group_id',
+            'project_id',
+            'task_group_id'
+        )->orderBy('name');
     }
 
     /** Suspension history entries */

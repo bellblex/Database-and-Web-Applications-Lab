@@ -79,6 +79,11 @@ class Task extends BaseModel
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
 
+    public function taskList()
+    {
+        return $this->belongsTo(TaskList::class, 'task_list_id', 'task_list_id');
+    }
+
     // -------------------------------------------------------------
     // AUTHORIZATION HELPERS
     // -------------------------------------------------------------
@@ -206,6 +211,8 @@ class Task extends BaseModel
 
             'responsible_name' => $this->responsible?->username,
             'assignee_name'    => $this->assignee?->username,
+            'task_list_id'     => $this->task_list_id,
+            'task_list_name'   => $this->taskList?->name,
 
             'task_responsible_id' => $this->task_responsible_id,
             'assignee_id'         => $this->assignee_id,

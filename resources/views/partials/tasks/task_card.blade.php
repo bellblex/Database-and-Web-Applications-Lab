@@ -1,3 +1,9 @@
+@php
+    $listOptions = $taskListOptions ?? collect();
+    if (! $listOptions instanceof \Illuminate\Support\Collection) {
+        $listOptions = collect($listOptions);
+    }
+@endphp
 <div class="flex flex-col gap-3 px-6 py-4 sm:flex-row sm:items-center sm:justify-between ">
      <a href="{{ route('tasks.show', $task['id']) }}" class="flex-1 block">
         <div class="space-y-1">
@@ -29,11 +35,41 @@
             <p class="text-xs text-slate-400">
                 <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
             </p>
+            @if (!empty($task['task_list_name']))
+                <p class="text-xs text-slate-400">
+                    <strong>Lista:</strong> {{ $task['task_list_name'] }}
+                </p>
+            @endif
 
             @if ($task['assignee_name'])
                 <p class="text-xs text-slate-400">
                     <strong>Atribuída a:</strong> {{ $task['assignee_name'] }}
                 </p>
+            @endif
+
+            @if (($task['is_coordinator'] ?? false) && isset($project) && $listOptions->isNotEmpty())
+                <form method="POST"
+                      action="{{ route('projects.task-lists.assign-card', [$project, $task['id']]) }}"
+                      class="mt-2 flex items-center gap-2 text-xs">
+                    @csrf
+                    <select name="task_list_id"
+                            class="rounded-2xl border border-slate-200 px-3 py-1.5 text-xs">
+                        <option value="">Sem lista</option>
+                        @foreach ($listOptions as $option)
+                            <option value="{{ $option['id'] }}"
+                                @selected($task['task_list_id'] === $option['id'])>
+                                {{ $option['name'] }}
+                                @if (!empty($option['group']))
+                                    — {{ $option['group'] }}
+                                @endif
+                            </option>
+                        @endforeach
+                    </select>
+                    <button type="submit"
+                            class="rounded-2xl bg-atlas-500 px-3 py-1 text-white hover:bg-atlas-600">
+                        Atualizar
+                    </button>
+                </form>
             @endif
         </div>
     </a>
