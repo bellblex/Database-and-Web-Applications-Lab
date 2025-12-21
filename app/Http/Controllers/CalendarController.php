@@ -12,8 +12,7 @@ class CalendarController extends Controller
     {
         $user = auth()->user();
 
-        $projects = Project::query()
-            ->visibleTo($user->user_id)
+        $projects = Project::forUser($user->user_id)
             ->select('project_id', 'name')
             ->orderBy('name')
             ->get();

@@ -21,6 +21,7 @@ console.log('VITE LOADED');
 
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
+//this function fixes the ordering problem of when inicializer crashes and stops the rest from working
 function safeInit(name, fn) {
     try {
         fn();
@@ -177,7 +178,6 @@ document.addEventListener('DOMContentLoaded', () => {
         lockScroll: true
     })
     );
-
 
     safeInit('Project Tags', setupProjectTags);
     safeInit('Profile modal', setupProfileModal);
