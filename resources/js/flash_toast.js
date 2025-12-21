@@ -39,7 +39,7 @@ function buildToastMarkup({ message, type }) {
         : 'bi-x-circle-fill text-rose-600';
 
     return `
-        <div class="px-4 pt-4 sm:px-8 lg:px-12">
+        <div class="px-4 sm:px-8 lg:px-12">
             <div data-flash-box
                  class="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm shadow-sm
                         transform transition-[opacity,transform] duration-300 ease-out

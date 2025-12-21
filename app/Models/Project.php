@@ -34,9 +34,32 @@ class Project extends BaseModel
             ->withPivot('user_role', 'is_favorite');
     }
     public function tags()
-{
-    return $this->hasMany(Tag::class, 'project_id', 'project_id');
-}
+    {
+        return $this->hasMany(Tag::class, 'project_id', 'project_id');
+    }
+
+
+        public function notifyCoordinatorChange(): void
+        {
+            foreach ($this->users as $member) {
+
+                $this->getConnection()->statement(
+                    'CALL proc_tran01(?, ?)',
+                    [$this->project_id, $member->user_id]
+                );
+
+                $notification = Notification::where('receiver_id', $member->user_id)
+                    ->latest('notification_id')
+                    ->first();
+
+                if ($notification) {
+                    event(new NotificationEvent($notification));
+                }
+            }
+        }
+
+
+
     //This way it makes it easier to do policies :)
     public function getCoordinator(){
           return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')

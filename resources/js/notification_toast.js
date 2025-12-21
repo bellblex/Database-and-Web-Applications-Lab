@@ -2,6 +2,7 @@ let hideTimeout = null;
 let closeBound = false;
 
 export function showNotificationToast(message) {
+    
     const wrapper = document.getElementById('notification-toast');
     const box = wrapper?.querySelector('[data-toast-box]');
     const text = document.getElementById('notification-toast-message');

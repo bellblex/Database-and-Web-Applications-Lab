@@ -17,6 +17,7 @@ import { setupCalendar } from './calendar';
 import { setupContextualHelp } from './contextual_help.js';
 import { setupAdminActions } from './admin_actions.js';
 import { initSidebarMobile } from './sidebar_mobile.js';
+import { mountToasts } from './toasts.js';
 
 
 
@@ -273,5 +274,5 @@ document.addEventListener('DOMContentLoaded', () => {
         closeBtnId: "closeSidebar",
         closeOnLinkClick: true,
     }));
-
+    safeInit('mountToasts', mountToasts);
 });
