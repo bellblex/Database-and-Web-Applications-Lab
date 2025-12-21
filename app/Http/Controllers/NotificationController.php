@@ -29,8 +29,7 @@ class NotificationController extends Controller
 
     public function markAsRead(Notification $notification)
     {
-        $user = $this->user();
-        abort_unless($notification->receiver_id === $user->user_id, 403);
+        $this->authorize('update', $notification);
 
         $notification->update(['is_read' => true]);
 
@@ -39,8 +38,7 @@ class NotificationController extends Controller
 
     public function destroy(Notification $notification)
     {
-        $user = $this->user();
-        abort_unless($notification->receiver_id === $user->user_id, 403);
+        $this->authorize('delete', $notification);
 
         $notification->delete();
 

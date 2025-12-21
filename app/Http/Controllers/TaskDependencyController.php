@@ -11,6 +11,7 @@ class TaskDependencyController extends Controller
     public function index(Task $task)
     {
         $this->ensureProjectMembership($task->project);
+        $this->authorize('view', $task);
 
         return response()->json([
             'predecessors' => $task->predecessorLinks
@@ -27,11 +28,7 @@ class TaskDependencyController extends Controller
     public function store(Request $request, Task $task)
     {
         $this->ensureProjectMembership($task->project);
-        $role = $task->roleOf($this->userId());
-
-        if ($role !== 'coordinator' && $task->task_responsible_id !== $this->userId()) {
-            abort(403);
-        }
+        $this->authorize('manageDependencies', $task);
 
         $data = $request->validate([
             'type'    => ['required', 'in:predecessor,successor'],
@@ -99,11 +96,7 @@ class TaskDependencyController extends Controller
             abort(404);
         }
 
-        $role = $task->roleOf($this->userId());
-
-        if ($role !== 'coordinator' && $task->task_responsible_id !== $this->userId()) {
-            abort(403);
-        }
+        $this->authorize('manageDependencies', $task);
 
         $dependency->delete();
 

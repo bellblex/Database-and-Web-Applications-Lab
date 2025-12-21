@@ -81,13 +81,8 @@ class InvitationController extends Controller
     if (!auth()->check()) {
         return redirect()->route('login')->with('error', 'Precisas de estar logado para aceitar o convite.');
     }
+    $this->authorize('accept', $invitation);
     $userId = auth()->id();
-
-    // Only the invited user can accept
-    //change later
-    if ($userId !== $invitation->receiver_id) {
-        abort(403);
-    }
     $project = $invitation->project;
 
     // Attach the user to the project
@@ -111,11 +106,7 @@ class InvitationController extends Controller
 }
 public function decline(Invitation $invitation)
 {
-    $userId = auth()->id();
-    // Only the invited user can decline
-    if ($userId !== $invitation->receiver_id) {
-        abort(403);
-    }
+    $this->authorize('decline', $invitation);
 
     // Delete the invitation,
     // //ADD the policy

@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Project;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
@@ -29,10 +30,9 @@ class TaskPolicy
     /**
      * Determine whether the user can create models.
      */
-    public function create(User $user): bool
+    public function create(User $user, Project $project): bool
     {
-       // return $project->roleOf($user->user_id) === 'coordinator';
-    return true;
+        return $user->isAdmin() || $project->hasMember($user->user_id);
     }
 
     /**
@@ -73,5 +73,17 @@ class TaskPolicy
     public function forceDelete(User $user, Task $task): bool
     {
         return false;
+    }
+
+    public function manageDependencies(User $user, Task $task): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        $role = $task->roleOf($user->user_id);
+
+        return $role === 'coordinator'
+            || $task->task_responsible_id === $user->user_id;
     }
 }
