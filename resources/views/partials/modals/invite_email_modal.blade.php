@@ -5,7 +5,7 @@
             @csrf
             <div>
                 <h1 class="text-2xl font-semibold text-slate-900">Convidar membros por email</h1>
-                <p class="mt-2 text-sm text-slate-500">Só são enviados emails para utilizadores com conta ativa.</p>
+                <p class="mt-2 text-sm text-slate-500">O convidado recebe um email e uma notificação no Atlas para aceitar ou rejeitar o pedido.</p>
             </div>
 
             <div>

@@ -13,6 +13,11 @@
 
             </div>
 
+            @php
+                $profileStatus = old('status', $user->regularProfile?->status ?? 'offline');
+                $profileCustomStatus = old('custom_status', $user->regularProfile?->custom_status ?? null);
+            @endphp
+
             <form method="POST" action="{{ route('profile.update') }}" enctype="multipart/form-data" class="mt-6 space-y-4">
                 @csrf
                 @method('PATCH')
@@ -87,13 +92,13 @@
                         class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2"
                         data-status-select
                     >
-                        <option value="disponível" {{ old('status', $user->status) === 'disponível' ? 'selected' : '' }}>
+                        <option value="disponível" {{ $profileStatus === 'disponível' ? 'selected' : '' }}>
                             Disponível
                         </option>
-                        <option value="offline" {{ old('status', $user->status) === 'offline' ? 'selected' : '' }}>
+                        <option value="offline" {{ $profileStatus === 'offline' ? 'selected' : '' }}>
                             Offline
                         </option>
-                        <option value="customizável" {{ old('status', $user->status) === 'customizável' ? 'selected' : '' }}>
+                        <option value="customizável" {{ $profileStatus === 'customizável' ? 'selected' : '' }}>
                             Personalizado
                         </option>
                     </select>
@@ -102,7 +107,7 @@
                 {{-- CUSTOM STATUS --}}
                 <div
                     data-custom-status-wrapper
-                    class="{{ old('status', $user->status) === 'customizável' ? '' : 'hidden' }}"
+                    class="{{ $profileStatus === 'customizável' ? '' : 'hidden' }}"
                 >
                     <label class="text-sm font-medium text-slate-900" for="profile-custom-status">
                         Estado personalizado
@@ -113,7 +118,7 @@
                         type="text"
                         name="custom_status"
                         maxlength="60"
-                        value="{{ old('custom_status', $user->custom_status) }}"
+                        value="{{ $profileCustomStatus }}"
                         class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2"
                     >
                 </div>
@@ -154,6 +159,8 @@
     <form method="POST" action="{{ route('profile.update') }}" class="space-y-4">
         <input type="hidden" name="username" value="{{ $user->username }}">
         <input type="hidden" name="email" value="{{ $user->email }}">
+        <input type="hidden" name="status" value="{{ $profileStatus }}">
+        <input type="hidden" name="custom_status" value="{{ $profileCustomStatus }}">
         @csrf
         @method('PATCH')
 

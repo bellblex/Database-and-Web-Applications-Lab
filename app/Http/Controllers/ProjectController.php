@@ -7,13 +7,11 @@ use App\Models\User;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use App\Models\Invitation;
-use App\Mail\ProjectInvitationMail;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\DB;
 use App\Events\NotificationEvent;
-use App\Policies\ProjectPolicy;
+use App\Mail\ProjectInvitationMail;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Mail;
 
-use App\Http\Controllers\Mail\MailModel;
 class ProjectController extends Controller
 {
     // ============================================================
@@ -150,22 +148,26 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function notifyInvitationReceived(int $projectId, int $userId, ?Notification $notification = null): void
+    public function notifyInvitationReceived(Project $project, User $receiver, ?string $senderName = null): Notification
     {
-        if ($notification) {
-            event(new NotificationEvent($notification));
-            return;
-        }
+        $payload = json_encode([
+            't'   => 'invite',
+            's'   => Str::limit($senderName ?? $this->user()->username, 80, ''),
+            'pn'  => Str::limit($project->name, 80, ''),
+            'pid' => $project->project_id,
+        ]);
 
-        DB::statement('CALL proc_tran02(?, ?)', [$projectId, $userId]);
+        $notification = Notification::create([
+            'title'       => 'Convite para projeto',
+            'message_'    => $payload,
+            'created_at'  => now(),
+            'receiver_id' => $receiver->user_id,
+            'is_read'     => false,
+        ]);
 
-        $notification = Notification::where('receiver_id', $userId)
-            ->latest('notification_id')
-            ->first();
+        event(new NotificationEvent($notification));
 
-        if ($notification) {
-            event(new NotificationEvent($notification));
-        }
+        return $notification;
     }
 
 
@@ -230,7 +232,7 @@ class ProjectController extends Controller
             'is_accepted' => false,
         ]);
 
-        $this->notifyInvitationReceived($project->project_id, $user->user_id);
+        $this->notifyInvitationReceived($project, $user);
 
         $mailData = [
             'receiver_name' => $user->username,
@@ -271,23 +273,8 @@ class ProjectController extends Controller
                 'project_id' => $project->project_id,
                 'is_accepted' => false,
             ]);
-            
-            $payload = json_encode([
-                't'   => 'invite',
-                's'   => $this->user()->username,   // sender
-                'pn'  => $project->name,            // project name
-                'pid' => $project->project_id,      // project id
-            ]);
 
-            $notification = Notification::create([
-                'title'       => 'Convite para projeto',
-                'message_'    => substr($payload, 0, 248),
-                'created_at'  => now(),
-                'receiver_id' => $user->user_id,
-                'is_read'     => false,
-            ]);
-
-            $this->notifyInvitationReceived($project->project_id, $user->user_id, $notification);
+            $this->notifyInvitationReceived($project, $user);
 
             $mailData = [
                 'receiver_name' => $user->username,
