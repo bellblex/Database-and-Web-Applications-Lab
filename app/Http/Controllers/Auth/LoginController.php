@@ -43,10 +43,26 @@ class LoginController extends Controller
         ]);
 
         if (Auth::attempt($credentials, $request->filled('remember'))) {
+            $user = Auth::user();
+
+            // Prevent blocked users from signing in
+            if ($user->isBlocked()) {
+                $reason = $user->activeBlockReason();
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors([
+                    'email' => $reason
+                        ? 'A sua conta está bloqueada: ' . $reason
+                        : 'A sua conta está bloqueada.',
+                ])->onlyInput('email');
+            }
+
             $request->session()->regenerate();
 
             // Decide destination by role
-            $destinationRoute = Auth::user()->isAdmin()
+            $destinationRoute = $user->isAdmin()
                 ? 'admin.dashboard'
                 : 'dashboard';
 

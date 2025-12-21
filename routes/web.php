@@ -19,6 +19,7 @@ use App\Http\Controllers\ForumController;
 use App\Http\Controllers\TaskListController;
 use App\Http\Controllers\Mail\MailController;
 use App\Http\Controllers\GoogleController;
+use App\Http\Middleware\RejectBlockedUser;
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
@@ -86,7 +87,7 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
 // ---------------------------------------------
 // Authenticated
 // ---------------------------------------------
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', RejectBlockedUser::class])->group(function () {
     // Admin
     Route::get('/admin/dashboard', [AdminDashboardController::class,'__invoke'])->name('admin.dashboard');
     Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
