@@ -7,7 +7,7 @@
   
     @include('partials.sidebar', ['user' => $user])
 
-    {{-- Dashboard}}
+    {{-- Dashboard --}}
     <div class="flex-1">
 
         {{-- Header --}}
