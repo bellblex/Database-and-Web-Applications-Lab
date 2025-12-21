@@ -50,11 +50,11 @@ class ProjectPolicy
 
     /**
      * Determine whether the user can delete the model.
-     * //TODO
+     * //
      */
     public function delete(User $user, Project $project): bool
     {
-        return false;
+        return $user->isAdmin();
     }
 
     /**
@@ -90,17 +90,11 @@ class ProjectPolicy
         return $this->coordinate($user, $project);
     }
 
-   public function removeMember(User $user, Project $project, User $target): bool
-    {
-        if ($user->isAdmin()) return true;
+public function removeMember(User $user, Project $project, User $target): bool
+{
+    if ($user->isAdmin()) return true;
 
-        if (
-            $user->user_id === $target->user_id &&
-            $project->isCoordinatorFor($user->user_id)
-        ) {
-            return false;
-        }
+    return  $project->isCoordinatorFor($user->user_id);
+}
 
-        return $project->isCoordinatorFor($user->user_id);
-    }
 }

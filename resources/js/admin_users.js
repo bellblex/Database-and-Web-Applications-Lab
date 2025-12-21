@@ -8,7 +8,7 @@ export function setupUsersPage() {
     const modalEmail = document.getElementById('modalEmail');
     const modalSave = document.getElementById('modalSave');
     const modalCancel = document.getElementById('modalCancel');
-    const modalIsAdmin = document.getElementById('modalIsAdmin');
+    //const modalIsAdmin = document.getElementById('modalIsAdmin');
 
     if (
         !searchInput ||
@@ -16,7 +16,6 @@ export function setupUsersPage() {
         !modalEmail ||
         !modalSave ||
         !modalCancel ||
-        !modalIsAdmin ||
         tableRows.length === 0
     ) {
         return;
@@ -49,7 +48,7 @@ export function setupUsersPage() {
 
             modalUsername.value = row.dataset.username;
             modalEmail.value = row.dataset.email;
-            modalIsAdmin.checked = row.dataset.isAdmin === '1';
+            //modalIsAdmin.checked = row.dataset.isAdmin === '1';
 
             // use the generic modal system
             if (window.open_admin_user_modal) {
@@ -70,54 +69,42 @@ export function setupUsersPage() {
     // ===============================
     // SAVE USER
     // ===============================
-    modalSave.addEventListener('click', () => {
-        
-        const data = {
-            id: selectedUserId,
-            username: modalUsername.value,
-            email: modalEmail.value,
-            is_admin: modalIsAdmin.checked ? 1 : 0,
-        };
+modalSave.addEventListener('click', () => {
+    const data = {
+        id: selectedUserId,
+        username: modalUsername.value,
+        email: modalEmail.value,
+    };
 
-        fetch(window.updateUserRoute, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': window.csrfToken
-            },
-            body: JSON.stringify(data)
-        })
-        .then(res => res.json())
-        .then(res => {
-            if (!res.success) {
-                alert("Failed to update user.");
-                return;
-            }
+    fetch(window.updateUserRoute, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': window.csrfToken
+        },
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (!res.success) {
+            alert("Failed to update user.");
+            return;
+        }
 
-            // Update the table row
-            const row = tableRows.find(r => r.dataset.id === selectedUserId);
-            if (!row) return;
+        const row = tableRows.find(r => r.dataset.id === selectedUserId);
+        if (!row) return;
 
-            row.dataset.username = data.username;
-            row.dataset.email = data.email;
-            row.dataset.isAdmin = res.is_admin ? '1' : '0';
+        row.dataset.username = data.username;
+        row.dataset.email = data.email;
 
-            row.cells[0].textContent = data.username;
-            row.cells[1].textContent = data.email;
+        row.cells[0].textContent = data.username;
+        row.cells[1].textContent = data.email;
 
-            // admin badge update
-            const badge = row.cells[2].querySelector('span');
-            if (badge) {
-                badge.textContent = res.is_admin ? 'Sim' : 'Não';
-                badge.className = res.is_admin
-                    ? 'bg-emerald-50 text-emerald-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold'
-                    : 'bg-amber-50 text-amber-600 inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold';
-            }
-            // Close modal using generic modal system
-            if (window.close_admin_user_modal) {
-                window.close_admin_user_modal();
-            }
-        })
-        .catch(console.error);
-    });
+        if (window.close_admin_user_modal) {
+            window.close_admin_user_modal();
+        }
+    })
+    .catch(console.error);
+});
+
 }

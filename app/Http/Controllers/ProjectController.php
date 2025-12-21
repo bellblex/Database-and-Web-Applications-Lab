@@ -140,24 +140,33 @@ class ProjectController extends Controller
         ]);
     }
 
-    public function removeMember(Project $project, User $user)
-    {
-        $this->authorize('removeMember', [$project, $user]);
+public function removeMember(Project $project, User $user)
+{
+    // Autorização via Policy
+    $this->authorize('removeMember', [$project, $user]);
 
-        $isSelfRemoval = $user->user_id === $this->userId();
+    $isSelfRemoval = $user->user_id === $this->userId();
+    $role = $project->roleOf($user->user_id);
+    $memberCount = $project->users()->count();
 
-        $project->removeMember($user);
-
-        if ($isSelfRemoval) {
-            return redirect()
-                ->route('home')
-                ->with('success', 'Saíste do projeto.');
-        }
-
-        return redirect()
-            ->route('projects.members', $project)
-            ->with('success', 'Membro removido e tarefas foram desatribuídas.');
+    // Coordenador só pode sair se for o único membro
+    if ($role === 'coordinator' && $isSelfRemoval && $memberCount > 1) {
+        return redirect()->back()
+            ->with('error', 'Não podes sair do projeto porque és coordenador e há outros membros.');
     }
+    //
+    if ($isSelfRemoval) {
+        $project->removeMember($user);
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Saíste do projeto.');
+    }
+    $project->removeMember($user);
+    return redirect()
+        ->route('projects.members', $project)
+        ->with('success', 'Membro removido e tarefas foram desatribuídas.');
+}
+
 
     public function inviteMember(Request $request, Project $project, NotificationService $notifications)
     {

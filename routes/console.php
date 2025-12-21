@@ -13,24 +13,41 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::call(function () {
-    $tasks=Task::where('status', '!=', 'Done')  
+    $tasks = Task::where('status', '!=', 'Done')  
             ->where('due_at', '>=', now())
             ->where('due_at', '<=', now()->addDay())
             ->get();
-    //Nao havia transaction para isto
-    foreach($tasks as $task){
-        if($task->assignee_id){
-            $notification=Notification::create([
-                'receiver_id' => $task->assignee_id,
+
+    foreach ($tasks as $task) {
+        $recipients = [];
+
+        // Assignee
+        if ($task->assignee_id) {
+            $recipients[] = $task->assignee_id;
+        }
+
+        // Coordenador do projeto
+        $coordinatorId = $task->project?->users()
+            ->wherePivot('user_role', 'coordinator')
+            ->pluck('users.user_id')
+            ->first();
+
+        if ($coordinatorId && !in_array($coordinatorId, $recipients)) {
+            $recipients[] = $coordinatorId;
+        }
+
+        // Criar notificações
+        foreach ($recipients as $userId) {
+            $notification = Notification::create([
+                'receiver_id' => $userId,
                 'title' => 'Tarefa próxima do prazo',
                 'message_' => "A tarefa '{$task->name}' está próxima do prazo e ainda não foi concluída.",
             ]);
-            if($notification){
-                event(new NotificationEvent($notification));
-                Log::info("Due task notification sent for task: {$task->name}");
 
+            if ($notification) {
+                event(new NotificationEvent($notification));
+                Log::info("Due task notification sent for task: {$task->name} to user_id: $userId");
             }
         }
     }
-})->daily();
-
+})->everyMinute();

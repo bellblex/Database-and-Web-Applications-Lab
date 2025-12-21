@@ -24,9 +24,9 @@
                     Todos os projetos
                 </h2>
 
-                <input type="text"
+<!--                 <input type="text"
                        placeholder="//Todo"
-                       class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
+                       class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700"> -->
             </div>
 
             <div class="overflow-x-auto">
@@ -38,7 +38,7 @@
                             <th class="px-6 py-3 text-left">Coordenador</th>
                             <th class="px-6 py-3 text-left">Nº de membros</th>
                             <th class="px-6 py-3 text-left">Criado em</th>
-                            <th class="px-6 py-3 text-left">Suspenso?</th>
+                         <!--    <th class="px-6 py-3 text-left">Suspenso?</th> -->
                         </tr>
                     </thead>
                     <tbody>
@@ -61,9 +61,9 @@
                                 <td class="px-6 py-4">
                                     {{ $project['created_at'] }}
                                 </td>
-                                <td class="px-6 py-4">
+                           <!--      <td class="px-6 py-4">
                                     //TODO
-                                </td>
+                                </td> -->
                             </tr>
                         @empty
                             <tr>

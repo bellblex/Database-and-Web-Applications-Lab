@@ -64,10 +64,6 @@
         </div>
 
 
-        <label class="flex items-center gap-2 text-sm text-slate-700">
-            <input type="checkbox" name="remember" value="1" @checked(old('remember')) class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-200">
-            Manter sessão iniciada
-        </label>
 
         <button type="submit" class="w-full rounded-full bg-gradient-to-r from-indigo-600 to-rose-500 px-6 py-3 text-base font-semibold text-white transition hover:from-indigo-500 hover:to-rose-400">
             Entrar no Atlas

@@ -143,6 +143,15 @@ class ProfileController extends Controller
     {
         $user = $this->user();
         $this->authorize('delete', $user);
+        $coordinatorProjectsCount = $user->projects()
+        ->wherePivot('user_role', 'coordinator')
+        ->count();
+
+    if ($coordinatorProjectsCount > 0) {
+        return redirect()->back()
+            ->with('error', 'Não podes eliminar a conta porque és coordenador algum projeto.');
+    }
+
         DB::transaction(function () use ($user) {
             DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
         });

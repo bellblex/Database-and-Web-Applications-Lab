@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
+use App\Models\RegularUser;
 use App\Models\Project;
 use Illuminate\Support\Facades\Hash;
-use App\Http\Controllers\RegularUser;
+
 use Illuminate\Support\Facades\Gate;
 
 
@@ -58,17 +59,13 @@ class AdminDashboardController extends Controller
 
 
     if ($request->boolean('isAdmin')) {
-        // Make sure makeAdmin uses existing user_id
+
         $user->makeAdmin();
     } else {
         RegularUser::create([
             'user_id'     => $user->user_id,
-            'profile_pic' => [
-                'nullable',
-                'file',
-                'mimes:jpg,jpeg,png,webp',
-                'max:4096',
-            ],
+            'profile_pic' => null
+            ,
         ]);
     }
 
@@ -98,13 +95,13 @@ class AdminDashboardController extends Controller
         // -----------------------------
         // UPDATE ADMIN ROLE USING ELOQUENT
         // -----------------------------
-        $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
+/*         $requestedAdmin = filter_var($request->is_admin, FILTER_VALIDATE_BOOLEAN);
 
         if ($requestedAdmin) {
             $user->makeAdmin();
         } else {
             $user->removeAdmin();
-        }
+        } */
         
         return response()->json([
             'success'  => true,
