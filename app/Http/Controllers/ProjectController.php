@@ -136,7 +136,7 @@ class ProjectController extends Controller
     }
 
 
-    public function members(Project $project)
+    public function members(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
         $this->authorize('view',$project);
