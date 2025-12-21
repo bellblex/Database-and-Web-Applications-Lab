@@ -8,7 +8,7 @@
         <div class="flex gap-2">
             <a
                 href="{{ route('projects.forum', $project) }}"
-                class="rounded-2xl border border-atlas-200 px-4 py-2 text-sm font-semibold text-atlas-600 hover:bg-atlas-50"
+                class="rounded-2xl border border-slate-200 px-4 py-2 text-sm text-atlas-700 hover:bg-slate-50"
             >
                 Fórum
             </a>
@@ -19,9 +19,7 @@
                     >
                         Definições
                     </a>
-                    <button class="rounded-2xl border border-slate-200 px-4 py-2 text-slate-700">
-                        Partilhar
-                    </button>
+                    
         @endif
             <form method="POST" action="{{ route('projects.members.remove', ['project' => $project, 'user' => auth()->user()]) }}" class="inline">
                 @csrf
