@@ -43,6 +43,7 @@
 
             {{-- Search --}}
             <div class="w-full md:max-w-md">
+                <label for="membersSearch" class="sr-only">Pesquisar membros</label>
                 <div class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-500">
                     <i class="bi bi-search text-slate-400"></i>
                     <input type="text"

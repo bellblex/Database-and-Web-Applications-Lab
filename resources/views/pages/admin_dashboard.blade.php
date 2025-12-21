@@ -226,6 +226,7 @@
             <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between px-6 py-4 border-b border-slate-100">
                 <h2 class="text-xl font-semibold text-slate-900">Todos os utilizadores</h2>
                 <div class="flex gap-2 mt-2 sm:mt-0">
+                    <label for="userSearch" class="sr-only">Pesquisar utilizadores</label>
                     <input type="text" id="userSearch" placeholder="Pesquisar..."
                         class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
                     <button type="button" data-open-modal="addNewAccount" id="addNewAccount" 

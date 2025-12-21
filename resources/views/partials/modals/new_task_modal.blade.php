@@ -13,58 +13,61 @@
         <form method="POST" action="{{ route('projects.tasks.store', $project) }}" class="mt-6 space-y-4">
             @csrf
 
-            {{-- Título --}}
-            <div>
-                <label class="text-sm font-medium text-slate-900">Título</label>
-                <input type="text"
-                       name="name"
-                       required
-                       maxlength="80"
-                       value="{{ old('name') }}"
-                       class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2">
-            </div>
+            <fieldset class="space-y-4 border-0 p-0 m-0">
+                <legend class="sr-only">Detalhes da tarefa</legend>
 
-            {{-- Descrição --}}
-            <div>
-                <label class="text-sm font-medium text-slate-900">Descrição</label>
-                <textarea name="description"
-                          rows="3"
-                          maxlength="256"
-                          required
-                          class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2">{{ old('description') }}</textarea>
-            </div>
-
-            {{-- PRIORIDADE + PRAZO --}}
-            <div class="grid gap-4 md:grid-cols-2">
+                {{-- Título --}}
                 <div>
-                    <label class="text-sm font-medium text-slate-900">Prioridade</label>
-                    <select name="priority"
-                            class="mt-2 w-full rounded-2xl border px-4 py-2">
-                        @foreach (['Urgent','High','Medium','Low'] as $priority)
-                            <option value="{{ $priority }}"
-                                @selected(old('priority','Medium') === $priority)>
-                                {{ $priority }}
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-
-                <div>
-                    <label class="text-sm font-medium text-slate-900">Prazo</label>
-                    <input type="date"
-                           name="due_at"
+                    <label class="text-sm font-medium text-slate-900">Título</label>
+                    <input type="text"
+                           name="name"
                            required
-                           min="{{ now()->toDateString() }}"
-                           value="{{ old('due_at') }}"
-                           class="mt-2 w-full rounded-2xl border px-4 py-2">
+                           maxlength="80"
+                           value="{{ old('name') }}"
+                           class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2">
                 </div>
-            </div>
+
+                {{-- Descrição --}}
+                <div>
+                    <label class="text-sm font-medium text-slate-900">Descrição</label>
+                    <textarea name="description"
+                              rows="3"
+                              maxlength="256"
+                              required
+                              class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2">{{ old('description') }}</textarea>
+                </div>
+
+                {{-- PRIORIDADE + PRAZO --}}
+                <div class="grid gap-4 md:grid-cols-2">
+                    <div>
+                        <label class="text-sm font-medium text-slate-900">Prioridade</label>
+                        <select name="priority"
+                                class="mt-2 w-full rounded-2xl border px-4 py-2">
+                            @foreach (['Urgent','High','Medium','Low'] as $priority)
+                                <option value="{{ $priority }}"
+                                    @selected(old('priority','Medium') === $priority)>
+                                    {{ $priority }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="text-sm font-medium text-slate-900">Prazo</label>
+                        <input type="date"
+                               name="due_at"
+                               required
+                               min="{{ now()->toDateString() }}"
+                               value="{{ old('due_at') }}"
+                               class="mt-2 w-full rounded-2xl border px-4 py-2">
+                    </div>
+                </div>
+            </fieldset>
 
             {{-- ONLY FOR COORDINATOR --}}
             @if ($userRole === 'coordinator')
-                <div class="mt-4 pt-4 border-t border-slate-200">
-
-                    <h3 class="text-sm font-semibold text-slate-900 mb-3">Atribuições</h3>
+                <fieldset class="mt-4 space-y-4 border-0 p-0 m-0 pt-4 border-t border-slate-200">
+                    <legend class="text-sm font-semibold text-slate-900 mb-1">Atribuições</legend>
 
                     {{-- RESPONSÁVEL --}}
                     <div>
@@ -78,7 +81,7 @@
                     </div>
 
                     {{-- ASSIGNADO --}}
-                    <div class="mt-4">
+                    <div>
                         <label class="text-sm font-medium text-slate-900">Atribuído (email)</label>
                         <input type="email"
                                name="assignee"
@@ -87,7 +90,7 @@
                                value="{{ old('assignee') }}">
                     </div>
 
-                </div>
+                </fieldset>
             @endif
 
             {{-- BUTTONS --}}
