@@ -25,15 +25,17 @@ class SearchService
 
         return Project::query()
             ->forUser($userId)
+            ->withTaskStats()         
             ->withMemberCount()
             ->withUserPivotFor($userId)
             ->where(function ($q) use ($tsQuery, $search) {
                 $q->whereRaw("project.tsvectors @@ to_tsquery('english', ?)", [$tsQuery])
-                  ->orWhere('name', 'ILIKE', "%{$search}%")
-                  ->orWhere('description', 'ILIKE', "%{$search}%");
+                ->orWhere('name', 'ILIKE', "%{$search}%")
+                ->orWhere('description', 'ILIKE', "%{$search}%");
             })
             ->get();
     }
+
 
     // ---------------- TASK SEARCH ----------------
     public function searchTasks(int $userId, string $search): Collection
