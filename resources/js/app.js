@@ -4,7 +4,7 @@ import './echo';
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
 import { setupModal } from './modal.js';
-import { setupProjectTags } from './tag.js';
+import { setupProjectTags, setupTaskTagSelection } from './tag.js';
 import { setupProjectSearch, setupFavoriteToggle, setupArchiveToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
@@ -275,4 +275,5 @@ document.addEventListener('DOMContentLoaded', () => {
         closeOnLinkClick: true,
     }));
     safeInit('mountToasts', mountToasts);
+    safeInit('mountToasts', setupTaskTagSelection);
 });

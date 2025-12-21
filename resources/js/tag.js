@@ -67,3 +67,33 @@ export function setupProjectTags() {
 
     loadTags();
 }
+
+export function setupTaskTagSelection() {
+    document.querySelectorAll('.tag-toggle').forEach(button => {
+        button.addEventListener('click', () => {
+            const tagId = button.dataset.tagId;
+            const wrapper = button.closest('div');
+            const hiddenInput = wrapper.parentElement.querySelector('input[name="tags"]');
+
+            if (!hiddenInput) return;
+
+            let selected = hiddenInput.value
+                ? hiddenInput.value.split(',').filter(Boolean)
+                : [];
+
+            const isSelected = selected.includes(tagId);
+
+            if (isSelected) {
+                selected = selected.filter(id => id !== tagId);
+                button.classList.remove('bg-atlas-500', 'text-white', 'border-atlas-600');
+                button.classList.add('bg-gray-50', 'text-gray-700', 'border-gray-300');
+            } else {
+                selected.push(tagId);
+                button.classList.add('bg-atlas-500', 'text-white', 'border-atlas-600');
+                button.classList.remove('bg-gray-50', 'text-gray-700', 'border-gray-300');
+            }
+
+            hiddenInput.value = selected.join(',');
+        });
+    });
+}
