@@ -34,17 +34,19 @@ class ProjectController extends Controller
             ->withMemberCount()
             ->withUserPivotFor($userId);
 
-        if ($sort === 'favorites') {
-            $projectsQuery
-                ->leftJoin('related_to as rt', function ($join) use ($userId) {
-                    $join->on('rt.project_id', '=', 'project.project_id')
-                        ->where('rt.user_id', $userId);
-                })
-                ->orderByRaw('COALESCE(rt.is_favorite, false) DESC')
-                ->orderBy('project.created_at', 'desc')
-                ->orderBy('project.project_id', 'desc')
-                ->select('project.*');
-        } elseif ($sort === 'oldest') {
+    if ($sort === 'favorites') {
+        $projectsQuery
+            ->addSelect([
+                'is_favorite' => Project::select('is_favorite')
+                    ->from('related_to')
+                    ->whereColumn('related_to.project_id', 'project.project_id')
+                    ->where('related_to.user_id', $userId)
+                    ->limit(1)
+            ])
+            ->orderByDesc('is_favorite')
+            ->orderByDesc('created_at');
+    }
+    elseif ($sort === 'oldest') {
             $projectsQuery
                 ->orderBy('project.created_at', 'asc')
                 ->orderBy('project.project_id', 'asc');
