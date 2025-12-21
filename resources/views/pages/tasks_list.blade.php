@@ -128,7 +128,12 @@
                             </select>
                         </div>
                     </fieldset>
-
+                    <div class="flex items-end">
+                        <button type="submit"
+                                class="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            Aplicar filtros
+                        </button>
+                    </div>
                 </form>
             </div>
 

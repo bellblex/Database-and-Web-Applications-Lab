@@ -36,6 +36,13 @@ class ProjectController extends Controller
             ->withMemberCount()
             ->withUserPivotFor($userId);
 
+        if ($search !== '') {
+            $projectsQuery->where(function ($q) use ($search) {
+                $q->where('project.name', 'ILIKE', "%{$search}%")
+                    ->orWhere('project.description', 'ILIKE', "%{$search}%");
+            });
+        }
+
         if ($sort === 'favorites') {
             $projectsQuery
                 ->leftJoin('related_to as rt', function ($join) use ($userId) {
@@ -136,8 +143,17 @@ class ProjectController extends Controller
 
         $user = $this->user();
         $summary = $project->computeSummary();
+        $search = trim((string) $request->query('search', ''));
 
         $members = $project->sortedMembers();
+        if ($search !== '') {
+            $members = $members->filter(function ($member) use ($search) {
+                $name  = strtolower($member->username ?? '');
+                $email = strtolower($member->email ?? '');
+                $term  = strtolower($search);
+                return str_contains($name, $term) || str_contains($email, $term);
+            })->values();
+        }
 
         $userRole = $project->roleOf($this->userId());
 
@@ -146,7 +162,8 @@ class ProjectController extends Controller
             'project'   => $project,
             'members'   => $members,
             'summary'   => $summary,
-            'userRole'  => $userRole
+            'userRole'  => $userRole,
+            'search'    => $search,
         ]);
     }
 
