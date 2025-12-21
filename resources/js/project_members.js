@@ -96,7 +96,7 @@ export async function openUserProfile(userId) {
     document.getElementById('up-joined').textContent = data.joined_at;
 
     const avatar = document.getElementById('up-avatar');
-    avatar.src = data.profile_pic ? `/storage/${data.profile_pic}` : '/images/default-profile.svg';
+    avatar.src = data.profile_pic ?? '/images/default-profile.svg';
 
    const statusRow = document.getElementById('up-status-row');
     const statusSpan = document.getElementById('up-status');
