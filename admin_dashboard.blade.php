@@ -242,7 +242,8 @@
                             data-email="{{ $user['email'] }}"
                             data-is-admin="{{ $user['is_admin'] ? '1' : '0' }}"
                             data-blocked="{{ $user['blocked'] ? '1' : '0' }}"
-                            data-block-reason="{{ $user['block_reason'] ?? '' }}">
+                            data-block-reason="{{ $user['block_reason'] ?? '' }}"
+                            data-deleted="{{ $user['deleted'] ? '1' : '0' }}">
                             <td class="px-6 py-4">{{ $user['username'] }}</td>
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">
@@ -251,8 +252,19 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="{{ $user['blocked'] ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600' }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
-                                    {{ $user['blocked'] ? 'Blocked' : 'Active' }}
+                                @php
+                                    $statusMeta = [
+                                        'label' => 'Active',
+                                        'classes' => 'bg-emerald-50 text-emerald-600',
+                                    ];
+                                    if ($user['deleted']) {
+                                        $statusMeta = ['label' => 'Deleted', 'classes' => 'bg-slate-200 text-slate-700'];
+                                    } elseif ($user['blocked']) {
+                                        $statusMeta = ['label' => 'Blocked', 'classes' => 'bg-rose-50 text-rose-600'];
+                                    }
+                                @endphp
+                                <span data-role="status-badge" class="{{ $statusMeta['classes'] }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
+                                    {{ $statusMeta['label'] }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
