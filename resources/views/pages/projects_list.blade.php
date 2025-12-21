@@ -21,12 +21,13 @@
                     </div>
 
                     {{-- Create --}}
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                    <form method="GET" action="{{ route('projects') }}" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
                         <label for="projects-search" class="sr-only">Pesquisar projetos</label>
                         <input
                             type="text"
                             id="projects-search"
                             name="search"
+                            value="{{ $filters['search'] ?? '' }}"
                             data-project-search
                             placeholder="Pesquisar projetos..."
                             class="w-full rounded-2xl border px-4 py-2 sm:w-72"
@@ -39,14 +40,19 @@
                             <option value="favorites" @selected(($filters['sort'] ?? '') === 'favorites')>Favoritos</option>
                             <option value="archived" @selected(($filters['sort'] ?? '') === 'archived')>Arquivados</option>
                         </select>
-                          <button
+
+                        <button type="submit" class="h-12 rounded-2xl border border-slate-200 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+                            Aplicar
+                        </button>
+
+                        <button
                             type="button"
                             data-open-modal="create-modal"
                             id="addMemberBtn"
                             class="inline-flex h-12 items-center justify-center rounded-2xl bg-atlas-500 px-6 text-sm font-semibold text-white transition hover:bg-atlas-900">
                             Adicionar projeto
                         </button>
-                    </div>
+                    </form>
                 </div>
 
                 @if (session('success'))

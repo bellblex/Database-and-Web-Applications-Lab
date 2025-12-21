@@ -24,6 +24,7 @@ class AdminDashboardController extends Controller
         Gate::authorize('admin-access');
         $user = auth()->user();
         $activeTab = $request->get('tab', 'projects');
+        $userSearch = trim((string) $request->get('user_search', ''));
 
         $activeUsersQuery = User::where('is_deleted', false);
 
@@ -42,6 +43,12 @@ class AdminDashboardController extends Controller
 
         // User list
         $users = User::with(['adminEntry', 'latestBlock'])
+            ->when($userSearch, function ($q) use ($userSearch) {
+                $q->where(function ($inner) use ($userSearch) {
+                    $inner->where('username', 'ILIKE', "%{$userSearch}%")
+                        ->orWhere('email', 'ILIKE', "%{$userSearch}%");
+                });
+            })
             ->orderBy('username')
             ->get()
             ->map(fn($u) => [
@@ -80,6 +87,7 @@ class AdminDashboardController extends Controller
             'users' => $users,
             'projects'   => $projects,
             'activeTab'  => $activeTab,
+            'userSearch' => $userSearch,
         ]);
     }
 

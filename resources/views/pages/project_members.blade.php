@@ -42,16 +42,19 @@
             </div>
 
             {{-- Search --}}
-            <div class="w-full md:max-w-md">
+            <form class="w-full md:max-w-md" method="GET" action="{{ route('projects.members', $project) }}">
                 <label for="membersSearch" class="sr-only">Pesquisar membros</label>
                 <div class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2 text-sm text-slate-500">
                     <i class="bi bi-search text-slate-400"></i>
                     <input type="text"
                         id="membersSearch"
+                        name="search"
+                        value="{{ $search ?? '' }}"
                         placeholder="Procurar membros por nome ou email"
                         class="w-full border-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
+                    <button type="submit" class="rounded-xl border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Pesquisar</button>
                 </div>
-            </div>
+            </form>
 
             {{-- Buttons --}}
             @if ($isCoordinator)
