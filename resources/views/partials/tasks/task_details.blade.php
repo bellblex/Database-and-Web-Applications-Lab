@@ -2,6 +2,7 @@
     class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
     data-task-id="{{ $task['id'] }}"
 >
+    <h2 class="sr-only">Detalhes da tarefa</h2>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
@@ -9,17 +10,18 @@
         <div class="space-y-5">
 
             {{-- Description --}}
-            <div>
-                <p class="text-sm font-semibold text-slate-700 mb-1">Descrição</p>
+            <section aria-labelledby="task-description-heading">
+                <h3 id="task-description-heading" class="text-sm font-semibold text-slate-700 mb-1">Descrição</h3>
                 <p class="text-slate-700 leading-relaxed whitespace-pre-line">
                     {{ $task['description'] }}
                 </p>
-            </div>
+            </section>
 
             <div class="h-px bg-slate-100"></div>
 
             {{-- Dates --}}
-            <div class="space-y-2">
+            <section aria-labelledby="task-dates-heading" class="space-y-2">
+                <h3 id="task-dates-heading" class="text-sm font-semibold text-slate-700">Datas</h3>
                 <p class="text-sm text-slate-500 flex items-center gap-2">
                     <i class="bi bi-calendar-event text-slate-400"></i>
                     <strong>Criada em:</strong> {{ $task['created_at'] }}
@@ -37,21 +39,21 @@
                         <strong>Concluída:</strong> {{ $task['completed_at'] }}
                     </p>
                 @endif
-            </div>
+            </section>
 
             <div class="h-px bg-slate-100"></div>
 
-  {{-- Tags --}}
-              <div>
-                <p class="text-sm font-semibold text-slate-700 mb-1">Tags</p>
+            {{-- Tags --}}
+            <section aria-labelledby="task-tags-heading">
+                <h3 id="task-tags-heading" class="text-sm font-semibold text-slate-700 mb-1">Tags</h3>
 
                 <ul id="existingTags" class="space-y-2">
                     @forelse ($task['tags'] as $tag)
                         <li class="flex justify-between items-center">
-                           
+
                             <span  class="px-2 py-1 rounded-full text-xs font-semibold
                     bg-gray-100 text-gray-600">{{ $tag['name'] }}</span>
-    
+
 
                         </li>
                     @empty
@@ -60,7 +62,7 @@
                         </li>
                     @endforelse
                 </ul>
-            </div>
+            </section>
 
         </div>
 
@@ -68,20 +70,21 @@
         <div class="space-y-5">
 
             {{-- Project --}}
-            <div>
-                <p class="text-sm font-semibold text-slate-700 mb-1">Projeto</p>
+            <section aria-labelledby="task-project-heading">
+                <h3 id="task-project-heading" class="text-sm font-semibold text-slate-700 mb-1">Projeto</h3>
                 <a
                     href="{{ route('projects.show', $task['project']->project_id) }}"
                     class="text-atlas-600 font-medium hover:text-atlas-800"
                 >
                     {{ $task['project']->name }}
                 </a>
-            </div>
+            </section>
 
             <div class="h-px bg-slate-100"></div>
 
             {{-- People --}}
-            <div class="space-y-2">
+            <section aria-labelledby="task-people-heading" class="space-y-2">
+                <h3 id="task-people-heading" class="text-sm font-semibold text-slate-700 mb-1">Equipa</h3>
                 <p class="text-sm text-slate-500 flex items-center gap-2">
                     <i class="bi bi-person-badge text-slate-400"></i>
                     <strong>Responsável:</strong>
@@ -93,13 +96,13 @@
                     <strong>Atribuída a:</strong>
                     {{ $task['assignee_name'] ?? '—' }}
                 </p>
-            </div>
+            </section>
 
             <div class="h-px bg-slate-100"></div>
 
             {{-- Priority --}}
-            <div>
-                <p class="text-sm font-semibold text-slate-700 mb-1">Prioridade</p>
+            <section aria-labelledby="task-priority-heading">
+                <h3 id="task-priority-heading" class="text-sm font-semibold text-slate-700 mb-1">Prioridade</h3>
                 <span class="px-2 py-1 rounded-full text-xs font-semibold
                     @if ($task['priority'] === 'Urgent') bg-rose-50 text-rose-600
                     @elseif ($task['priority'] === 'High') bg-amber-50 text-amber-600
@@ -108,11 +111,11 @@
                     @endif">
                     {{ $task['priority'] }}
                 </span>
-            </div>
+            </section>
 
             {{-- Status --}}
-            <div>
-                <p class="text-sm font-semibold text-slate-700 mb-1">Estado</p>
+            <section aria-labelledby="task-status-heading">
+                <h3 id="task-status-heading" class="text-sm font-semibold text-slate-700 mb-1">Estado</h3>
                 <span class="px-2 py-1 rounded-full text-xs font-semibold
                     @if ($task['status'] === 'Done') bg-emerald-50 text-emerald-600
                     @elseif ($task['status'] === 'InProgress') bg-amber-50 text-amber-600
@@ -120,7 +123,7 @@
                     @endif">
                     {{ $task['status'] }}
                 </span>
-            </div>
+            </section>
 
         </div>
     </div>
