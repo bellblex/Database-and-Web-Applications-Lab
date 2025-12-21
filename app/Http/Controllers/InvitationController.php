@@ -32,9 +32,11 @@ class InvitationController extends Controller
 
 
     public function notifyInvitationAccepted(Invitation $invitation): void {
-            DB::statement('CALL proc_tran03(?)', [  $invitation->invitation_id]);
-            $notification = Notification::latest('notification_id')->first();
-            if ($notification) {
+            DB::transaction(function () use ($invitation) {
+                DB::statement('CALL proc_tran03(?)', [  $invitation->invitation_id]);
+            });
+
+            if ($notification = Notification::latest('notification_id')->first()) {
                 event(new NotificationEvent($notification));
             }
         }

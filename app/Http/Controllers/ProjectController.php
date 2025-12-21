@@ -361,10 +361,11 @@ class ProjectController extends Controller
 
         if ($invitation) {
             try {
-                DB::statement('CALL proc_tran03(?)', [$invitation->invitation_id]);
+                DB::transaction(function () use ($invitation) {
+                    DB::statement('CALL proc_tran03(?)', [$invitation->invitation_id]);
+                });
 
-                $notification = Notification::latest('notification_id')->first();
-                if ($notification) {
+                if ($notification = Notification::latest('notification_id')->first()) {
                     event(new NotificationEvent($notification));
                 }
             } catch (\Throwable $e) {
