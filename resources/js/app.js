@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Admin modal', () =>
         setupModal({
             modalId: 'admin_user_modal',
-            openSelector: '[data-open-modal="admin-modal"]',
+            openSelector: '[data-open-modal="admin-user-modal"]',
             closeSelector: '[data-close-modal]',
             focusSelector: '[data-focus]',
             lockScroll: true

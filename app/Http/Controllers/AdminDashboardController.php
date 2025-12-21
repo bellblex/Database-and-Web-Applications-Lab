@@ -15,20 +15,22 @@ use App\Models\SuspendProject;
 use App\Models\BlockUser;
 use App\Models\RegularUser;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
-    public function __invoke()
+    public function __invoke(Request $request)
     {
         Gate::authorize('admin-access');
         $user = auth()->user();
+        $activeTab = $request->get('tab', 'projects');
 
         // Statistics
         $stats = [
             'total_projects'    => Project::count(),
             'active_projects'   => Project::active()->count(),
             'archived_projects' => Project::archived()->count(),
-           'suspended_projects' => Project::archived()->count(),
+            'suspended_projects'=> Project::whereHas('suspensionEntries')->count(),
             'total_users'       => User::count(),
             'admin_users'       => User::whereHas('adminEntry')->count(),
             'blocked_users'     => User::whereHas('latestBlock')->count(),
@@ -207,6 +209,34 @@ class AdminDashboardController extends Controller
         ]);
     }
 
+    // Search users (AJAX)
+    public function searchUsers(Request $request)
+    {
+        $this->authorize('admin-access');
+
+        $query = trim((string) $request->get('query', ''));
+
+        $users = User::with(['adminEntry', 'latestBlock'])
+            ->when($query, function ($q) use ($query) {
+                $q->where(function ($inner) use ($query) {
+                    $inner->where('username', 'ILIKE', "%{$query}%")
+                        ->orWhere('email', 'ILIKE', "%{$query}%");
+                });
+            })
+            ->orderBy('username')
+            ->limit(50)
+            ->get()
+            ->map(fn($u) => [
+                'id'           => $u->user_id,
+                'username'     => $u->username,
+                'email'        => $u->email,
+                'is_admin'     => $u->isAdmin(),
+                'blocked'      => $u->isBlocked(),
+                'block_reason' => $u->activeBlockReason(),
+            ]);
+
+        return response()->json(['users' => $users]);
+    }
 
     // Create new user (admin action)
     public function createNewUser(Request $request)

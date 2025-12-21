@@ -240,7 +240,7 @@ class Project extends BaseModel
 
     public function isSuspended(): bool
     {
-        return (bool) $this->is_archived;
+        return (bool) ($this->latestSuspension()->first());
     }
 
     public function scopeActive($query)
@@ -253,4 +253,12 @@ class Project extends BaseModel
         return $query->where('is_archived', true);
     }
 
+    public function suspensionReason(): ?string
+    {
+        if (! $this->isSuspended()) {
+            return null;
+        }
+
+        return $this->latestSuspension?->reason;
+    }
 }

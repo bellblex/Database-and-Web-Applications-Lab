@@ -144,4 +144,13 @@ class User extends Authenticatable
             ->latest('blocked_at');
     }
 
+    public function isBlocked(): bool
+    {
+        return (bool) $this->latestBlock;
+    }
+
+    public function activeBlockReason(): ?string
+    {
+        return $this->isBlocked() ? $this->latestBlock?->reason : null;
+    }
 }
