@@ -94,35 +94,40 @@
                       action="{{ route('tasks.index', $project) }}"
                       class="flex flex-wrap gap-3 rounded-3xl border border-slate-200 bg-white px-4 py-3 text-sm"
                       data-task-filter-form>
-                    <div class="flex flex-col gap-1">
-                        <label class="text-xs font-semibold text-slate-500">Pesquisar</label>
-                        <input type="text"
-                               name="search_all"
-                               value="{{ $searchAll }}"
-                               placeholder="Ex: login, urgente, responsável"
-                               class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
-                    </div>
+                    <fieldset class="flex flex-wrap gap-3 border-0 p-0 m-0 min-w-0">
+                        <legend class="sr-only">Filtros de tarefas</legend>
 
-                    <div class="flex flex-col gap-1">
-                        <label class="text-xs font-semibold text-slate-500">Ordenar por</label>
-                        <select name="sort_all"
-                                class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
-                            <option value="due_at" @selected($taskSortField === 'due_at')>Prazo</option>
-                            <option value="priority" @selected($taskSortField === 'priority')>Prioridade</option>
-                            <option value="status" @selected($taskSortField === 'status')>Estado</option>
-                            <option value="name" @selected($taskSortField === 'name')>Nome</option>
-                            <option value="created_at" @selected($taskSortField === 'created_at')>Data de criação</option>
-                        </select>
-                    </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-slate-500" for="task-search-all">Pesquisar</label>
+                            <input type="text"
+                                   id="task-search-all"
+                                   name="search_all"
+                                   value="{{ $searchAll }}"
+                                   placeholder="Ex: login, urgente, responsável"
+                                   class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
+                        </div>
 
-                    <div class="flex flex-col gap-1">
-                        <label class="text-xs font-semibold text-slate-500">Ordem</label>
-                        <select name="sort_dir"
-                                class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
-                            <option value="asc" @selected($taskSortDirection === 'asc')>Ascendente</option>
-                            <option value="desc" @selected($taskSortDirection === 'desc')>Descendente</option>
-                        </select>
-                    </div>
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-slate-500" for="task-sort-all">Ordenar por</label>
+                            <select id="task-sort-all" name="sort_all"
+                                    class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
+                                <option value="due_at" @selected($taskSortField === 'due_at')>Prazo</option>
+                                <option value="priority" @selected($taskSortField === 'priority')>Prioridade</option>
+                                <option value="status" @selected($taskSortField === 'status')>Estado</option>
+                                <option value="name" @selected($taskSortField === 'name')>Nome</option>
+                                <option value="created_at" @selected($taskSortField === 'created_at')>Data de criação</option>
+                            </select>
+                        </div>
+
+                        <div class="flex flex-col gap-1">
+                            <label class="text-xs font-semibold text-slate-500" for="task-sort-dir">Ordem</label>
+                            <select id="task-sort-dir" name="sort_dir"
+                                    class="rounded-2xl border border-slate-200 px-3 py-1.5 text-sm focus:border-atlas-300 focus:ring-0">
+                                <option value="asc" @selected($taskSortDirection === 'asc')>Ascendente</option>
+                                <option value="desc" @selected($taskSortDirection === 'desc')>Descendente</option>
+                            </select>
+                        </div>
+                    </fieldset>
 
                 </form>
             </div>

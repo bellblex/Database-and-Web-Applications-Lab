@@ -22,15 +22,18 @@
 
                     {{-- Create --}}
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end">
+                        <label for="projects-search" class="sr-only">Pesquisar projetos</label>
                         <input
                             type="text"
+                            id="projects-search"
                             name="search"
                             data-project-search
                             placeholder="Pesquisar projetos..."
                             class="w-full rounded-2xl border px-4 py-2 sm:w-72"
                         />
 
-                        <select name="sort" class="h-12 rounded-2xl border px-4">
+                        <label for="projects-sort" class="sr-only">Ordenar projetos</label>
+                        <select id="projects-sort" name="sort" class="h-12 rounded-2xl border px-4">
                             <option value="newest" @selected(($filters['sort'] ?? '') === 'newest')>Mais recentes</option>
                             <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>Mais antigos</option>
                             <option value="favorites" @selected(($filters['sort'] ?? '') === 'favorites')>Favoritos</option>

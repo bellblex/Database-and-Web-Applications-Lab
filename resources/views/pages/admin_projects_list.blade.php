@@ -34,7 +34,9 @@
                     Todos os projetos
                 </h2>
 
+                <label for="admin-projects-filter" class="sr-only">Filtrar projetos</label>
                 <input type="text"
+                       id="admin-projects-filter"
                        placeholder="Filtrar por nome, descrição ou coordenador"
                        class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
             </div>
