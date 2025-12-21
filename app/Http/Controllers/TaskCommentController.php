@@ -11,6 +11,7 @@ class TaskCommentController extends Controller
     public function index(Task $task)
     {
         $this->ensureProjectMembership($task->project);
+        $this->authorize('view', $task);
 
         $role = $task->roleOf($this->userId());
 
@@ -26,6 +27,7 @@ class TaskCommentController extends Controller
     public function store(Request $request, Task $task)
     {
         $this->ensureProjectMembership($task->project);
+        $this->authorize('view', $task);
 
         $data = $request->validate([
             'message' => ['required', 'string', 'max:512'],
@@ -64,12 +66,7 @@ class TaskCommentController extends Controller
             abort(404);
         }
 
-        $userId = $this->userId();
-        $role = $task->roleOf($userId);
-
-        if ($comment->user_id !== $userId && $role !== 'coordinator') {
-            abort(403);
-        }
+        $this->authorize('delete', $comment);
 
         $comment->delete();
         $task->decrement('nr_comment');

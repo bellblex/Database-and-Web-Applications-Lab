@@ -17,7 +17,9 @@ class TagController extends Controller
             return response()->json(['error' => 'Sem project Id'], 400);
         }
 
-        //perguntar ao sor se posso fazer isto aqui
+        $project = Project::findOrFail($projectId);
+        $this->authorize('view', $project);
+
         $tags = Tag::where('project_id', $projectId)->get();
         return response()->json($tags);
     }
@@ -29,7 +31,7 @@ class TagController extends Controller
             'project_id' => 'required|exists:project,project_id',
         ]);
         $project = Project::findOrFail($data['project_id']);
-        $this->authorize('create', $project);
+        $this->authorize('create', [Tag::class, $project]);
 
         $tag = Tag::create($data);
         return response()->json($tag);
@@ -48,6 +50,7 @@ class TagController extends Controller
     if (!$taskId) return response()->json(['error' => 'Task ID required'], 400);
 
     $task = Task::findOrFail($taskId);
+    $this->authorize('view', $task);
     return response()->json($task->tags);
 }
 public function attachTag(Request $request)
@@ -58,6 +61,7 @@ public function attachTag(Request $request)
     ]);
 
     $task = Task::findOrFail($data['task_id']);
+    $this->authorize('update', $task);
 
     // Desta froma o cordenator nao tem de saber as coisas de cor e pode sempre remover no projeto
     $tag = Tag::firstOrCreate([
@@ -75,6 +79,7 @@ public function detachTag(Request $request, $tagId)
     if (!$taskId) return response()->json(['error' => 'Task ID required'], 400);
 
     $task = Task::findOrFail($taskId);
+    $this->authorize('update', $task);
     $task->tags()->detach($tagId);
 
     return response()->json(['success' => true]);

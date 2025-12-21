@@ -16,6 +16,7 @@ class TaskController extends Controller
     {
         $user = $this->user();
         $this->ensureProjectMembership($project);
+        $this->authorize('view', $project);
         //Aqui o ensuremembership substitui a polic
         $base = Task::visibleTo($this->userId(), $project->project_id);
 
@@ -118,8 +119,7 @@ class TaskController extends Controller
    public function store(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-
-        //$this->authorize('create',$project);
+        $this->authorize('create', [Task::class, $project]);
         $role = $project->roleOf($this->userId());
 
 
@@ -319,6 +319,7 @@ class TaskController extends Controller
     public function show(Task $task)
     {
         $this->ensureProjectMembership($task->project);
+        $this->authorize('view', $task);
 
         $user = $this->user();
 

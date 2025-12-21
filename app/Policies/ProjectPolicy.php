@@ -79,4 +79,9 @@ class ProjectPolicy
               return $coordinator && $coordinator->user_id === $user->user_id;
 
     }
+
+    public function updateMembers(User $user, Project $project): bool
+    {
+        return $this->coordinatorPermission($user, $project);
+    }
 }

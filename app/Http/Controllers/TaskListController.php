@@ -13,7 +13,7 @@ class TaskListController extends Controller
     public function storeGroup(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-        abort_unless($project->roleOf($this->userId()) === 'coordinator', 403);
+        $this->authorize('coordinatorPermission', $project);
 
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
@@ -35,7 +35,7 @@ class TaskListController extends Controller
     public function storeList(Request $request, Project $project)
     {
         $this->ensureProjectMembership($project);
-        abort_unless($project->roleOf($this->userId()) === 'coordinator', 403);
+        $this->authorize('coordinatorPermission', $project);
 
         $data = $request->validate([
             'name'        => ['required', 'string', 'max:80'],
@@ -60,7 +60,7 @@ class TaskListController extends Controller
     public function assign(Request $request, Project $project, TaskList $taskList)
     {
         $this->ensureProjectMembership($project);
-        abort_unless($project->roleOf($this->userId()) === 'coordinator', 403);
+        $this->authorize('coordinatorPermission', $project);
 
         abort_unless($taskList->group?->project_id === $project->project_id, 404);
 
@@ -80,7 +80,7 @@ class TaskListController extends Controller
     public function assignFromCard(Request $request, Project $project, Task $task)
     {
         $this->ensureProjectMembership($project);
-        abort_unless($project->roleOf($this->userId()) === 'coordinator', 403);
+        $this->authorize('coordinatorPermission', $project);
         abort_unless($task->project_id === $project->project_id, 404);
 
         $data = $request->validate([
@@ -104,12 +104,7 @@ class TaskListController extends Controller
     {
         $this->ensureProjectMembership($project);
         abort_unless($taskGroup->project_id === $project->project_id, 404);
-
-        $userId = $this->userId();
-        $role = $project->roleOf($userId);
-        if ($role !== 'coordinator' && $taskGroup->created_by !== $userId) {
-            abort(403);
-        }
+        $this->authorize('delete', $taskGroup);
 
         $taskGroup->load('lists.tasks');
 
@@ -128,12 +123,7 @@ class TaskListController extends Controller
         $this->ensureProjectMembership($project);
         $taskList->load('group');
         abort_unless($taskList->group?->project_id === $project->project_id, 404);
-
-        $userId = $this->userId();
-        $role = $project->roleOf($userId);
-        if ($role !== 'coordinator' && $taskList->created_by !== $userId) {
-            abort(403);
-        }
+        $this->authorize('delete', $taskList);
 
         $taskList->tasks()->update(['task_list_id' => null]);
         $taskList->delete();
