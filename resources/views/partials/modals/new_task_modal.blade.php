@@ -24,7 +24,10 @@
                            required
                            maxlength="80"
                            value="{{ old('name') }}"
-                           class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2">
+                           class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2 @error('name') border-rose-400 @enderror">
+                    @error('name')
+                        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- Descrição --}}
@@ -34,7 +37,10 @@
                               rows="3"
                               maxlength="256"
                               required
-                              class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2">{{ old('description') }}</textarea>
+                              class="mt-2 w-full rounded-2xl border border-slate-200 px-4 py-2 @error('description') border-rose-400 @enderror">{{ old('description') }}</textarea>
+                    @error('description')
+                        <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 {{-- PRIORIDADE + PRAZO --}}
@@ -42,7 +48,7 @@
                     <div>
                         <label class="text-sm font-medium text-slate-900">Prioridade</label>
                         <select name="priority"
-                                class="mt-2 w-full rounded-2xl border px-4 py-2">
+                                class="mt-2 w-full rounded-2xl border px-4 py-2 @error('priority') border-rose-400 @enderror">
                             @foreach (['Urgent','High','Medium','Low'] as $priority)
                                 <option value="{{ $priority }}"
                                     @selected(old('priority','Medium') === $priority)>
@@ -50,6 +56,9 @@
                                 </option>
                             @endforeach
                         </select>
+                        @error('priority')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     <div>
@@ -59,7 +68,10 @@
                                required
                                min="{{ now()->toDateString() }}"
                                value="{{ old('due_at') }}"
-                               class="mt-2 w-full rounded-2xl border px-4 py-2">
+                               class="mt-2 w-full rounded-2xl border px-4 py-2 @error('due_at') border-rose-400 @enderror">
+                        @error('due_at')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </fieldset>
@@ -75,9 +87,12 @@
                         <input type="email"
                                name="responsible"
                                placeholder="email do responsável"
-                               class="mt-2 w-full rounded-2xl border px-4 py-2"
+                               class="mt-2 w-full rounded-2xl border px-4 py-2 @error('responsible') border-rose-400 @enderror"
                                value="{{ old('responsible') }}"
                                required>
+                        @error('responsible')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                     {{-- ASSIGNADO --}}
@@ -86,8 +101,11 @@
                         <input type="email"
                                name="assignee"
                                placeholder="email do atribuído (opcional)"
-                               class="mt-2 w-full rounded-2xl border px-4 py-2"
+                               class="mt-2 w-full rounded-2xl border px-4 py-2 @error('assignee') border-rose-400 @enderror"
                                value="{{ old('assignee') }}">
+                        @error('assignee')
+                            <p class="mt-1 text-sm text-rose-600">{{ $message }}</p>
+                        @enderror
                     </div>
 
                 </fieldset>
