@@ -35,7 +35,7 @@
                 </h2>
 
                 <input type="text"
-                       placeholder="//Todo"
+                       placeholder="Filtrar por nome, descrição ou coordenador"
                        class="w-64 rounded-xl border px-4 py-2 text-sm text-slate-700">
             </div>
 

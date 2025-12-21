@@ -20,6 +20,7 @@
                             id="name"
                             name="name"
                             value="{{ old('name') }}"
+                            placeholder="Ex: Redesign da app mobile"
                             required
                             maxlength="80"
                             class="mt-2 w-full rounded-2xl border {{ $errors->has('name') ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-atlas-500' }} bg-white px-4 py-3 text-slate-900 shadow-sm focus:outline-none focus:ring-2"
@@ -37,6 +38,7 @@
                             rows="4"
                             maxlength="256"
                             required
+                            placeholder="Objetivo curto e claro para este projeto"
                             class="mt-2 w-full rounded-2xl border {{ $errors->has('description') ? 'border-rose-400 focus:ring-rose-500' : 'border-slate-200 focus:ring-atlas-500' }} bg-white px-4 py-3 text-slate-900 shadow-sm focus:outline-none focus:ring-2"
                         >{{ old('description') }}</textarea>
                         @error('description')
@@ -59,7 +61,7 @@
         <input
             type="email"
             id="memberEmailInput"
-            placeholder="up20231234@fe.up.com"
+            placeholder="up20231234@fe.up.pt"
             class="flex-1 rounded-2xl border border-slate-200 px-4 py-2 text-sm"
         >
         <button type="button" id="addMemberBtn"

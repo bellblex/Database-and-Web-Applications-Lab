@@ -19,6 +19,7 @@
                 type="text"
                 name="name"
                 value="{{ old('name', $task['name']) }}"
+                placeholder="Ex: Rever copy da landing page"
                 class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 required
             >
@@ -30,6 +31,7 @@
             <textarea
                 name="description"
                 rows="3"
+                placeholder="Resumo rápido do que é preciso fazer"
                 class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 required
             >{{ old('description', $task['description']) }}</textarea>
