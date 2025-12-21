@@ -80,7 +80,7 @@ class TaskController extends Controller
     {
         $this->ensureProjectMembership($project);
 
-        //$this->authorize('create',$project);
+        $this->authorize('create', [Task::class, $project]);
         $role = $project->roleOf($this->userId());
 
 
@@ -98,19 +98,28 @@ class TaskController extends Controller
         ]);
 
 
-        if ($role === 'coordinator') {
-            $responsibleId = $project->emailToProjectUserId($data['responsible']);
-            $assigneeId    = $project->emailToProjectUserId($data['assignee'] ?? null);
+    if ($role === 'coordinator') {
 
-            if (!$responsibleId) {
-                return back()->withErrors([
-                    'responsible' => 'O responsável indicado não pertence ao projeto.'
-                ]);
-            }
-        } else {
+    $responsibleId = $project->emailToProjectUserId($data['responsible']);
+    $assigneeId    = $project->emailToProjectUserId($data['assignee'] ?? null);
+
+    if ($responsibleId === $this->userId()) {
+        return back()->with('error',
+            'O coordenador não pode ser responsável da tarefa.'
+        );
+    }
+
+    if ($assigneeId === $this->userId()) {
+        return back()->with('error',
+            'O coordenador não pode ser atribuído à tarefa.'
+        );
+    }
+    } 
+    else {
             $responsibleId = $this->userId();
-            $assigneeId = null;
+            $assigneeId    = null;
         }
+
 
         // ------------------------------
         // CREATE TASK
