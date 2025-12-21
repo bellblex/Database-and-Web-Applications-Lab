@@ -22,9 +22,20 @@ class TaskPolicy
      */
     public function view(User $user, Task $task): bool
     {
-        $role=$task->roleof($user->user_id);
-        return $role === 'coordinator'|| $task->task_responsible_id === $user->user_id
-        || $task->assignee_id === $user->user_id;
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Any member of the project can view the task details
+        if ($task->project?->hasMember($user->user_id)) {
+            return true;
+        }
+
+        // Fallback to tighter check (coordinator/responsible/assignee)
+        $role = $task->roleOf($user->user_id);
+        return $role === 'coordinator'
+            || $task->task_responsible_id === $user->user_id
+            || $task->assignee_id === $user->user_id;
     }
 
     /**

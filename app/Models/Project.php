@@ -191,6 +191,10 @@ class Project extends BaseModel
 
     public function getStatusLabelAttribute()
     {
+        if ($this->isSuspended()) {
+            return 'Suspended';
+        }
+
         if ($this->is_archived || $this->progress === 100) {
             return 'Completed';
         }
@@ -240,7 +244,11 @@ class Project extends BaseModel
 
     public function isSuspended(): bool
     {
-        return (bool) ($this->latestSuspension()->first());
+        $latest = $this->relationLoaded('latestSuspension')
+            ? $this->latestSuspension
+            : $this->latestSuspension()->first();
+
+        return (bool) $latest;
     }
 
     public function scopeActive($query)

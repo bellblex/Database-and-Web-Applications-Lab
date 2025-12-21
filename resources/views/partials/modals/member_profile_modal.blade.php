@@ -6,7 +6,8 @@
     <div class="flex items-center gap-4">
       <img id="up-avatar"
            class="h-16 w-16 rounded-full object-cover"
-           src="/images/default-profile.svg">
+           src="/images/default-profile.svg"
+           alt="Avatar do utilizador">
 
       <div>
         <h2 id="up-username" class="text-xl font-semibold"></h2>
