@@ -1,8 +1,10 @@
 @props(['project'])
 
 @php
-    $isFavorite = $project['is_favorite'] ?? false;
+    $isFavorite    = $project['is_favorite'] ?? false;
     $isCoordinator = $project['is_coordinator'] ?? false;
+    $isArchived    = $project['is_archived'] ?? false;
+    $archivedView  = $archivedView ?? false;
 @endphp
 
 <div class="relative rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
@@ -56,14 +58,33 @@
 
     <div class="flex items-center justify-end gap-2 px-6 pb-4">
         <a href="{{ route('projects.forum', $project['id']) }}"
-           class="inline-flex items-center gap-2 rounded-xl border border-atlas-200 px-3 py-2 text-xs font-semibold text-atlas-600 hover:bg-atlas-50">
+           class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             <i class="bi bi-chat-left-text"></i>
             Fórum
         </a>
 
+        @if ($isCoordinator)
+            <button
+                type="button"
+                class="archive-btn inline-flex h-10 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold {{ $isArchived ? 'border-amber-200 text-amber-700 hover:bg-amber-50' : 'border-slate-200 text-slate-700 hover:bg-slate-50' }}"
+                data-project-id="{{ $project['id'] }}"
+                data-archived="{{ $isArchived ? '1' : '0' }}"
+                data-archive-url="{{ route('projects.archive', $project['id']) }}"
+                data-unarchive-url="{{ route('projects.unarchive', $project['id']) }}"
+            >
+                @if ($isArchived)
+                    <i class="bi bi-arrow-counterclockwise"></i>
+                    <span>Desarquivar</span>
+                @else
+                    <i class="bi bi-archive"></i>
+                    <span>Arquivar</span>
+                @endif
+            </button>
+        @endif
+
         <button
             type="button"
-            class="favorite-btn inline-flex items-center gap-1 rounded-xl border border-pink-200 px-3 py-2 text-xs font-semibold text-pink-600 hover:bg-pink-50"
+            class="favorite-btn inline-flex h-10 items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold {{ $isFavorite ? 'border-pink-200 text-pink-600 hover:bg-pink-50' : 'border-slate-200 text-slate-700 hover:bg-slate-50' }}"
             data-project-id="{{ $project['id'] }}"
         >
             @if($isFavorite)
@@ -74,28 +95,6 @@
                 <span>Favoritar</span>
             @endif
         </button>
-
-        @if (!$isArchived && $isCoordinator)
-            <form method="POST"
-                  action="{{ route('projects.archive', $project['id']) }}">
-                @csrf
-                <button type="submit"
-                        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                    <i class="bi bi-archive"></i>
-                    Arquivar
-                </button>
-            </form>
-        @elseif ($isArchived && $isCoordinator && $archivedView)
-            <form method="POST"
-                  action="{{ route('projects.unarchive', $project['id']) }}">
-                @csrf
-                <button type="submit"
-                        class="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-                    <i class="bi bi-arrow-counterclockwise"></i>
-                    Desarquivar
-                </button>
-            </form>
-        @endif
     </div>
 
 </div>

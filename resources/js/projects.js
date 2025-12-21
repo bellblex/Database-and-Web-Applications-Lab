@@ -4,6 +4,7 @@ export function setupProjectSearch() {
     const gridContainer = document.querySelector('#projectsGrid');
     const grid = document.querySelector('#projectsGrid .grid');
     const empty = document.querySelector('#emptyState');
+    const archivedToggle = document.querySelector('[data-toggle-archived]');
 
     if (!grid || !sortSelect || !gridContainer || !empty) return;
 
@@ -17,9 +18,14 @@ export function setupProjectSearch() {
             const query = input?.value.trim() ?? '';
             const sort  = sortSelect.value;
 
+            const params = new URLSearchParams();
+            if (query) params.set('search', query);
+            if (sort) params.set('sort', sort);
+            if (archivedToggle?.checked || sort === 'archived') params.set('archived', '1');
+
             const url = query
-                ? `/search/projects?search=${encodeURIComponent(query)}&sort=${sort}`
-                : `/projects?sort=${sort}`;
+                ? `/search/projects?${params.toString()}`
+                : `/projects?${params.toString()}`;
 
             fetch(url, {
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -43,6 +49,7 @@ export function setupProjectSearch() {
     input?.addEventListener('input', runFilter);
 
     sortSelect.addEventListener('change', runFilter);
+    archivedToggle?.addEventListener('change', runFilter);
 }
 
 
@@ -77,12 +84,59 @@ export function setupFavoriteToggle() {
             const data = await res.json();
 
             if (data.success) {
-                btn.innerHTML = data.is_favorite
-                    ? `<i class="bi bi-heart-fill text-pink-500 text-lg"></i><span>Favorito</span>`
-                    : `<i class="bi bi-heart text-slate-400 text-lg"></i><span>Favoritar</span>`;
+                if (data.is_favorite) {
+                    btn.classList.remove('border-slate-200', 'text-slate-700', 'hover:bg-slate-50');
+                    btn.classList.add('border-pink-200', 'text-pink-600', 'hover:bg-pink-50');
+                    btn.innerHTML = `<i class="bi bi-heart-fill text-pink-500 text-lg"></i><span>Favorito</span>`;
+                } else {
+                    btn.classList.remove('border-pink-200', 'text-pink-600', 'hover:bg-pink-50');
+                    btn.classList.add('border-slate-200', 'text-slate-700', 'hover:bg-slate-50');
+                    btn.innerHTML = `<i class="bi bi-heart text-slate-400 text-lg"></i><span>Favoritar</span>`;
+                }
             }
         } catch (err) {
             console.error('Favorite toggle error:', err);
+        }
+    });
+}
+
+export function setupArchiveToggle() {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+    if (!csrfToken) return;
+
+    document.addEventListener('click', async (e) => {
+        const btn = e.target.closest('.archive-btn');
+        if (!btn) return;
+
+        const isArchived = btn.dataset.archived === '1';
+        const url = isArchived ? btn.dataset.unarchiveUrl : btn.dataset.archiveUrl;
+        if (!url) return;
+
+        try {
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': csrfToken,
+                    'Accept': 'application/json',
+                },
+            });
+            const data = await res.json();
+            if (!data.success) return;
+
+            const nowArchived = !!data.is_archived;
+            btn.dataset.archived = nowArchived ? '1' : '0';
+
+            if (nowArchived) {
+                btn.classList.remove('border-slate-200', 'text-slate-700', 'hover:bg-slate-50');
+                btn.classList.add('border-amber-200', 'text-amber-700', 'hover:bg-amber-50');
+                btn.innerHTML = `<i class="bi bi-arrow-counterclockwise"></i><span>Desarquivar</span>`;
+            } else {
+                btn.classList.remove('border-amber-200', 'text-amber-700', 'hover:bg-amber-50');
+                btn.classList.add('border-slate-200', 'text-slate-700', 'hover:bg-slate-50');
+                btn.innerHTML = `<i class="bi bi-archive"></i><span>Arquivar</span>`;
+            }
+        } catch (err) {
+            console.error('Archive toggle error:', err);
         }
     });
 }

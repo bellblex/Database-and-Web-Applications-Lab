@@ -5,7 +5,7 @@ import { setupRealtimeNotifications } from './notifications.js';
 import { setupFlashToast } from './flash_toast';
 import { setupModal } from './modal.js';
 import { setupProjectTags } from './tag.js';
-import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
+import { setupProjectSearch, setupFavoriteToggle, setupArchiveToggle, addMembersProject } from './projects.js';
 import { setupUsersPage } from './admin_users.js';
 import { setupTaskStatusUpdater } from './tasks.js';
 import { setupTaskComments } from './task_comments.js';
@@ -214,6 +214,7 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Dashboard search', setupDashboardSearch);
     safeInit('Users page', setupUsersPage);
     safeInit('Task status updater', setupTaskStatusUpdater);
+    safeInit('Archive toggle', setupArchiveToggle);
     safeInit('Task comments', setupTaskComments);
     safeInit('Task dependencies', setupTaskDependencies);
     safeInit('Project search', setupProjectSearch);

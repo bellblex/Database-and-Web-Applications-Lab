@@ -28,6 +28,7 @@ class ProjectController extends Controller
 
         $sort   = $request->input('sort', 'newest');
         $search = $request->input('search', '');
+        $archivedView = $sort === 'archived';
 
         $projectsQuery = Project::query()
             ->forUser($userId)
@@ -45,6 +46,11 @@ class ProjectController extends Controller
                 ->orderBy('project.created_at', 'desc')
                 ->orderBy('project.project_id', 'desc')
                 ->select('project.*');
+        } elseif ($sort === 'archived') {
+            $projectsQuery
+                ->orderBy('project.is_archived', 'desc')
+                ->orderBy('project.created_at', 'desc')
+                ->orderBy('project.project_id', 'desc');
         } elseif ($sort === 'oldest') {
             $projectsQuery
                 ->orderBy('project.created_at', 'asc')
@@ -64,6 +70,7 @@ class ProjectController extends Controller
             'members'     => $p->members,
             'is_favorite' => $p->users->first()?->pivot?->is_favorite ?? false,
             'is_coordinator' => $p->isCoordinatorFor($this->userId()),
+            'is_archived' => (bool) $p->is_archived,
 
         ]);
 
@@ -76,7 +83,7 @@ class ProjectController extends Controller
         return view('pages.projects_list', [
             'user'     => $user,
             'projects' => $projects,
-            'archivedView' => false,
+            'archivedView' => $archivedView,
             'filters'  => [
                 'sort'   => $sort,
                 'search' => $search,
@@ -197,39 +204,44 @@ class ProjectController extends Controller
             ->with('success', 'Membro removido e tarefas foram desatribuídas.');
     }
 
-  public function inviteMember(Request $request, Project $project)
-{
-    $this->authorize('coordinatorPermission', $project);
+    public function inviteMember(Request $request, Project $project)
+    {
+        $this->authorize('coordinatorPermission', $project);
 
-    $request->validate([
-        'email' => ['required', 'email'],
-    ]);
-    $email = $request->email;
-    $user = User::where('email', $email)->first();
-            if (!$user) return; //Talvez  se der redirect
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
 
-            //$user->makeRegularUser();
+        $email = $request->email;
+        $user = User::where('email', $email)->first();
 
-            // Create invitation
-            $invitation = Invitation::create([
-                'sender_id' => $this->userId(),
-                'receiver_id' => $user->user_id,
-                'project_id' => $project->project_id,
-                'is_accepted' => false,
-            ]);
-            $this->notifyInvitationReceived($project->project_id, $user->user_id);
+        if (!$user) {
+            return back()->with('error', 'Utilizador não encontrado ou sem conta ativa.');
+        }
 
-            // Assim é mais dinamico
-            $mailData = [
-                'receiver_name' => $user->username,
-                'project_name' => $project->name,
-                'accept_url' => route('invitations.accept', $invitation), 
-            ];
+        if ($project->hasMember($user->user_id)) {
+            return back()->with('error', 'Este utilizador já faz parte do projeto.');
+        }
 
-            Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+        $invitation = Invitation::create([
+            'sender_id'   => $this->userId(),
+            'receiver_id' => $user->user_id,
+            'project_id'  => $project->project_id,
+            'is_accepted' => false,
+        ]);
 
-    return back()->with('success', 'Convite enviado com sucesso!');
-}
+        $this->notifyInvitationReceived($project->project_id, $user->user_id);
+
+        $mailData = [
+            'receiver_name' => $user->username,
+            'project_name'  => $project->name,
+            'accept_url'    => route('invitations.accept', $invitation),
+        ];
+
+        Mail::to($user->email)->send(new ProjectInvitationMail($mailData));
+
+        return back()->with('success', 'Convite enviado com sucesso!');
+    }
 
     public function addMembers(Request $request, Project $project)
     {
@@ -433,6 +445,32 @@ class ProjectController extends Controller
         return redirect()
             ->route('projects.show', $project)
             ->with('success', 'Projeto criado com sucesso.');
+    }
+
+    public function archive(Request $request, Project $project)
+    {
+        $this->ensureProjectMembership($project);
+        $this->authorize('coordinatorPermission', $project);
+
+        $project->update(['is_archived' => true]);
+
+        $message = 'Projeto arquivado.';
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'is_archived' => true, 'message' => $message])
+            : back()->with('success', $message);
+    }
+
+    public function unarchive(Request $request, Project $project)
+    {
+        $this->ensureProjectMembership($project);
+        $this->authorize('coordinatorPermission', $project);
+
+        $project->update(['is_archived' => false]);
+
+        $message = 'Projeto desarquivado.';
+        return $request->expectsJson()
+            ? response()->json(['success' => true, 'is_archived' => false, 'message' => $message])
+            : back()->with('success', $message);
     }
 
     public function settings(Project $project)

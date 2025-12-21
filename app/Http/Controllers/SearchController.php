@@ -99,6 +99,7 @@ class SearchController extends Controller
             'members'        => $project->members_count ?? 0,
             'is_favorite'    => $project->is_favorite ?? false,
             'is_coordinator' => $project->isCoordinatorFor($this->userId()),
+            'is_archived'    => (bool) $project->is_archived,
         ];
     }
 }

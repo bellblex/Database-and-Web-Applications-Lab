@@ -16,7 +16,7 @@
                     <div>
                         <p class="text-sm text-slate-500">Central de projetos</p>
                         <h1 class="text-3xl font-semibold text-slate-900">
-                            {{ $archivedView ? 'Projetos arquivados' : 'Todos os projetos em andamento' }}
+                            Todos os projetos em andamento
                         </h1>
                     </div>
 
@@ -31,9 +31,10 @@
                         />
 
                         <select name="sort" class="h-12 rounded-2xl border px-4">
-                            <option value="newest">Mais recentes</option>
-                            <option value="oldest">Mais antigos</option>
-                            <option value="favorites">Favoritos</option>
+                            <option value="newest" @selected(($filters['sort'] ?? '') === 'newest')>Mais recentes</option>
+                            <option value="oldest" @selected(($filters['sort'] ?? '') === 'oldest')>Mais antigos</option>
+                            <option value="favorites" @selected(($filters['sort'] ?? '') === 'favorites')>Favoritos</option>
+                            <option value="archived" @selected(($filters['sort'] ?? '') === 'archived')>Arquivados</option>
                         </select>
                           <button
                             type="button"
