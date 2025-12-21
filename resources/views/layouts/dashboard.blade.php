@@ -37,7 +37,18 @@
 
     <div class="flex min-h-screen">
         <main class="flex-1">
+            @php
+                $currentRouteName = request()->route()?->getName();
+                $helpTopics = config('help.topics');
+                $helpTopic = $currentRouteName && isset($helpTopics[$currentRouteName])
+                    ? $helpTopics[$currentRouteName]
+                    : null;
+            @endphp
+
+            @include('partials.alerts.form_errors')
             @yield('content')
+            @includeWhen($helpTopic, 'partials.help.contextual_help', ['topic' => $helpTopic])
+
         </main>
     </div>
 
