@@ -141,12 +141,19 @@ class TaskController extends Controller
             $responsibleId = $project->emailToProjectUserId($data['responsible']);
             $assigneeId    = $project->emailToProjectUserId($data['assignee'] ?? null);
 
-            if (!$responsibleId) {
-                return back()->withErrors([
-                    'responsible' => 'O responsável indicado não pertence ao projeto.'
-                ]);
+            if ($responsibleId === $this->userId()) {
+                return back()->with('error',
+                    'O coordenador não pode ser responsável da tarefa.'
+                );
             }
-        } else {
+
+            if ($assigneeId === $this->userId()) {
+                return back()->with('error',
+                    'O coordenador não pode ser atribuído à tarefa.'
+                );
+            }
+            } 
+            else {
             $responsibleId = $this->userId();
             $assigneeId = null;
         }
