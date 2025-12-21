@@ -63,7 +63,12 @@ class AdminDashboardController extends Controller
     } else {
         RegularUser::create([
             'user_id'     => $user->user_id,
-            'profile_pic' => null,//We could add a pfp maybe
+            'profile_pic' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp',
+                'max:4096',
+            ],
         ]);
     }
 

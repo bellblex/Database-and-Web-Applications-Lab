@@ -8,17 +8,19 @@ use App\Models\invitation;
 class RegularUser extends Model
 {
     protected $table = 'regular_user';
-    public $timestamps = false;
     protected $primaryKey = 'user_id';
-    protected $fillable =['user_id'];
-    public function setProfilePicture(?string $path)
+    public $timestamps = false;
+
+    protected $fillable = [
+        'user_id',
+        'profile_pic',
+        'status',
+        'custom_status',
+    ];
+
+    public function setProfilePicture(?string $path): void
     {
         $this->profile_pic = $path;
         $this->save();
     }
-
-
-
-
-
 }
