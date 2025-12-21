@@ -15,7 +15,7 @@ class User extends Authenticatable
     protected $primaryKey = 'user_id';
     public $timestamps  = false;
 
-    protected $fillable = ['username', 'email', 'password'];
+    protected $fillable = ['username', 'email', 'password', 'is_deleted'];
     protected $hidden = ['password'];
 
     protected function casts(): array
@@ -23,6 +23,7 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
             'created_at' => 'datetime',
+            'is_deleted' => 'boolean',
         ];
     }
 
@@ -152,5 +153,10 @@ class User extends Authenticatable
     public function activeBlockReason(): ?string
     {
         return $this->isBlocked() ? $this->latestBlock?->reason : null;
+    }
+
+    public function isDeleted(): bool
+    {
+        return (bool) $this->is_deleted;
     }
 }

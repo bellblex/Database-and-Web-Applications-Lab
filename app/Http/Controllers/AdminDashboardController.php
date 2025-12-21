@@ -25,15 +25,17 @@ class AdminDashboardController extends Controller
         $user = auth()->user();
         $activeTab = $request->get('tab', 'projects');
 
+        $activeUsersQuery = User::where('is_deleted', false);
+
         // Statistics
         $stats = [
             'total_projects'    => Project::count(),
             'active_projects'   => Project::active()->count(),
             'archived_projects' => Project::archived()->count(),
             'suspended_projects'=> Project::whereHas('suspensionEntries')->count(),
-            'total_users'       => User::count(),
-            'admin_users'       => User::whereHas('adminEntry')->count(),
-            'blocked_users'     => User::whereHas('latestBlock')->count(),
+            'total_users'       => (clone $activeUsersQuery)->count(),
+            'admin_users'       => (clone $activeUsersQuery)->whereHas('adminEntry')->count(),
+            'blocked_users'     => (clone $activeUsersQuery)->whereHas('latestBlock')->count(),
             'total_tasks'       => Task::count(),
             'completed_tasks'   => Task::where('status', 'Done')->count(),
         ];
@@ -49,6 +51,7 @@ class AdminDashboardController extends Controller
                 'is_admin'    => $u->isAdmin(),
                 'blocked'     => $u->isBlocked(),
                 'block_reason'=> $u->activeBlockReason(),
+                'deleted'     => $u->isDeleted(),
             ])
             ->toArray();
 
@@ -90,6 +93,13 @@ class AdminDashboardController extends Controller
         $admin = $this->user();
         $user = User::findOrFail($request->id);
 
+        if ($user->isDeleted()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta conta já foi eliminada.',
+            ], 400);
+        }
+
         $user->update([
             'username' => $request->username,
             'email'    => $request->email,
@@ -114,6 +124,13 @@ class AdminDashboardController extends Controller
         $admin = $this->user();
         // Only admins can block accounts
         abort_unless($admin->isAdmin(), 403);
+
+        if ($user->isDeleted()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta conta já foi eliminada.',
+            ], 400);
+        }
 
         // Avoid duplicate block entries for the same user
         if ($user->isBlocked()) {
@@ -152,6 +169,13 @@ class AdminDashboardController extends Controller
         // Only admins can unblock accounts
         abort_unless($admin->isAdmin(), 403);
 
+        if ($user->isDeleted()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta conta já foi eliminada.',
+            ], 400);
+        }
+
         // Fetch latest block; if none, nothing to do
         $block = $user->latestBlock()->first();
         if (!$block) {
@@ -187,6 +211,13 @@ class AdminDashboardController extends Controller
             ], 400);
         }
 
+        if ($user->isDeleted()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Esta conta já foi eliminada.',
+            ], 400);
+        }
+
         DB::transaction(function () use ($user) {
             // Anonymize data to keep FK integrity and prevent reuse
             DB::statement('CALL proc_anonymize_user(?)', [$user->user_id]);
@@ -200,6 +231,7 @@ class AdminDashboardController extends Controller
             // Set a random password to disable login attempts on anonymized account
             $user->update([
                 'password' => Hash::make(Str::random(40)),
+                'is_deleted' => true,
             ]);
         });
 
@@ -233,6 +265,7 @@ class AdminDashboardController extends Controller
                 'is_admin'     => $u->isAdmin(),
                 'blocked'      => $u->isBlocked(),
                 'block_reason' => $u->activeBlockReason(),
+                'deleted'      => $u->isDeleted(),
             ]);
 
         return response()->json(['users' => $users]);

@@ -89,7 +89,6 @@ Route::get('/invite/accept', [InvitationController::class, 'accept'])
 Route::middleware('auth')->group(function () {
     // Admin
     Route::get('/admin/dashboard', [AdminDashboardController::class,'__invoke'])->name('admin.dashboard');
-    Route::get('/admin/projects', [AdminProjectController::class, 'index'])->name('admin.projects.index');
     Route::get('/admin/projects/{project}', [AdminProjectController::class, 'show'])->name('admin.projects.show');
     Route::post('/admin/projects/{project}/suspend', [AdminProjectController::class, 'suspend'])->name('admin.projects.suspend');
     Route::post('/admin/projects/{project}/unsuspend', [AdminProjectController::class, 'unsuspend'])->name('admin.projects.unsuspend');

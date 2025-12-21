@@ -3,7 +3,7 @@
 @section('title', 'Atlas · Admin Dashboard')
 
 @section('content')
-<div class="flex min-h-screen">
+<div class="min-h-screen bg-atlas-50">
     <script>
         window.updateUserRoute = "{{ route('admin.users.update') }}";
         window.blockUserRouteTemplate = "{{ route('admin.users.block', ['user' => '__USER__']) }}";
@@ -11,8 +11,21 @@
         window.deleteUserRouteTemplate = "{{ route('admin.users.destroy', ['user' => '__USER__']) }}";
         window.csrfToken = "{{ csrf_token() }}";
     </script>
-          @include('partials.admin.admin_sidebar', ['user' => $user, 'activeAdminTab' => $activeTab])
-    <main class="flex-1 px-4 py-6 sm:px-8 lg:px-12">
+    <div class="px-4 sm:px-8 lg:px-12 space-y-6 pb-16">
+        <div class="sticky top-0 z-20 flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 bg-atlas-50/95 px-4 py-4 backdrop-blur sm:px-0">
+            <a href="{{ route('home') }}" class="text-2xl font-semibold text-slate-900">Atlas</a>
+            <div class="flex items-center gap-3 text-sm">
+                <a href="{{ route('profile') }}"
+                   class="rounded-full border border-slate-200 px-4 py-2 font-semibold text-atlas-600 hover:bg-atlas-50">
+                    Perfil
+                </a>
+                <a href="{{ route('logout') }}"
+                   class="rounded-full border border-slate-200 px-4 py-2 font-semibold text-slate-500 hover:bg-slate-100">
+                    Terminar sessão
+                </a>
+            </div>
+        </div>
+
         {{-- Page Header --}}
         <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between mb-6">
             <div>
@@ -242,7 +255,8 @@
                             data-email="{{ $user['email'] }}"
                             data-is-admin="{{ $user['is_admin'] ? '1' : '0' }}"
                             data-blocked="{{ $user['blocked'] ? '1' : '0' }}"
-                            data-block-reason="{{ $user['block_reason'] ?? '' }}">
+                            data-block-reason="{{ $user['block_reason'] ?? '' }}"
+                            data-deleted="{{ $user['deleted'] ? '1' : '0' }}">
                             <td class="px-6 py-4">{{ $user['username'] }}</td>
                             <td class="px-6 py-4">{{ $user['email'] }}</td>
                             <td class="px-6 py-4">
@@ -251,8 +265,19 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4">
-                                <span class="{{ $user['blocked'] ? 'bg-rose-50 text-rose-600' : 'bg-emerald-50 text-emerald-600' }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
-                                    {{ $user['blocked'] ? 'Blocked' : 'Active' }}
+                                @php
+                                    $statusMeta = [
+                                        'label' => 'Active',
+                                        'classes' => 'bg-emerald-50 text-emerald-600',
+                                    ];
+                                    if ($user['deleted']) {
+                                        $statusMeta = ['label' => 'Deleted', 'classes' => 'bg-slate-200 text-slate-700'];
+                                    } elseif ($user['blocked']) {
+                                        $statusMeta = ['label' => 'Blocked', 'classes' => 'bg-rose-50 text-rose-600'];
+                                    }
+                                @endphp
+                                <span data-role="status-badge" class="{{ $statusMeta['classes'] }} inline-flex items-center rounded-full px-2 py-1 text-xs font-semibold">
+                                    {{ $statusMeta['label'] }}
                                 </span>
                             </td>
                             <td class="px-6 py-4">
@@ -278,7 +303,7 @@
         @includeWhen($activeTab === 'users', 'partials.modals.admin_user_modal')
         @endif
 
-    </main>
+    </div>
 </div>
 
 

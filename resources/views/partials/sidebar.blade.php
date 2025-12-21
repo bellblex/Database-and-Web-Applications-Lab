@@ -143,6 +143,24 @@
 
             @endif
 
+            @if (! $isProjectPage && $user->isAdmin())
+                <div class="mt-4 border-t border-slate-100 pt-4">
+                    <p class="px-4 pb-2 text-xs font-semibold uppercase text-slate-400">Área administrativa</p>
+
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                              {{ request()->routeIs('admin.dashboard') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                        Painel Admin
+                    </a>
+
+                    <a href="{{ route('admin.projects.index') }}"
+                       class="flex items-center gap-3 rounded-xl px-4 py-3 hover:bg-slate-100
+                              {{ request()->routeIs('admin.projects.*') ? 'bg-atlas-50 text-slate-900' : '' }}">
+                        Projetos (Admin)
+                    </a>
+                </div>
+            @endif
+
         </nav>
     </div>
 

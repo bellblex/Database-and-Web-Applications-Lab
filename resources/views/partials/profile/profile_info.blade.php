@@ -1,7 +1,9 @@
-<section class="mt-10 grid gap-6 lg:grid-cols-2">
+@php $adminLayout = $isAdmin ?? false; @endphp
+
+<section class="mt-10 grid gap-6 {{ $adminLayout ? 'grid-cols-1' : 'lg:grid-cols-2' }}">
 
     {{-- PERSONAL INFO --}}
-    <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm {{ $adminLayout ? 'w-full' : '' }}">
         <header class="mb-6">
             <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Informação pessoal</p>
             <h2 class="text-xl font-semibold text-slate-900">Identidade e contacto</h2>
@@ -25,14 +27,16 @@
         </dl>
     </article>
 
-    {{-- PREFERENCES --}}
-    <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-        <header class="mb-6">
-            <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Preferências</p>
-            <h2 class="text-xl font-semibold text-slate-900">Notificações e segurança</h2>
-        </header>
+    @unless ($adminLayout)
+        {{-- PREFERENCES --}}
+        <article class="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+            <header class="mb-6">
+                <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">Preferências</p>
+                <h2 class="text-xl font-semibold text-slate-900">Notificações e segurança</h2>
+            </header>
 
-        <p class="text-sm text-slate-500">Configurações futuras…</p>
-    </article>
+            <p class="text-sm text-slate-500">Configurações futuras…</p>
+        </article>
+    @endunless
 
 </section>
