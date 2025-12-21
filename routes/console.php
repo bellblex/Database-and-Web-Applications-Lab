@@ -50,4 +50,4 @@ Schedule::call(function () {
             }
         }
     }
-})->everyMinute();
+})->daily(); //na apresentacao trocar para everyMinute
