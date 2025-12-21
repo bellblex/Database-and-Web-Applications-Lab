@@ -13,6 +13,8 @@ import { setupDashboardSearch } from './dashboard_search.js';
 import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup, setupMemberProfileView  } from './project_members.js';
 import { setupCalendar } from './calendar';
+import { initSidebarMobile } from './sidebar_mobile.js';
+
 
 
 console.log('VITE LOADED');
@@ -190,5 +192,11 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Flash toast', setupFlashToast);
     safeInit('Calendar', setupCalendar);
     safeInit('Member Profile View', setupMemberProfileView);
+    safeInit('Profile Member Modal', () =>
+        initSidebarMobile({
+        openBtnId: "openSidebar",
+        closeBtnId: "closeSidebar",
+        closeOnLinkClick: true,
+    }));
 
 });

@@ -16,10 +16,19 @@
         ? $user->profilePictureUrl()
         : asset('images/default-profile.svg');
 @endphp
+<div
+  id="sidebarOverlay"
+  class="fixed inset-0 z-40 hidden bg-black/40 md:hidden
+         opacity-0 transition-opacity duration-300"
+></div>
+<aside
+  id="sidebar"
+  class="fixed inset-y-0 left-0 z-50 w-64 bg-white transform
+         -translate-x-full transition-transform duration-300
+         flex flex-col border-r border-slate-200 px-6 py-8
+         md:static md:translate-x-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto"
+>
 
-<aside class="hidden w-64 flex-shrink-0 flex-col border-r border-slate-200 bg-white px-6 py-8 
-            md:sticky md:top-0 md:flex md:h-screen md:overflow-y-auto">
-    
     {{-- Logo --}}
     <div class="text-3xl font-semibold text-slate-900">
         <a href="{{ route('home') }}">Atlas</a>
