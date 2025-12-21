@@ -16,11 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias([
-            'blocked' => \App\Http\Middleware\RejectBlockedUser::class,
-        ]);
-
-        $middleware->appendToGroup('web', \App\Http\Middleware\RejectBlockedUser::class);
+        //
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->render(function (AuthorizationException $exception, $request) {
@@ -51,3 +47,8 @@ return Application::configure(basePath: dirname(__DIR__))
             return null;
         });
     })->create();
+
+
+
+    
+

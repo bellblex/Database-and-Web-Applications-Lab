@@ -57,12 +57,27 @@
                 <div class="flex items-center gap-2">
 
                     {{-- Hidden by default, only shows in management mode --}}
+                    <button
+                        type="button"
+                        id="open-user-profile-trigger"
+                        data-open-user-profile
+                        class="hidden">
+                        </button>
+
                    <button
                         id="addMemberBtn"
                         data-open-modal="add-member-modal"
                         class="inline-flex items-center gap-1 text-xs font-semibold text-purple-700 bg-purple-100 border border-purple-300 px-3 py-2 rounded-full hover:bg-purple-200 hidden">
                         <i class="bi bi-plus-lg text-purple-700"></i>
                         Adicionar membros
+                    </button>
+                    <button
+                        type="button"
+                        id="inviteByEmailBtn"
+                        data-open-modal="invite-member-modal"
+                        class="inline-flex items-center gap-1 text-xs font-semibold text-green-700 bg-green-100 border border-green-300 px-3 py-2 rounded-full hover:bg-green-200 hidden">
+                        <i class="bi bi-envelope-plus text-green-700"></i>
+                        Convidar por email
                     </button>
 
                     {{-- Toggle management mode --}}
@@ -93,7 +108,6 @@
                             <p class="font-medium text-slate-900">{{ $member->username }}</p>
                             <p class="text-xs text-slate-500">{{ $member->email }}</p>
                         </div>
-                    </div>
                     <div>
                     {{-- Normal view badge --}}
                     <span class="role-badge
@@ -108,7 +122,7 @@
                      <div>
 
                     <button
-                        class="promoteMemberBtn hidden text-xs font-semibold text-blue-600 hover:text-blue-800 px-4"
+                        class="promoteMemberBtn hidden text-xs font-semibold text-atlas-500 hover:text-purple-700 px-4"
                         data-member-id="{{ $member->user_id }}"
                         data-member-name="{{ $member->username }}"
                         data-open-modal= "make-coordinator-modal"
@@ -146,5 +160,7 @@
 @include('partials.modals.delete_member_modal')
 @include('partials.modals.add_members_modal')
 @include('partials.modals.make_coordinator_modal')
+@include('partials.modals.member_profile_modal')
+@include('partials.modals.invite_email_modal')
 
 @endsection

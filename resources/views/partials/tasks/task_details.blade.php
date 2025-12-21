@@ -1,8 +1,11 @@
-<div class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+<div
+    class="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+    data-task-id="{{ $task['id'] }}"
+>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-        {{-- LEFT COLUMN --}}
+        {{-- ================= LEFT COLUMN ================= --}}
         <div class="space-y-5">
 
             {{-- Description --}}
@@ -29,23 +32,48 @@
                 </p>
 
                 @if ($task['completed_at'])
-                <p class="text-sm text-slate-500 flex items-center gap-2">
-                    <i class="bi bi-check2-circle text-slate-400"></i>
-                    <strong>Concluída:</strong> {{ $task['completed_at'] }}
-                </p>
+                    <p class="text-sm text-slate-500 flex items-center gap-2">
+                        <i class="bi bi-check2-circle text-slate-400"></i>
+                        <strong>Concluída:</strong> {{ $task['completed_at'] }}
+                    </p>
                 @endif
+            </div>
+
+            <div class="h-px bg-slate-100"></div>
+
+  {{-- Tags --}}
+              <div>
+                <p class="text-sm font-semibold text-slate-700 mb-1">Tags</p>
+
+                <ul id="existingTags" class="space-y-2">
+                    @forelse ($task['tags'] as $tag)
+                        <li class="flex justify-between items-center">
+                           
+                            <span  class="px-2 py-1 rounded-full text-xs font-semibold
+                    bg-gray-100 text-gray-600">{{ $tag['name'] }}</span>
+    
+
+                        </li>
+                    @empty
+                        <li class="text-sm text-slate-500">
+                            Nenhuma tag para esta tarefa.
+                        </li>
+                    @endforelse
+                </ul>
             </div>
 
         </div>
 
-        {{-- RIGHT COLUMN --}}
+        {{-- ================= RIGHT COLUMN ================= --}}
         <div class="space-y-5">
 
             {{-- Project --}}
             <div>
                 <p class="text-sm font-semibold text-slate-700 mb-1">Projeto</p>
-                <a href="{{ route('projects.show', $task['project']->project_id) }}"
-                   class="text-atlas-600 font-medium hover:text-atlas-800">
+                <a
+                    href="{{ route('projects.show', $task['project']->project_id) }}"
+                    class="text-atlas-600 font-medium hover:text-atlas-800"
+                >
                     {{ $task['project']->name }}
                 </a>
             </div>
@@ -56,12 +84,14 @@
             <div class="space-y-2">
                 <p class="text-sm text-slate-500 flex items-center gap-2">
                     <i class="bi bi-person-badge text-slate-400"></i>
-                    <strong>Responsável:</strong> {{ $task['responsible_name'] ?? '—' }}
+                    <strong>Responsável:</strong>
+                    {{ $task['responsible_name'] ?? '—' }}
                 </p>
 
                 <p class="text-sm text-slate-500 flex items-center gap-2">
                     <i class="bi bi-person-check text-slate-400"></i>
-                    <strong>Atribuída a:</strong> {{ $task['assignee_name'] ?? '—' }}
+                    <strong>Atribuída a:</strong>
+                    {{ $task['assignee_name'] ?? '—' }}
                 </p>
             </div>
 
@@ -93,6 +123,5 @@
             </div>
 
         </div>
-
     </div>
 </div>

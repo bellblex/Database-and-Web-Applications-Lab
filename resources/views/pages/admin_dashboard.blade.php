@@ -274,7 +274,8 @@
             </div>
         </section>
         {{-- "form"  para editar users --}}
-       @includeWhen($activeTab === 'users', 'partials.modals.admin_user_modal')
+        @includeWhen($activeTab === 'users', 'partials.admin.admin_new_account_modal')
+        @includeWhen($activeTab === 'users', 'partials.modals.admin_user_modal')
         @endif
 
     </main>

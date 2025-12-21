@@ -1,50 +1,50 @@
-
 export function setupProjectSearch() {
-    const input = document.querySelector("[data-project-search]");
-    const gridContainer = document.querySelector("#projectsGrid");
-    const gridInner = document.querySelector("#projectsGrid .grid");
-    const emptyState = document.querySelector("#emptyState");
+    const input = document.querySelector('[data-project-search]');
+    const sortSelect = document.querySelector('select[name="sort"]');
+    const gridContainer = document.querySelector('#projectsGrid');
+    const grid = document.querySelector('#projectsGrid .grid');
+    const empty = document.querySelector('#emptyState');
 
-    if (!input || !gridContainer || !gridInner || !emptyState) {
-        return;
-    }
+    if (!grid || !sortSelect || !gridContainer || !empty) return;
 
-    console.log('Project search initialized');
+    const originalHTML = grid.innerHTML;
+    let debounce;
 
-    const originalHTML = gridInner.innerHTML;
-    let debounceId;
+    function runFilter() {
+        clearTimeout(debounce);
 
-    input.addEventListener("input", () => {
-        clearTimeout(debounceId);
+        debounce = setTimeout(() => {
+            const query = input?.value.trim() ?? '';
+            const sort  = sortSelect.value;
 
-        debounceId = setTimeout(() => {
-            const query = input.value.trim();
+            const url = query
+                ? `/search/projects?search=${encodeURIComponent(query)}&sort=${sort}`
+                : `/projects?sort=${sort}`;
 
-            if (!query) {
-                gridInner.innerHTML = originalHTML;
-                emptyState.classList.add("hidden");
-                gridContainer.classList.remove("hidden");
-                return;
-            }
-
-            fetch(`/search/projects?search=${encodeURIComponent(query)}`, {
-                headers: { "X-Requested-With": "XMLHttpRequest" }
+            fetch(url, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest' }
             })
-                .then(res => res.text())
+                .then(r => r.text())
                 .then(html => {
-                    if (html.trim() === "") {
-                        gridContainer.classList.add("hidden");
-                        emptyState.classList.remove("hidden");
+                    if (!html.trim()) {
+                        grid.innerHTML = '';
+                        gridContainer.classList.add('hidden');
+                        empty.classList.remove('hidden');
                     } else {
-                        gridInner.innerHTML = html;
-                        emptyState.classList.add("hidden");
-                        gridContainer.classList.remove("hidden");
+                        grid.innerHTML = html;
+                        gridContainer.classList.remove('hidden');
+                        empty.classList.add('hidden');
                     }
                 })
-                .catch(err => console.error('Search error:', err));
+                .catch(err => console.error('Project filter error:', err));
         }, 300);
-    });
+    }
+
+    input?.addEventListener('input', runFilter);
+
+    sortSelect.addEventListener('change', runFilter);
 }
+
 
 /**
  * Setup Favorite Toggle
@@ -78,8 +78,8 @@ export function setupFavoriteToggle() {
 
             if (data.success) {
                 btn.innerHTML = data.is_favorite
-                    ? `<i class="bi bi-heart-fill text-pink-500 text-xl"></i>`
-                    : `<i class="bi bi-heart text-slate-400 text-xl"></i>`;
+                    ? `<i class="bi bi-heart-fill text-pink-500 text-lg"></i><span>Favorito</span>`
+                    : `<i class="bi bi-heart text-slate-400 text-lg"></i><span>Favoritar</span>`;
             }
         } catch (err) {
             console.error('Favorite toggle error:', err);

@@ -17,6 +17,7 @@ class Project extends BaseModel
         'description',
         'is_archived',
         'created_at',
+        'color',
     ];
     protected $casts = [
         'created_at' => 'date', 
@@ -32,6 +33,10 @@ class Project extends BaseModel
         return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
             ->withPivot('user_role', 'is_favorite');
     }
+    public function tags()
+{
+    return $this->hasMany(Tag::class, 'project_id', 'project_id');
+}
     //This way it makes it easier to do policies :)
     public function getCoordinator(){
           return $this->belongsToMany(User::class, 'related_to', 'project_id', 'user_id')
@@ -97,17 +102,6 @@ class Project extends BaseModel
         return $query->whereHas('users', fn($q) =>
             $q->where('users.user_id', $userId)
         );
-    }
-
-    public function scopeActive($query)
-    {
-        return $query->where('is_archived', false)
-            ->whereDoesntHave('suspensionEntries');
-    }
-
-    public function scopeArchived($query)
-    {
-        return $query->where('is_archived', true);
     }
 
     // -------------------------------------------------------------
@@ -197,10 +191,6 @@ class Project extends BaseModel
 
     public function getStatusLabelAttribute()
     {
-        if ($this->isSuspended()) {
-            return 'Suspended';
-        }
-
         if ($this->is_archived || $this->progress === 100) {
             return 'Completed';
         }
@@ -215,16 +205,6 @@ class Project extends BaseModel
     public function isCoordinatorFor(int $userId)
     {
         return $this->roleOf($userId) === 'coordinator';
-    }
-
-    public function isSuspended(): bool
-    {
-        return (bool) $this->latestSuspension;
-    }
-
-    public function suspensionReason(): ?string
-    {
-        return $this->isSuspended() ? $this->latestSuspension?->reason : null;
     }
     public function scopeWithUserPivotFor($query, int $userId)
     {
@@ -253,5 +233,32 @@ class Project extends BaseModel
         }
     }
 
+    public function getCoordinatorId(){
+        return $this->users()->wherePivot('user_role','coordinator')->first()->user_id;
+    }
 
+
+    public function isSuspended(): bool
+    {
+        return (bool) ($this->latestSuspension()->first());
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where('is_archived', false);
+    }
+
+    public function scopeArchived($query)
+    {
+        return $query->where('is_archived', true);
+    }
+
+    public function suspensionReason(): ?string
+    {
+        if (! $this->isSuspended()) {
+            return null;
+        }
+
+        return $this->latestSuspension?->reason;
+    }
 }

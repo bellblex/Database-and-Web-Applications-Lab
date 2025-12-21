@@ -16,7 +16,7 @@ class TaskController extends Controller
     {
         $user = $this->user();
         $this->ensureProjectMembership($project);
-
+        //Aqui o ensuremembership substitui a polic
         $base = Task::visibleTo($this->userId(), $project->project_id);
 
         $allowedSorts = ['name', 'status', 'priority', 'due_at', 'created_at', 'responsible', 'assignee'];
@@ -206,6 +206,7 @@ class TaskController extends Controller
             'due_at'      => ['required', 'date'],
             'responsible' => ['nullable', 'integer'],
             'assignee'    => ['nullable', 'integer'],
+            'tags'=> 'nullable|string'
         ]);
 
         $project = $task->project;
@@ -215,11 +216,10 @@ class TaskController extends Controller
             && ($data['status'] ?? null) === 'Done'
         );
 
-        if ($task->roleOf($this->userId()) !== 'coordinator') {
-            unset($data['responsible'], $data['assignee']);
-        } else {
+        if ($task->roleOf($this->userId()) === 'coordinator') {
 
             if (
+                array_key_exists('responsible', $data) &&
                 ! $project->users
                     ->where('pivot.user_role', '!=', 'coordinator')
                     ->contains('user_id', $data['responsible'])
@@ -230,6 +230,7 @@ class TaskController extends Controller
             }
 
             if (
+                array_key_exists('assignee', $data) &&
                 $data['assignee'] &&
                 ! $project->users
                     ->where('pivot.user_role', '!=', 'coordinator')
@@ -240,9 +241,15 @@ class TaskController extends Controller
                 ]);
             }
 
-            $task->task_responsible_id = $data['responsible'];
-            $task->assignee_id         = $data['assignee'] ?: null;
+            if (array_key_exists('responsible', $data)) {
+                $task->task_responsible_id = $data['responsible'];
+            }
+
+            if (array_key_exists('assignee', $data)) {
+                $task->assignee_id = $data['assignee'] ?: null;
+            }
         }
+
 
         if ($markingAsDone) {
             unset($data['status']);

@@ -67,26 +67,6 @@ class User extends Authenticatable
 
     }
 
-    public function blockEntries()
-    {
-        return $this->hasMany(BlockUser::class, 'user_id', 'user_id');
-    }
-
-    public function latestBlock()
-    {
-        return $this->hasOne(BlockUser::class, 'user_id', 'user_id')->latestOfMany('blocked_at');
-    }
-
-    public function isBlocked(): bool
-    {
-        return (bool) $this->latestBlock;
-    }
-
-    public function activeBlockReason(): ?string
-    {
-        return $this->isBlocked() ? $this->latestBlock?->reason : null;
-    }
-
     public function completedTaskCount()
     {
         return Task::whereIn('project_id', $this->projectIds())
@@ -138,7 +118,6 @@ class User extends Authenticatable
     {
         return Notification::where('receiver_id', $this->user_id);
     }
-
     public function normalNotifications()
     {
         return $this->notifications()
@@ -146,5 +125,32 @@ class User extends Authenticatable
             ->get();
     }
 
+     public function invitations()
+    {
+        return Invitation::where('receiver_id', $this->user_id)
+                                 ->where('is_accepted', false)
+                                 ->with('project', 'sender')
+                                 ->get();;
+    }
 
+    public function blockEntries()
+    {
+        return $this->hasMany(BlockUser::class, 'user_id', 'user_id');
+    }
+
+    public function latestBlock()
+    {
+        return $this->hasOne(BlockUser::class, 'user_id', 'user_id')
+            ->latest('blocked_at');
+    }
+
+    public function isBlocked(): bool
+    {
+        return (bool) $this->latestBlock;
+    }
+
+    public function activeBlockReason(): ?string
+    {
+        return $this->isBlocked() ? $this->latestBlock?->reason : null;
+    }
 }

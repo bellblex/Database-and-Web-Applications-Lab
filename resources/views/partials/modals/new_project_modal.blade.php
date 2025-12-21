@@ -46,8 +46,8 @@
 
                     <div class="grid gap-6 md:grid-cols-2">
                         <div>
-                            <label for="task_groups" class="text-sm font-medium text-slate-900">Grupos de tarefas iniciais</label>
-                            <p class="mt-2 text-xs text-slate-500">Adiciona-os depois nos detalhes do projeto.</p>
+                            <label for="task_groups" class="text-sm font-medium text-slate-900">Grupos de tarefas e Cor do Projeto</label>
+                            <p class="mt-2 text-xs text-slate-500">Adiciona-os depois nas definições do projeto.</p>
                         </div>
                     </div>
 

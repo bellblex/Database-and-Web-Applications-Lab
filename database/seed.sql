@@ -982,6 +982,13 @@ INSERT INTO task_dependency (predecessor_task_id, successor_task_id, created_at)
   (1, 2, CURRENT_TIMESTAMP),
   (3, 4, CURRENT_TIMESTAMP);
 
+INSERT INTO tag (name,project_id) VALUES ('backend',1), ('frontend',1), ('mobile',2), ('urgent',2);
+INSERT INTO has_tags (tag_id,task_id) VALUES (1,1), (2,2);
+
+INSERT INTO task_dependency (predecessor_task_id, successor_task_id, created_at) VALUES
+  (1, 2, CURRENT_TIMESTAMP),
+  (3, 4, CURRENT_TIMESTAMP);
+
 INSERT INTO thread (message_, likes, created_at, task_id, user_id) VALUES
   ('Analisar EXPLAIN plans.', 0, CURRENT_DATE, 1, 2),
   ('Precisamos de social login?', 0, CURRENT_DATE, 2, 3),

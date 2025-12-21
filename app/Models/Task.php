@@ -3,7 +3,9 @@
 namespace App\Models;
 
 use App\Events\NotificationEvent;
-
+use App\Models\Project;
+use App\Models\User;
+use App\Models\Tag;
 class Task extends BaseModel
 {
     protected $table = 'task';
@@ -79,11 +81,25 @@ class Task extends BaseModel
         return $this->belongsTo(User::class, 'assignee_id', 'user_id');
     }
 
+    public function tags()
+    {
+        return $this->belongsToMany(
+            Tag::class,
+            'has_tags',
+            'task_id', 
+            'tag_id',
+        )->withPivot('task_id', 'tag_id');
+    }
+
     public function taskList()
     {
         return $this->belongsTo(TaskList::class, 'task_list_id', 'task_list_id');
     }
 
+    public function tagIds()
+    {
+        return $this->tags()->pluck('tag.tag_id');
+    }
     // -------------------------------------------------------------
     // AUTHORIZATION HELPERS
     // -------------------------------------------------------------
@@ -229,6 +245,8 @@ class Task extends BaseModel
                 $role === 'coordinator' ||
                 $this->task_responsible_id == $user->user_id
             ),
+            'tags'=> $this->tags->map(fn($t) => ['tag_id' => $t->tag_id, 'name' => $t->name])->toArray(),
+
         ];
     }
     public function notifyAssignment(int $assigneeId): void

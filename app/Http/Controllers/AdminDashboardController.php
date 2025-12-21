@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Gate;
 use App\Models\User;
 use App\Models\Admin;
 use App\Models\Project;
@@ -14,11 +15,13 @@ use App\Models\SuspendProject;
 use App\Models\BlockUser;
 use App\Models\RegularUser;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 
 class AdminDashboardController extends Controller
 {
     public function __invoke(Request $request)
     {
+        Gate::authorize('admin-access');
         $user = auth()->user();
         $activeTab = $request->get('tab', 'projects');
 
@@ -69,9 +72,9 @@ class AdminDashboardController extends Controller
             ->toArray();
 
         return view('pages.admin_dashboard', [
-            'user'       => $user,
-            'stats'      => $stats,
-            'users'      => $users,
+            'user'  => $user,
+            'stats' => $stats,
+            'users' => $users,
             'projects'   => $projects,
             'activeTab'  => $activeTab,
         ]);
@@ -82,6 +85,8 @@ class AdminDashboardController extends Controller
     // Update user fields + admin role
     public function update(Request $request)
     {
+        $this->authorize('admin-access');
+
         $admin = $this->user();
         $user = User::findOrFail($request->id);
 
@@ -204,6 +209,34 @@ class AdminDashboardController extends Controller
         ]);
     }
 
+    // Search users (AJAX)
+    public function searchUsers(Request $request)
+    {
+        $this->authorize('admin-access');
+
+        $query = trim((string) $request->get('query', ''));
+
+        $users = User::with(['adminEntry', 'latestBlock'])
+            ->when($query, function ($q) use ($query) {
+                $q->where(function ($inner) use ($query) {
+                    $inner->where('username', 'ILIKE', "%{$query}%")
+                        ->orWhere('email', 'ILIKE', "%{$query}%");
+                });
+            })
+            ->orderBy('username')
+            ->limit(50)
+            ->get()
+            ->map(fn($u) => [
+                'id'           => $u->user_id,
+                'username'     => $u->username,
+                'email'        => $u->email,
+                'is_admin'     => $u->isAdmin(),
+                'blocked'      => $u->isBlocked(),
+                'block_reason' => $u->activeBlockReason(),
+            ]);
+
+        return response()->json(['users' => $users]);
+    }
 
     // Create new user (admin action)
     public function createNewUser(Request $request)
@@ -227,10 +260,6 @@ class AdminDashboardController extends Controller
             RegularUser::create(['user_id' => $u->user_id]);
             return $u;
         });
-
-        if (!empty($data['isAdmin'])) {
-            $user->makeAdmin();
-        }
 
         return redirect()->route('admin.dashboard', ['tab' => 'users'])
             ->with('success', 'Utilizador criado com sucesso.');

@@ -30,7 +30,7 @@
                 </button>
 
                 <button type="submit"
-                    class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm">
+                    class="px-4 py-2 rounded-xl bg-atlas-500 text-white text-sm">
                     Promover
                 </button>
             </div>

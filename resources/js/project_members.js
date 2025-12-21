@@ -1,6 +1,7 @@
 export function setupMemberManagement() {
     const manageBtn = document.getElementById("manageMembersBtn");
     const addBtn = document.getElementById("addMemberBtn");
+    const inviteBtn = document.getElementById("inviteByEmailBtn");
     const rows = document.querySelectorAll(".member-row");
 
     const currentUserId = document.querySelector('meta[name="user-id"]').content;
@@ -18,7 +19,7 @@ export function setupMemberManagement() {
             : '<i class="bi bi-gear-fill text-amber-600"></i> Gerir membros';
 
         addBtn.classList.toggle("hidden", !managementMode);
-
+        inviteBtn.classList.toggle("hidden", !managementMode);
         rows.forEach(row => {
             const badge = row.querySelector(".role-badge");
             const removeBtn = row.querySelector(".removeMemberBtn");
@@ -45,6 +46,8 @@ export function setupMemberManagement() {
                 form.action = `/projects/${projectId}/members/${promoteBtn.dataset.memberId}/promote`;
             });
         });
+        
+
     });
 }
 
@@ -65,29 +68,48 @@ export function setupRemoveMemberPopup() {
     });
 }
 
-export function setupMemberSearch() {
-    const searchInput = document.getElementById('membersSearch');
-    const rows = Array.from(document.querySelectorAll('.member-row'));
-    const emptyState = document.getElementById('membersSearchEmpty');
+export async function openUserProfile(userId) {
+    const res = await fetch(`/users/${userId}/profile`);
+    if (!res.ok) return;
 
-    if (!searchInput || !rows.length) return;
+    const data = await res.json();
 
-    const applyFilter = () => {
-        const term = searchInput.value.trim().toLowerCase();
-        let visible = 0;
+    document.getElementById('up-username').textContent = data.username;
+    document.getElementById('up-email').textContent = data.email;
+    document.getElementById('up-status').textContent = data.status;
+    document.getElementById('up-joined').textContent = data.joined_at;
 
-        rows.forEach(row => {
-            const haystack = `${row.dataset.memberName || ''} ${row.dataset.memberEmail || ''}`;
-            const matches = haystack.includes(term);
-            row.classList.toggle('hidden', term && !matches);
-            if (!term || matches) visible += 1;
+    const avatar = document.getElementById('up-avatar');
+    avatar.src = data.profile_pic ? `/storage/${data.profile_pic}` : '/images/default-profile.svg';
+
+   const statusRow = document.getElementById('up-status-row');
+    const statusSpan = document.getElementById('up-status');
+    const custom = document.getElementById('up-custom-status');
+
+    if (data.status === 'customizável' && data.custom_status) {
+        statusSpan.textContent = `“${data.custom_status}”`;
+
+        custom.classList.add('hidden');
+        custom.textContent = '';
+    } else {
+        statusSpan.textContent = data.status;
+
+        custom.classList.add('hidden');
+        custom.textContent = '';
+    }
+
+    const trigger = document.getElementById('open-user-profile-trigger');
+    if (trigger) trigger.click();
+}
+
+export function setupMemberProfileView() {
+    document.querySelectorAll('.member-row').forEach(row => {
+        row.addEventListener('click', () => {
+            openUserProfile(row.dataset.memberId);
         });
+    });
 
-        if (emptyState) {
-            emptyState.classList.toggle('hidden', visible > 0);
-        }
-    };
-
-    searchInput.addEventListener('input', () => applyFilter());
-    applyFilter();
+    document.querySelectorAll('.removeMemberBtn, .promoteMemberBtn').forEach(btn => {
+        btn.addEventListener('click', (e) => e.stopPropagation());
+    });
 }
