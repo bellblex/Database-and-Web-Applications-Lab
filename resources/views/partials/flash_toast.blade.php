@@ -1,9 +1,9 @@
 @if (session('success') || session('error'))
-<div id="flash-toast" class="fixed top-0 inset-x-0 z-50">
+<div id="flash-toast" class="fixed top-0 inset-x-0 z-[9999]">
   <div class="px-4 pt-4 sm:px-8 lg:px-12">
     <div
-        data-flash-box
-        class="flex items-center justify-between rounded-2xl border px-4 py-3 text-sm shadow-sm
+      data-flash-box
+      class="pointer-events-auto flex items-center justify-between rounded-2xl border px-4 py-3 text-sm shadow-sm
                 transform transition-[opacity,transform] duration-300 ease-out
                 -translate-y-4 opacity-0
                 {{ session('success')

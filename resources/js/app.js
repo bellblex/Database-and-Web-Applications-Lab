@@ -14,6 +14,9 @@ import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup, setupMemberProfileView  } from './project_members.js';
 import { setupCalendar } from './calendar';
 import { initSidebarMobile } from './sidebar_mobile.js';
+import { mountToasts } from './toasts.js';
+
+
 
 
 
@@ -186,5 +189,6 @@ document.addEventListener('DOMContentLoaded', () => {
         closeBtnId: "closeSidebar",
         closeOnLinkClick: true,
     }));
+    safeInit('mountToasts', mountToasts);
 
 });

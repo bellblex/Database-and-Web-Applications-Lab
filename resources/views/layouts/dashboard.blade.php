@@ -16,9 +16,11 @@
     </head>
     
 <body class="bg-atlas-50 text-slate-900 antialiased">
-    @include('partials.flash_toast')
-    @include('partials.notification_toast')
-
+    <div id="toast-root" class="pointer-events-none fixed inset-0 z-[99999]">
+        @include('partials.flash_toast')
+        @include('partials.notification_toast')
+    </div>
+    
     <header class="md:hidden sticky top-0 z-30 flex items-center gap-3 bg-white px-4 py-3 border-b border-slate-200">
         <button
             id="openSidebar"
