@@ -9,26 +9,7 @@
 
         <link rel="preconnect" href="https://fonts.bunny.net">
         <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
-
-        <script src="https://cdn.tailwindcss.com"></script>
-        <script>
-            tailwind.config = {
-                theme: {
-                    extend: {
-                        colors: {
-                            atlas: {
-                                100: '#d9e4ff',
-                                500: '#5b6bff',
-                                900: '#0c1120',
-                            },
-                        },
-                        fontFamily: {
-                            sans: ['"Instrument Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-                        },
-                    },
-                },
-            };
-        </script>
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
         @stack('styles')
     </head>
     <body class="bg-gradient-to-br from-indigo-50 via-white to-rose-50 text-slate-900 antialiased">

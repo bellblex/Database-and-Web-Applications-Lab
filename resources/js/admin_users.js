@@ -1,15 +1,26 @@
 export function setupUsersPage() {
     const searchInput = document.getElementById('userSearch');
-    const tableRows = Array.from(document.querySelectorAll('#usersTable tbody tr.user-row'));
+    const tableRows = Array.from(
+        document.querySelectorAll('#usersTable tbody tr.user-row')
+    );
 
-    // Modal fields
     const modalUsername = document.getElementById('modalUsername');
     const modalEmail = document.getElementById('modalEmail');
     const modalSave = document.getElementById('modalSave');
     const modalCancel = document.getElementById('modalCancel');
     const modalIsAdmin = document.getElementById('modalIsAdmin');
 
-    //if (!searchInput || !modal || tableRows.length === 0 || !modalIsAdmin) return;
+    if (
+        !searchInput ||
+        !modalUsername ||
+        !modalEmail ||
+        !modalSave ||
+        !modalCancel ||
+        !modalIsAdmin ||
+        tableRows.length === 0
+    ) {
+        return;
+    }
 
     let selectedUserId = null;
 

@@ -63,18 +63,6 @@ document.addEventListener('DOMContentLoaded', () => {
             lockScroll: true
         })
     );
-    
-    //modal for tags
-    safeInit('Tags modal', () =>
-        setupTagsModal({
-            modalId: 'tags-modal',
-            openSelector: '[data-open-modal="tags-modal"]',
-            closeSelector: '[data-close-modal]',
-            listId: 'existingTags',
-            inputSelector: 'input[name="tag_name"]'
-        })
-    );
-
 
     // model for profile edit
     safeInit('Profile modal', () =>

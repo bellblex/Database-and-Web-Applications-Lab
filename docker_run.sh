@@ -23,6 +23,7 @@ php artisan cache:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
+php artisan storage:link
 
 # Add cron job into cronfile
 echo "* * * * * cd /var/www && php artisan schedule:run >> /dev/null 2>&1" >> cronfile

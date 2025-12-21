@@ -4,10 +4,7 @@ export function setupDashboardSearch() {
     const resultsDiv = document.getElementById('searchResults');
     const dashboardContent = document.getElementById('dashboardContent');
 
-    if (!searchInput) {
-        console.warn("Dashboard search: element #dashboardSearch not found.");
-        return;
-    }
+    if (!searchInput || !resultsDiv || !dashboardContent) return;
 
     let debounceId;
     searchInput.addEventListener('input', () => {
