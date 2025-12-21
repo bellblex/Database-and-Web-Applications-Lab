@@ -101,34 +101,48 @@
                 </select>
             </div>
 
+        @elseif (!empty($task['is_responsible']))
 
-{{-- Tags --}}
-<div>
-    <label class="text-sm font-semibold text-slate-700 mb-2">Tags</label>
-    <div class="flex flex-wrap gap-2 mb-2">
-        @php
-            $taskTags = collect($task['tags']);
-        @endphp
-
-        @foreach ($project->tags as $tag)
-            @php
-                $selected = $taskTags->pluck('tag_id')->contains($tag->tag_id);
-            @endphp
-            <button type="button"
-                class="tag-toggle px-3 py-1 rounded-full border text-sm font-medium
-                {{ $selected ? 'bg-atlas-500 text-white border-atlas-600' : 'bg-gray-50 text-gray-700 border-gray-300' }}"
-                data-tag-id="{{ $tag->tag_id }}">
-                {{ $tag->name }}
-            </button>
-        @endforeach
-    </div>
-
-    {{-- tags selecionadas --}}
-    <input type="hidden" name="tags" id="task-tags-{{ $task['id'] }}" value="{{ $taskTags->pluck('tag_id')->implode(',') }}">
-</div>
-
+            {{-- Assignee (responsável pode atribuir) --}}
+            <div>
+                <label class="text-sm font-medium text-slate-700">Atribuído a</label>
+                <select name="assignee" class="mt-1 w-full rounded-lg">
+                    <option value="">— Nenhum —</option>
+                    @foreach ($project->users->where('pivot.user_role', '!=', 'coordinator') as $member)
+                        <option value="{{ $member->user_id }}"
+                            @selected($task['assignee_id'] == $member->user_id)>
+                            {{ $member->username }}
+                        </option>
+                    @endforeach
+                </select>
+            </div>
 
         @endif
+
+        {{-- Tags --}}
+        <div>
+            <label class="text-sm font-semibold text-slate-700 mb-2">Tags</label>
+            <div class="flex flex-wrap gap-2 mb-2">
+                @php
+                    $taskTags = collect($task['tags']);
+                @endphp
+
+                @foreach ($project->tags as $tag)
+                    @php
+                        $selected = $taskTags->pluck('tag_id')->contains($tag->tag_id);
+                    @endphp
+                    <button type="button"
+                        class="tag-toggle px-3 py-1 rounded-full border text-sm font-medium
+                        {{ $selected ? 'bg-atlas-500 text-white border-atlas-600' : 'bg-gray-50 text-gray-700 border-gray-300' }}"
+                        data-tag-id="{{ $tag->tag_id }}">
+                        {{ $tag->name }}
+                    </button>
+                @endforeach
+            </div>
+
+            {{-- tags selecionadas --}}
+            <input type="hidden" name="tags" id="task-tags-{{ $task['id'] }}" value="{{ $taskTags->pluck('tag_id')->implode(',') }}">
+        </div>
 
         {{-- Save --}}
         <button

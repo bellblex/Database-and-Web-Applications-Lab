@@ -27,12 +27,6 @@
         </div>
 
         <section class="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm space-y-6">
-            @if (session('success'))
-                <div class="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-                    {{ session('success') }}
-                </div>
-            @endif
-
             <header class="space-y-2">
                 <p class="text-sm text-slate-500">
                     Aberto por {{ $topic->author?->username ?? 'Utilizador removido' }} ·

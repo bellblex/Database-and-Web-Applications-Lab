@@ -8,6 +8,8 @@ use App\Models\Notification;
 use Illuminate\Http\Request;
 use App\Models\Invitation;
 use App\Events\NotificationEvent;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use App\Mail\ProjectInvitationMail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
@@ -349,6 +351,28 @@ class ProjectController extends Controller
                     'is_favorite'=> false,
                 ]
             ]);
+        }
+
+        // Marca convite como aceite e notifica coordenador (reutiliza proc_tran03)
+        $invitation = Invitation::where('project_id', $project->project_id)
+            ->where('receiver_id', $user->user_id)
+            ->latest('invitation_id')
+            ->first();
+
+        if ($invitation) {
+            try {
+                DB::statement('CALL proc_tran03(?)', [$invitation->invitation_id]);
+
+                $notification = Notification::latest('notification_id')->first();
+                if ($notification) {
+                    event(new NotificationEvent($notification));
+                }
+            } catch (\Throwable $e) {
+                Log::warning('proc_tran03 failed on signed accept', [
+                    'invitation_id' => $invitation->invitation_id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
 
         if ($notificationId = $request->query('n')) {

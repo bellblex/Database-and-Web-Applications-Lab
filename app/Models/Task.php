@@ -234,6 +234,7 @@ class Task extends BaseModel
             'assignee_id'         => $this->assignee_id,
 
             'is_coordinator' => $role === 'coordinator',
+            'is_responsible' => $this->task_responsible_id == $user->user_id,
 
             'can_view' => (
                 $role === 'coordinator' ||

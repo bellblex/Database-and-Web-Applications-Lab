@@ -183,6 +183,8 @@ class TaskController extends Controller
 
         $previousStatus   = $task->status;
         $previousAssignee = $task->assignee_id;
+        $role             = $task->roleOf($this->userId());
+        $isResponsible    = $task->task_responsible_id === $this->userId();
 
 
         if ($request->has('status') && ! $request->has('name')) {
@@ -216,7 +218,7 @@ class TaskController extends Controller
             && ($data['status'] ?? null) === 'Done'
         );
 
-        if ($task->roleOf($this->userId()) === 'coordinator') {
+        if ($role === 'coordinator') {
 
             if (
                 array_key_exists('responsible', $data) &&
@@ -248,6 +250,26 @@ class TaskController extends Controller
             if (array_key_exists('assignee', $data)) {
                 $task->assignee_id = $data['assignee'] ?: null;
             }
+        } elseif ($isResponsible) {
+
+            if (
+                array_key_exists('assignee', $data) &&
+                $data['assignee'] &&
+                ! $project->users
+                    ->where('pivot.user_role', '!=', 'coordinator')
+                    ->contains('user_id', $data['assignee'])
+            ) {
+                return back()->withErrors([
+                    'assignee' => 'O assignee não pode ser coordenador.'
+                ]);
+            }
+
+            if (array_key_exists('assignee', $data)) {
+                $task->assignee_id = $data['assignee'] ?: null;
+            }
+
+            // Responsáveis não podem alterar o responsável
+            unset($data['responsible']);
         }
 
 
