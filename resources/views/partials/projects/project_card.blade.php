@@ -7,7 +7,7 @@
     $archivedView  = $archivedView ?? false;
 @endphp
 
-<div class="relative rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+<div class="relative min-w-[340px] rounded-3xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
 
     {{-- CLICKABLE CARD --}}
     <a href="{{ route('projects.show', $project['id']) }}"
@@ -56,9 +56,9 @@
         </div>
     </a>
 
-    <div class="flex items-center justify-end gap-2 px-6 pb-4">
+    <div class="flex items-center justify-end gap-2 px-6 pb-4 pt-4 border-t border-slate-100">
         <a href="{{ route('projects.forum', $project['id']) }}"
-           class="inline-flex h-10 items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+           class="inline-flex h-10 items-center gap-2 rounded-xl border border-atlas-200 bg-atlas-50 px-3 py-2 text-xs font-semibold text-atlas-700 hover:bg-atlas-100 hover:border-atlas-300">
             <i class="bi bi-chat-left-text"></i>
             Fórum
         </a>
