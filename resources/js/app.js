@@ -16,36 +16,21 @@ import { setupMemberManagement, setupRemoveMemberPopup, setupMemberProfileView  
 import { setupCalendar } from './calendar';
 import { setupContextualHelp } from './contextual_help.js';
 import { setupAdminActions } from './admin_actions.js';
+import { initSidebarMobile } from './sidebar_mobile.js';
+
+
 
 console.log('VITE LOADED');
 
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
+//this function fixes the ordering problem of when inicializer crashes and stops the rest from working
 function safeInit(name, fn) {
     try {
         fn();
     } catch (err) {
         console.error(`${name} failed`, err);
     }
-}
-
-function setupMemberSearch() {
-    const input = document.getElementById('membersSearch');
-    if (!input) return;
-
-    const rows = document.querySelectorAll('.member-row');
-    const normalize = (text) => (text || '').toLowerCase();
-
-    input.addEventListener('input', () => {
-        const term = normalize(input.value);
-
-        rows.forEach(row => {
-            const name = normalize(row.dataset.memberName);
-            const email = normalize(row.dataset.memberEmail);
-            const match = !term || name.includes(term) || email.includes(term);
-            row.classList.toggle('hidden', !match);
-        });
-    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -209,6 +194,40 @@ document.addEventListener('DOMContentLoaded', () => {
         })
     );
 
+    // delete task modal
+    safeInit('Delete task modal', () =>
+        setupModal({
+            modalId: 'delete-task-modal',
+            openSelector: '[data-open-modal="delete-task-modal"]',
+            closeSelector: '[data-close-modal]'
+        })
+    );
+
+    safeInit('Delete User', () =>
+    setupModal({
+        modalId:'profile_delete_confirmation',
+        openSelector: '[data-open-modal="profile_delete_confirmation_modal"]',
+        closeSelector: "[data-close-modal]",
+        lockScroll:true
+    })
+    );
+    safeInit('Admin New Account Modal', () =>
+        setupModal({
+        modalId: 'admin_new_account_modal',
+        openSelector: '[data-open-modal="addNewAccount"]',
+        closeSelector: '[data-close-modal]'
+    })
+    );
+
+    safeInit('Profile Member Modal', () =>
+    setupModal({
+        modalId: 'user-profile-modal',
+        openSelector: '[data-open-user-profile]',
+        closeSelector: '[data-close-modal]',
+        lockScroll: true
+    })
+    );
+
     safeInit('Project Tags', setupProjectTags);
     safeInit('Profile modal logic', setupProfileModal);
     safeInit('Dashboard search', setupDashboardSearch);
@@ -225,7 +244,11 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Flash toast', setupFlashToast);
     safeInit('Calendar', setupCalendar);
     safeInit('Member Profile View', setupMemberProfileView);
-    safeInit('Contextual help', setupContextualHelp);
-    safeInit('Admin actions', setupAdminActions);
-    safeInit('Member search', setupMemberSearch);
+    safeInit('Profile Member Modal', () =>
+        initSidebarMobile({
+        openBtnId: "openSidebar",
+        closeBtnId: "closeSidebar",
+        closeOnLinkClick: true,
+    }));
+
 });

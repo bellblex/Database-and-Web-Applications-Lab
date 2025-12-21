@@ -928,9 +928,9 @@ INSERT INTO users (email, username, password, created_at) VALUES
   ('carla@example.com', 'carla', '$2y$10$HfzIhGCCaxqyaIdGgjARSuOKAcm1Uy82YfLuNaajn6JrjLWy9Sj/W', CURRENT_DATE);
 
 INSERT INTO regular_user (user_id, profile_pic, status, custom_status) VALUES
-  (2, 'alice.png', 'offline', NULL),
+  (2, 'default-profile.svg', 'offline', NULL),
   (3, NULL, 'offline', NULL),
-  (4, 'carla.jpg', 'customizável', 'working remotely');
+  (4, 'default-profile.svg', 'customizável', 'working remotely');
 
 
 INSERT INTO admins (user_id) VALUES (1);

@@ -4,7 +4,6 @@ export function setupUsersPage() {
     const searchInput = document.getElementById('userSearch');
     let tableRows = Array.from(document.querySelectorAll('#usersTable tbody tr.user-row'));
 
-    // Modal fields
     const modalUsername = document.getElementById('modalUsername');
     const modalEmail = document.getElementById('modalEmail');
     const modalSave = document.getElementById('modalSave');

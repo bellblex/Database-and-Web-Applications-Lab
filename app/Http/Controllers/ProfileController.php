@@ -65,7 +65,12 @@ class ProfileController extends Controller
                 'required', 'email', 'max:250',
                 Rule::unique('users', 'email')->ignore($user->user_id, 'user_id'),
             ],
-            'profile_pic'       => ['nullable', 'image', 'max:2048', 'mimes:png,jpg,jpeg,gif,webp,svg'],
+            'profile_pic' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png,webp',
+                'max:4096',
+            ],
             'remove_profile_pic'=> ['nullable', 'boolean'],
             'status' => ['required', Rule::in(['disponível', 'offline', 'customizável'])],
             'custom_status' => [
@@ -141,15 +146,14 @@ class ProfileController extends Controller
 
     public function showUserProfile(User $user)
     {
-        $profile = $user->regularProfile;
-
         return response()->json([
-            'username'       => $user->username,
-            'email'          => $user->email,
-            'status'         => $profile?->status ?? 'offline',
-            'custom_status'  => $profile?->custom_status,
-            'profile_pic'    => $profile?->profile_pic,
-            'joined_at'      => optional($user->created_at)->format('d M Y'),
+            'username'      => $user->username,
+            'email'         => $user->email,
+            'status'        => $user->regularProfile?->status ?? 'offline',
+            'custom_status' => $user->regularProfile?->custom_status,
+            'profile_pic'   => $user->profilePictureUrl(),
+            'joined_at'     => optional($user->created_at)->format('d M Y'),
         ]);
     }
+
 }

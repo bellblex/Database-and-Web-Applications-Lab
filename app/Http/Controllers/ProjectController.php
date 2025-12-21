@@ -43,17 +43,20 @@ class ProjectController extends Controller
             });
         }
 
-        if ($sort === 'favorites') {
+        
+    if ($sort === 'favorites') {
             $projectsQuery
-                ->leftJoin('related_to as rt', function ($join) use ($userId) {
-                    $join->on('rt.project_id', '=', 'project.project_id')
-                        ->where('rt.user_id', $userId);
-                })
-                ->orderByRaw('COALESCE(rt.is_favorite, false) DESC')
-                ->orderBy('project.created_at', 'desc')
-                ->orderBy('project.project_id', 'desc')
-                ->select('project.*');
-        } elseif ($sort === 'archived') {
+                ->addSelect([
+                    'is_favorite' => Project::select('is_favorite')
+                        ->from('related_to')
+                        ->whereColumn('related_to.project_id', 'project.project_id')
+                        ->where('related_to.user_id', $userId)
+                        ->limit(1)
+                ])
+                ->orderByDesc('is_favorite')
+                ->orderByDesc('created_at');
+        }
+    elseif ($sort === 'archived') {
             $projectsQuery
                 ->orderBy('project.is_archived', 'desc')
                 ->orderBy('project.created_at', 'desc')

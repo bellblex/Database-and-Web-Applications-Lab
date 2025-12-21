@@ -91,13 +91,13 @@ class SearchController extends Controller
     private function toProjectCard($project): array
     {
         return [
-            'id'             => $project->project_id,
-            'name'           => $project->name,
-            'description'    => $project->description,
-            'progress'       => $project->progress ?? 0,
-            'date'           => optional($project->created_at)->format('d/m/Y'),
-            'members'        => $project->members_count ?? 0,
-            'is_favorite'    => $project->is_favorite ?? false,
+            'id'          => $project->project_id,
+            'name'        => $project->name,
+            'description' => $project->description,
+            'progress'    => $project->progress,
+            'date'        => $project->formatted_date,
+            'members'     => $project->members,
+            'is_favorite' => $project->users->first()?->pivot?->is_favorite ?? false,
             'is_coordinator' => $project->isCoordinatorFor($this->userId()),
             'is_archived'    => (bool) $project->is_archived,
         ];

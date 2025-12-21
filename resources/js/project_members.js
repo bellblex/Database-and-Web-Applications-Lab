@@ -4,12 +4,24 @@ export function setupMemberManagement() {
     const inviteBtn = document.getElementById("inviteByEmailBtn");
     const rows = document.querySelectorAll(".member-row");
 
-    const currentUserId = document.querySelector('meta[name="user-id"]').content;
-    const projectId = document.querySelector('#removeMemberForm').dataset.projectId;
+    const userMeta = document.querySelector('meta[name="user-id"]');
+    const removeForm = document.querySelector('#removeMemberForm');
+
+    if (
+        !manageBtn ||
+        !addBtn ||
+        !inviteBtn ||
+        !userMeta ||
+        !removeForm ||
+        rows.length === 0
+    ) {
+        return;
+    }
+
+    const currentUserId = userMeta.content;
+    const projectId = removeForm.dataset.projectId;
 
     let managementMode = false;
-
-    if (!manageBtn) return;
 
     manageBtn.addEventListener("click", () => {
         managementMode = !managementMode;
@@ -20,10 +32,13 @@ export function setupMemberManagement() {
 
         addBtn.classList.toggle("hidden", !managementMode);
         inviteBtn.classList.toggle("hidden", !managementMode);
+
         rows.forEach(row => {
             const badge = row.querySelector(".role-badge");
             const removeBtn = row.querySelector(".removeMemberBtn");
             const promoteBtn = row.querySelector(".promoteMemberBtn");
+
+            if (!badge || !removeBtn || !promoteBtn) return;
 
             const memberId = row.dataset.memberId;
 
@@ -39,18 +54,19 @@ export function setupMemberManagement() {
 
             promoteBtn.addEventListener("click", () => {
                 const modal = document.getElementById("make-coordinator-modal");
+                if (!modal) return;
+
                 const nameSpan = modal.querySelector("#promoteMemberName");
                 const form = modal.querySelector("#promoteMemberForm");
+
+                if (!nameSpan || !form) return;
 
                 nameSpan.textContent = promoteBtn.dataset.memberName;
                 form.action = `/projects/${projectId}/members/${promoteBtn.dataset.memberId}/promote`;
             });
         });
-        
-
     });
 }
-
 
 export function setupRemoveMemberPopup() {
     const nameSpan = document.getElementById("removeMemberName");
