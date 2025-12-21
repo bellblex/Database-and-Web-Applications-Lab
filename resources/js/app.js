@@ -28,9 +28,29 @@ axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 function safeInit(name, fn) {
     try {
         fn();
+        console.log(`${name} initialized`);
     } catch (err) {
         console.error(`${name} failed`, err);
     }
+}
+
+function setupMemberSearch() {
+    const input = document.getElementById('membersSearch');
+    if (!input) return;
+
+    const rows = document.querySelectorAll('.member-row');
+    const normalize = (text) => (text || '').toLowerCase();
+
+    input.addEventListener('input', () => {
+        const term = normalize(input.value);
+
+        rows.forEach(row => {
+            const name = normalize(row.dataset.memberName);
+            const email = normalize(row.dataset.memberEmail);
+            const match = !term || name.includes(term) || email.includes(term);
+            row.classList.toggle('hidden', !match);
+        });
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -244,6 +264,9 @@ document.addEventListener('DOMContentLoaded', () => {
     safeInit('Flash toast', setupFlashToast);
     safeInit('Calendar', setupCalendar);
     safeInit('Member Profile View', setupMemberProfileView);
+    safeInit('Contextual help', setupContextualHelp);
+    safeInit('Admin actions', setupAdminActions);
+    safeInit('Member search', setupMemberSearch);
     safeInit('Profile Member Modal', () =>
         initSidebarMobile({
         openBtnId: "openSidebar",

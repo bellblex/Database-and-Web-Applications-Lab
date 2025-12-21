@@ -15,10 +15,18 @@ export function setupUsersPage() {
     const modalUnblockBtn = document.getElementById('modalUnblock'); // desbloquear
     const modalDeleteBtn = document.getElementById('modalDelete'); // eliminar
 
-    if (!searchInput || !modalUsername || !modalEmail || !modalSave || !modalCancel || !modalIsAdmin) {
-        console.warn('[admin_users] Required DOM elements not found, skipping setup.');
+    if (
+        !searchInput ||
+        !modalUsername ||
+        !modalEmail ||
+        !modalSave ||
+        !modalCancel ||
+        !modalIsAdmin ||
+        tableRows.length === 0
+    ) {
         return;
     }
+
 
     let selectedUserId = null;
     let selectedRow = null;
