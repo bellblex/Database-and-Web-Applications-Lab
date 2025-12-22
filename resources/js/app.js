@@ -1,5 +1,4 @@
 import './bootstrap';
-import axios from 'axios';
 import './echo'; 
 import { setupRealtimeNotifications } from './notifications.js';
 import { setupToast, mountToasts } from './toasts.js';
@@ -14,10 +13,7 @@ import { setupMemberManagement, setupRemoveMemberPopup, setupMemberProfileView  
 import { setupCalendar } from './calendar';
 import { initSidebarMobile } from './sidebar_mobile.js';
 
-
 console.log('VITE LOADED');
-
-axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 //this function fixes the ordering problem of when inicializer crashes and stops the rest from working
 function safeInit(name, fn) {

@@ -42,15 +42,12 @@ export function setupToast({
         }, 300);
     }
 
-    // close button
     closeBtn?.addEventListener('click', hide);
 
-    // optional auto-show (flash toast case)
     if (autoShow) {
         requestAnimationFrame(() => show());
     }
 
-    // expose programmatic trigger (optional, clean)
     wrapper.__toast = { show, hide };
 }
 
