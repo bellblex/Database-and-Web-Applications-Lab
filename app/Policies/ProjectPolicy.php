@@ -54,7 +54,8 @@ class ProjectPolicy
      */
     public function delete(User $user, Project $project): bool
     {
-        return false;
+              return $user->isAdmin();
+
     }
 
     /**
@@ -74,9 +75,7 @@ class ProjectPolicy
     }
     public function coordinatorPermission(User $user, Project $project): bool
     {
-        if ($user->isAdmin()) {return true; }
-          $coordinator = $project->getCoordinator(); 
-              return $coordinator && $coordinator->user_id === $user->user_id;
+        return ($user->isAdmin()|| $project->isCoordinatorFor($user->user_id));
 
     }
 
