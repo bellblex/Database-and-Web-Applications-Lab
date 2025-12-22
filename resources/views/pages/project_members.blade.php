@@ -55,19 +55,15 @@
                     <button type="submit" class="rounded-xl border border-slate-200 px-3 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50">Pesquisar</button>
                 </div>
             </form>
-
+            <button
+                type="button"
+                id="open-user-profile-trigger"
+                data-open-user-profile
+                class="hidden">
+            </button>
             {{-- Buttons --}}
             @if ($isCoordinator)
                 <div class="flex items-center gap-2">
-
-                    {{-- Hidden by default, only shows in management mode --}}
-                    <button
-                        type="button"
-                        id="open-user-profile-trigger"
-                        data-open-user-profile
-                        class="hidden">
-                        </button>
-
                    <button
                         id="addMemberBtn"
                         data-open-modal="add-member-modal"
