@@ -119,6 +119,9 @@ class ProjectController extends Controller
         ]);
     }
 
+    // ============================================================
+    // SEE ALL PROJECT MEMBERS
+    // ============================================================
 
     public function members(Project $project)
     {
@@ -139,11 +142,13 @@ class ProjectController extends Controller
             'userRole'  => $userRole
         ]);
     }
-
+    // ============================================================
+    // REMOVE PROJECT MEMBER'S INCLUDING SELF
+    // ============================================================
 public function removeMember(Project $project, User $user)
 {
     // Autorização via Policy
-    $this->authorize('removeMember', [$project, $user]);
+    $this->authorize('update', [$project, $user]);
 
     $isSelfRemoval = $user->user_id === $this->userId();
     $role = $project->roleOf($user->user_id);
@@ -161,13 +166,17 @@ public function removeMember(Project $project, User $user)
             ->route('dashboard')
             ->with('success', 'Saíste do projeto.');
     }
+    $this->authorize('removeMember', [$project, $user]);
+
     $project->removeMember($user);
     return redirect()
         ->route('projects.members', $project)
         ->with('success', 'Membro removido e tarefas foram desatribuídas.');
 }
 
-
+    // ============================================================
+    // INVITE VIA EMAIL 
+    // ============================================================
     public function inviteMember(Request $request, Project $project, NotificationService $notifications)
     {
         $this->authorize('invite', $project);
@@ -202,6 +211,9 @@ public function removeMember(Project $project, User $user)
 
         return back()->with('success', 'Convite enviado com sucesso!');
     }
+    // ============================================================
+    // ADD AFTER PROJECT IS CREATED
+    // ============================================================
 
     public function addMembers(Request $request, Project $project, NotificationService $notifications)
     {
@@ -234,6 +246,10 @@ public function removeMember(Project $project, User $user)
 
         return back()->with('success', 'Todos os pedidos foram enviados!');
     }
+
+    // ============================================================
+    // PROMOTE USER TO COORDINATOR
+    // ============================================================
 
     public function promoteMember(
         Project $project,
@@ -273,7 +289,7 @@ public function removeMember(Project $project, User $user)
     // ============================================================
     // CREATE PROJECT
     // ============================================================
-    public function store(Request $request)
+    public function store(Request $request,NotificationService $notifications)
     {
         $user   = $this->user();
         $userId = $this->userId();
@@ -303,12 +319,19 @@ public function removeMember(Project $project, User $user)
             $member = User::where('email', $email)->first();
             if (!$member) continue;
             //$member->makeRegularUser();
-            $project->users()->syncWithoutDetaching([
+/*             $project->users()->syncWithoutDetaching([
                 $member->user_id => [
                     'user_role'   => 'normal',
                     'is_favorite' => false,
                 ],
+            ]); */
+            $invitation = Invitation::create([
+                'sender_id' => $this->userId(),
+                'receiver_id' => $member->user_id,
+                'project_id' => $project->project_id,
+                'is_accepted' => false,
             ]);
+            $notifications->notifyInvitationReceived($project->project_id, $member->user_id);
         }
 
         return redirect()

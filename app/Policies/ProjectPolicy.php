@@ -93,7 +93,6 @@ class ProjectPolicy
 public function removeMember(User $user, Project $project, User $target): bool
 {
     if ($user->isAdmin()) return true;
-
     return  $project->isCoordinatorFor($user->user_id);
 }
 

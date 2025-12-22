@@ -157,7 +157,7 @@ CREATE TABLE has_tags (
 
 CREATE TABLE assigned_notification (
     notification_id INT PRIMARY KEY,
-    task_id INT, FOREIGN KEY(task_id) REFERENCES task(task_id),
+    task_id INT, FOREIGN KEY(task_id) REFERENCES task(task_id) ON DELETE CASCADE,
     FOREIGN KEY (notification_id) REFERENCES task_notification(notification_id) ON DELETE CASCADE
 
 );
