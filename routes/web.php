@@ -192,7 +192,6 @@ Route::middleware(['auth', RejectBlockedUser::class])->group(function () {
     Route::get('/invitations', [InvitationController::class, 'index'])->name('invitations');
     Route::post('/invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
     Route::post('/invitations/{invitation}/decline', [InvitationController::class, 'decline'])->name('invitations.decline');
-    Route::get('/invitations/{invitation}/accept', [InvitationController::class, 'accept'])->name('invitations.accept');
 });
 
 Route::fallback(function () {

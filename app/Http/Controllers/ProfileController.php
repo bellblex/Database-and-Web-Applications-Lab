@@ -108,12 +108,17 @@ class ProfileController extends Controller
             $profile->setProfilePicture(null);
 
         } elseif ($request->hasFile('profile_pic')) {
+            try {
+                FileController::deleteProfile($profile->profile_pic);
 
-            // Delete old file
-            FileController::deleteProfile($profile->profile_pic);
+                $path = FileController::storeProfile($request->file('profile_pic'));
+                $profile->setProfilePicture($path);
 
-            $path = FileController::storeProfile($request->file('profile_pic'));
-            $profile->setProfilePicture($path);
+            } catch (\Throwable $e) {
+                return back()
+                    ->withErrors(['profile_pic' => 'Erro ao carregar a imagem. Tenta novamente.'])
+                    ->withInput();
+            }
         }
 
         // -----------------------------
