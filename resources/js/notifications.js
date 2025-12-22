@@ -1,5 +1,3 @@
-import { showNotificationToast } from './notification_toast';
-
 let subscribed = false;
 let bound = false;
 
@@ -32,7 +30,8 @@ export function setupRealtimeNotifications() {
             .listen('.notification-created', (e) => {
                 console.log('Notification received', e);
 
-                showNotificationToast('You have a new notification');
+                const toast = document.getElementById('notification-toast')?.__toast;
+                toast?.show('You have a new notification');
 
                 const list = document.querySelector('#notifications-list');
                 if (list) {

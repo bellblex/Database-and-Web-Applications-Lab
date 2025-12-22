@@ -903,14 +903,6 @@ INSERT INTO related_to (user_id, project_id, user_role, is_favorite) VALUES
   (3, 1, 'normal',      FALSE),
   (4, 2, 'coordinator', TRUE);
 
-
-
-
-
-INSERT INTO invitation (sender_id, receiver_id, project_id, is_accepted) VALUES
-  (2, 3, 1, TRUE),
-  (3, 4, 2, FALSE);
-
 INSERT INTO task
   (name, description, status, priority, effort, nr_comment, created_at, completed_at, due_at,
    project_id, task_list_id, task_responsible_id, assignee_id)
@@ -931,8 +923,6 @@ INSERT INTO thread (message_, likes, created_at, task_id, user_id) VALUES
   ('Analisar EXPLAIN plans.', 0, CURRENT_DATE, 1, 2),
   ('Precisamos de social login?', 0, CURRENT_DATE, 2, 3),
   ('Header apertado em mobile.', 0, CURRENT_DATE, 3, 4);
-
-
 
 INSERT INTO like_thread (user_id, thread_id, liked_at) VALUES
   (2, 1, CURRENT_DATE);

@@ -2,8 +2,7 @@ import './bootstrap';
 import axios from 'axios';
 import './echo'; 
 import { setupRealtimeNotifications } from './notifications.js';
-import { setupFlashToast } from './flash_toast';
-
+import { setupToast, mountToasts } from './toasts.js';
 import { setupModal } from './modal.js';
 import { setupProjectTags, setupTaskTagSelection } from './tag.js';
 import { setupProjectSearch, setupFavoriteToggle, addMembersProject } from './projects.js';
@@ -14,10 +13,6 @@ import { setupProfileModal } from './profile_modal.js';
 import { setupMemberManagement, setupRemoveMemberPopup, setupMemberProfileView  } from './project_members.js';
 import { setupCalendar } from './calendar';
 import { initSidebarMobile } from './sidebar_mobile.js';
-import { mountToasts } from './toasts.js';
-
-
-
 
 
 console.log('VITE LOADED');
@@ -36,7 +31,8 @@ function safeInit(name, fn) {
 
 document.addEventListener('DOMContentLoaded', () => {
     console.log('Initializing DOM...');
-    // Models
+
+    // MODALS
     safeInit('Create modal', () =>
         setupModal({
             modalId: 'create-modal',
@@ -153,6 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
         lockScroll:true
     })
     );
+
     safeInit('Admin New Account Modal', () =>
         setupModal({
         modalId: 'admin_new_account_modal',
@@ -170,25 +167,57 @@ document.addEventListener('DOMContentLoaded', () => {
     })
     );
 
-    safeInit('Project Tags', setupProjectTags);
-    safeInit('Profile modal', setupProfileModal);
-    safeInit('Dashboard search', setupDashboardSearch);
-    safeInit('Users page', setupUsersPage);
-    safeInit('Task status updater', setupTaskStatusUpdater);
-    safeInit('Project search', setupProjectSearch);
-    safeInit('Favorite toggle', setupFavoriteToggle);
-    safeInit('Member management', setupMemberManagement);
-    safeInit('Remove member popup', setupRemoveMemberPopup);
-    safeInit('Realtime notifications', setupRealtimeNotifications);
-    safeInit('Flash toast', setupFlashToast);
-    safeInit('Calendar', setupCalendar);
-    safeInit('Member Profile View', setupMemberProfileView);
     safeInit('Profile Member Modal', () =>
         initSidebarMobile({
         openBtnId: "openSidebar",
         closeBtnId: "closeSidebar",
         closeOnLinkClick: true,
     }));
-    safeInit('mountToasts', mountToasts);
-    safeInit('mountToasts', setupTaskTagSelection);
+
+    safeInit('Profile modal', setupProfileModal);
+
+    //SEARCH
+    safeInit('Dashboard search', setupDashboardSearch);
+    safeInit('Project search', setupProjectSearch);
+    
+    //CALENDAR
+    safeInit('Calendar', setupCalendar);
+
+    //TAGS
+    safeInit('Project Tags', setupProjectTags);
+    safeInit('setupTaskTagSelection', setupTaskTagSelection);
+
+    //NOTIFICATIONS
+    safeInit('Mount toasts', mountToasts);
+    safeInit('setupRealtimeNotifications', setupRealtimeNotifications);
+    safeInit('Notification toast', () =>
+    setupToast({
+            toastId: 'notification-toast',
+            boxSelector: '[data-toast-box]',
+            closeSelector: '#notification-toast-close',
+            messageSelector: '#notification-toast-message',
+            autoHide: true,
+            hideDelay: 10000,
+        })
+    );
+
+    safeInit('Flash toast', () =>
+        setupToast({
+            toastId: 'flash-toast',
+            boxSelector: '[data-flash-box]',
+            closeSelector: '#flash-toast-close',
+            autoShow: true,
+            autoHide: true,
+            hideDelay: 10000,
+        })
+    );
+
+
+    //OTHERS 
+    safeInit('Users page', setupUsersPage);
+    safeInit('Task status updater', setupTaskStatusUpdater);
+    safeInit('Favorite toggle', setupFavoriteToggle);
+    safeInit('Member management', setupMemberManagement);
+    safeInit('Remove member popup', setupRemoveMemberPopup);
+    safeInit('Member Profile View', setupMemberProfileView);
 });
