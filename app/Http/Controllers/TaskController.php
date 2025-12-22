@@ -279,7 +279,19 @@ class TaskController extends Controller
             unset($data['responsible']);
         }
 
+       // ---------------- TAGS ----------------
+        if (array_key_exists('tags', $data)) {
+            $tagIds = collect(explode(',', $data['tags']))
+                ->filter()
+                ->map(fn ($id) => (int) $id)
+                ->toArray();
 
+            $task->tags()->sync($tagIds);
+        } else {
+            $task->tags()->detach();
+        }
+
+      
         if ($markingAsDone) {
             unset($data['status']);
         }
@@ -287,6 +299,7 @@ class TaskController extends Controller
         $task->fill($data);
         $task->save();
 
+       
         if ($task->assignee_id && $task->assignee_id !== $previousAssignee) {
             $task->notifyAssignment($task->assignee_id);
         }

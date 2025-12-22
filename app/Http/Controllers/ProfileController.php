@@ -164,6 +164,4 @@ class ProfileController extends Controller
             'joined_at'     => optional($user->created_at)->format('d M Y'),
         ]);
     }
-
-
 }
