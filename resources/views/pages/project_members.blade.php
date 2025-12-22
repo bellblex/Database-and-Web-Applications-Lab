@@ -51,19 +51,15 @@
                         class="w-full border-0 text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-0">
                 </div>
             </div>
-
+            <button
+                type="button"
+                id="open-user-profile-trigger"
+                data-open-user-profile
+                class="hidden">
+            </button>
             {{-- Buttons --}}
             @if ($isCoordinator)
                 <div class="flex items-center gap-2">
-
-                    {{-- Hidden by default, only shows in management mode --}}
-                    <button
-                        type="button"
-                        id="open-user-profile-trigger"
-                        data-open-user-profile
-                        class="hidden">
-                        </button>
-
                    <button
                         id="addMemberBtn"
                         data-open-modal="add-member-modal"
